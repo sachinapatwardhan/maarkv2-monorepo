@@ -1,0 +1,314 @@
+<app-custom-header>
+  <div title>
+    <div class="heading">{{ mode.toUpperCase()}} USER</div>
+  </div>
+  <div actions>
+    <button mat-mini-fab (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+  </div>
+</app-custom-header>
+<mat-card class="container-parent">
+  <mat-card-content>
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+      <mat-tab label="General Info.">
+        <ng-container *ngTemplateOutlet="generalInfoFormTemplate"></ng-container>
+      </mat-tab>
+      <mat-tab label="Setting">
+        <ng-container *ngTemplateOutlet="userSettingsFormTemplate"></ng-container>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>
+
+
+<ng-template #generalInfoFormTemplate>
+  <form [formGroup]="generalInfoForm" (ngSubmit)="onSubmit()">
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <div class="row">
+            <!-- Name -->
+            <div class="col-lg-3 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('name')?.hasError('required')">
+                  Name is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('name')?.hasError('minlength')">
+                  Name must be at least 3 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- Profile Name -->
+            <div class="col-lg-3 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Profile name</mat-label>
+                <input matInput formControlName="profileName" placeholder="Enter your profile name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('profileName')?.hasError('required')">
+                  Email is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- Email -->
+            <div class="col-lg-6 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" placeholder="Enter your email" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
+                  Email is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('email')">
+                  Enter a valid email
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row">
+              <!-- Phone -->
+              <div class="col-lg-3 col-md-3 col-sm-12">
+                <mat-form-field appearance="fill" class="w-100">
+                  <mat-label>Phone</mat-label>
+                  <input matInput formControlName="phone" placeholder="Enter your phone number" [readonly]="mode==ACTION_MODE.VIEW"/>
+                  <mat-error *ngIf="generalInfoForm.get('phone')?.hasError('pattern')">
+                    Enter a valid 10-digit phone number
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <!-- Gender -->
+              <div class="col-lg-3 col-md-3 col-sm-12">
+                <mat-form-field appearance="fill" class="w-100">
+                  <mat-label>Gender</mat-label>
+                  <mat-select formControlName="gender" >
+                    <mat-option *ngFor="let gender of genders | keyvalue" [value]="gender.value">
+                      {{ gender.value }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="generalInfoForm.get('gender')?.hasError('required')">
+                    Gender is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <!-- countries -->
+              <div class="col-lg-6 col-md-6 col-sm-12">
+                <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
+                  <mat-label>Countries</mat-label>
+                  <mat-select multiple formControlName="country">
+                    <mat-option *ngFor="let item of countriesDatasource" [value]="item.id">{{ item.name }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Assign Roles</mat-card-title> 
+          </mat-card-header>
+        <mat-card-content>
+          <div class="row">
+            @for (role of rolesDatasource; track role) {
+              <div class="col-lg-3 col-md-4 col-sm-6">
+                <mat-chip-option class="w-100" [selected]="true">{{ role.name }}</mat-chip-option>
+              </div>
+            }
+          </div>
+          <!-- <mat-chip-listbox  aria-label="Cutest dog breeds">
+          </mat-chip-listbox> -->
+          <!-- <div formArrayName="roles" class="row">
+            <div *ngFor="let role of rolesDatasource; let i = index" class="col-lg-3 col-md-3 col-sm-6">
+              <mat-checkbox [formControlName]="i" >{{ role.name }}</mat-checkbox>
+            </div>
+          </div> -->
+        </mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Manage Password</mat-card-title> 
+        </mat-card-header>
+        <mat-card-content>
+          <div class="row">
+            <!-- Password -->
+            <div class="col-lg-5 col-md-5 col-sm-6">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Enter Password</mat-label>
+                <input matInput type="password" formControlName="name" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('name')?.hasError('required')">
+                  Name is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('name')?.hasError('minlength')">
+                  Name must be at least 3 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- Confirm Password -->
+            <div class="col-lg-5 col-md-5 col-sm-6">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Confirm Password</mat-label>
+                <input matInput type="password" formControlName="profileName" placeholder="Enter your profile name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('profileName')?.hasError('required')">
+                  Email is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- Save/Cancel Buttons -->
+            <div class="col-lg-1 col-md-1 col-sm-6">
+              <button mat-fab style="padding-top: 5px;" >
+                <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="save_alt"></mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card>
+        <mat-card-content>
+          <button mat-fab extended color="accent"><mat-icon>save</mat-icon> Update User Info</button>
+        </mat-card-content>
+      </mat-card>
+  </form>
+</ng-template>
+
+<ng-template #userSettingsFormTemplate>
+  <form [formGroup]="userSettingsForm">
+    <mat-card>
+      <mat-card-content>
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <div class="row">
+                <div class="col-lg-3 col-md-3 col-sm-12">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Type</mat-label>
+                    <mat-select formControlName="Type" >
+                      <mat-option *ngFor="let type of userTypes | keyvalue" [value]="type.value">
+                        {{ type.value }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="userSettingsForm.get('type')?.hasError('required')">
+                      Type of User is required
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Speed Value</mat-label>
+                    <input matInput formControlName="SpeedValue" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="generalInfoForm.get('SpeedValue')?.hasError('required')">
+                      Speed value is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.get('SpeedValue')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Idle Minute</mat-label>
+                    <input matInput formControlName="IdleMinute" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="generalInfoForm.get('IdleMinute')?.hasError('required')">
+                      Speed value is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.get('IdleMinute')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Amount</mat-label>
+                    <input matInput formControlName="Amount" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="generalInfoForm.get('Amount')?.hasError('required')">
+                      Amount value is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.get('Amount')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <div class="form-checkbox">
+                    <mat-checkbox formControlName="isMobileVerified">Mobile Verified</mat-checkbox>
+                  </div>
+                </div>  
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <div class="form-checkbox">
+                    <mat-checkbox formControlName="IsEmail">Email Verified</mat-checkbox>&nbsp;
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <div class="form-checkbox">
+                    <mat-checkbox formControlName="IsIgnition">Ignition</mat-checkbox>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <div class="form-checkbox">
+                    <mat-checkbox formControlName="Notification">Notifications</mat-checkbox>
+                  </div>
+                </div>  
+              </div>
+            </mat-card-content>
+          </mat-card>
+          <mat-card>
+            <mat-card-content>
+              <div class="row">
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Application</mat-label>
+                    <input matInput formControlName="idApp" placeholder="Application name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="userSettingsForm.get('idApp')?.hasError('required')">
+                      Speed value is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>App. version</mat-label>
+                    <input matInput formControlName="AppVersion" placeholder="App. version" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="userSettingsForm.get('AppVersion')?.hasError('required')">
+                      Speed value is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.get('AppVersion')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Platform</mat-label>
+                    <input matInput formControlName="Platform" placeholder="Platform" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="userSettingsForm.get('Platform')?.hasError('required')">
+                      Speed value is required
+                    </mat-error>
+                    <mat-error *ngIf="userSettingsForm.get('Platform')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-3 col-md-3 col-sm-6">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Last login</mat-label>
+                    <input matInput formControlName="LastLogin" placeholder="Last login" [readonly]="mode==ACTION_MODE.VIEW"/>
+                    <mat-error *ngIf="userSettingsForm.get('LastLogin')?.hasError('required')">
+                      Speed value is required
+                    </mat-error>
+                    <mat-error *ngIf="userSettingsForm.get('LastLogin')?.hasError('minlength')">
+                      Name must be at least 3 characters long
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+      </mat-card-content>
+    </mat-card>
+    <mat-card>
+      <mat-card-content>
+        <button mat-fab extended color="accent"><mat-icon>save</mat-icon> Update Settings</button>
+      </mat-card-content>
+    </mat-card>
+  </form> 
+</ng-template>

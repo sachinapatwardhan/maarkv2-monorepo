@@ -1,0 +1,207 @@
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
+<div *ngIf="showContent===false" class="unauthorized">
+  <mat-card> 
+    <mat-card-content>
+      <mat-card-title>Unauthorized access</mat-card-title>
+    </mat-card-content>
+  </mat-card>
+</div>
+<div *ngIf="showContent===true" class="content">
+  <mat-card class="container-parent">
+    <app-custom-header color="primary">
+      <div title>
+        <h1 > 
+          Alarm
+        </h1>
+      </div>
+      <div actions>
+        <div>
+          <button mat-mini-fab *ngIf="addFlag===true">
+            <mat-icon class="image-icon" matTooltip="export to Excel" (click)="downloadExcel()">file_download</mat-icon>
+          </button>&nbsp;
+          <button mat-mini-fab *ngIf="!isSmallScreen">
+            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)" matTooltip="List View">view_list</mat-icon>
+            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)" matTooltip="Card View">grid_view</mat-icon>
+          </button>&nbsp;
+        </div>
+      </div>
+    </app-custom-header>
+    <mat-card-content class="container-child">
+      <mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel #panelSearch>
+            <mat-expansion-panel-header>
+              <mat-panel-title class="header-container"> 
+                <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Devices found.</span>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <app-search-alarms class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-alarms>    
+          </mat-expansion-panel>
+        </mat-accordion>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+    </mat-card-content>
+    <mat-paginator
+        [length]="dataSourceFilteredLength"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="gridChange($event)"
+        aria-label="Select page">
+    </mat-paginator>
+  </mat-card>
+</div>
+<ng-template #tableViewTemplate>
+  <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
+    <ng-container matColumnDef="id">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" style="width: 30px !important;">#</mat-header-cell>
+      <mat-cell *matCellDef="let element; let i = index" data-label="#" style="width: 30px !important;">
+        {{ (pageNo * +pageSize) + i + 1 }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="datetime">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Date Time</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="datetime" >
+        {{ element?.datetime | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="alarmCode">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Alarm Code</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="alarmCode">
+        {{element?.alarmCode}}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="deviceId">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device ID</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="deviceId" >
+        {{element?.deviceId}}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="latitude">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Latitude</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="latitude"
+        >{{element?.latitude}}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="longitude">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Longitude</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="longitude"
+        >{{element?.longitude}}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="gpsPositioning">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >gpsPositioning</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="gpsPositioning"
+        >{{element?.gpsPositioning}}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Status</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="status"
+        >{{element?.status}}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="createdDate">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Date Time</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="createdDate" >
+        {{ element?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="action">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action">
+        {{element.action}}
+        <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+        <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon>
+        <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+      </mat-cell>
+    </ng-container>
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" (click)="onRowClick(row)">
+    </mat-row>
+  </mat-table>
+</ng-template>
+
+<ng-template #cardViewTemplate>
+  <div class="row mt-2">
+    <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
+      <!-- <app-customer-detail [datasource]="element" (onDataSave)="onDataSaveTriggered($event)"></app-customer-detail> -->
+    </div>
+  </div>
+</ng-template>
+
+
+<!-- <div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
+<div *ngIf="showContent===false" class="unauthorized">
+  <mat-card> 
+    <mat-card-content>
+      <mat-card-title>Unauthorized access</mat-card-title>
+    </mat-card-content>
+  </mat-card>
+</div>
+<div *ngIf="showContent===true" class="content">
+  <app-custom-header >
+    <div title>
+      <h1 color="primary"> 
+        Customers
+      </h1>
+    </div>
+    <div actions>
+      <div>
+        <mat-slide-toggle color="primary" (click)="drawer.toggle()">
+          <span style="color: white;">Show Details</span>
+        </mat-slide-toggle>&nbsp;&nbsp;
+        <button mat-mini-fab *ngIf="addFlag===true">
+          <mat-icon class="image-icon" matTooltip="export to Excel" (click)="downloadExcel()">file_download</mat-icon>
+        </button>&nbsp;
+        
+        <button mat-mini-fab *ngIf="!isSmallScreen">
+          <mat-icon class="image-icon" *ngIf="displayCardMode" (click)="setDisplayMode(DISPLAY_MODE.LIST)" matTooltip="List View">view_list</mat-icon>
+          <mat-icon class="image-icon" *ngIf="displayListMode" (click)="setDisplayMode(DISPLAY_MODE.CARD)" matTooltip="Card View">grid_view</mat-icon>
+        </button>&nbsp;
+      </div>
+    </div>
+  </app-custom-header>
+  <mat-card class="container-parent">
+    <mat-card-content class="container-child">
+      <mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel #panelSearch>
+            <mat-expansion-panel-header>
+              <mat-panel-title class="header-container"> 
+                <div>
+                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                </div>
+                <div>
+                  <span color="accent"><b>{{dataSourceFilteredLength}}</b> Vehicles found.</span>
+                  
+                </div>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST">
+        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD">
+        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-paginator
+        [length]="dataSourceFilteredLength"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="gridChange($event)"
+        aria-label="Select page">
+      </mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div> -->
+

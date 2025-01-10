@@ -1,0 +1,24 @@
+@use '@angular/material' as mat;
+
+.mat-card-top-border-primary {
+    // border-left: 1px solid; /* Adjust the thickness as needed */
+    // border-top: 2px solid; /* Adjust the thickness as needed */
+    border: 1px solid; /* Adjust the thickness as needed */
+    // border-bottom: 3px solid; /* Adjust the thickness as needed */
+    // border-color: var(--mat-accent); /* Use Angular Material's primary color */
+    border-radius: 10px;
+  }
+.mat-card-title {
+    color: var(--mat-badge-background-color) !important;
+}
+.scrollable-div {
+    min-height: 150px;
+    max-height: 150px; /* Set the maximum height */
+    overflow-y: auto; /* Enable vertical scrolling */
+    border-radius: 5px;
+    padding: 10px; /* Optional: Add some padding */
+    overflow-x: hidden;
+  }
+
+ 
+ 

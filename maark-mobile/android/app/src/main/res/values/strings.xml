@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">maark-mobile</string>
+    <string name="title_activity_main">maark-mobile</string>
+    <string name="package_name">com.bugz.maarkMobile</string>
+    <string name="custom_url_scheme">com.bugz.maarkMobile</string>
+</resources>

@@ -1,0 +1,133 @@
+<div class="w-100">
+  <mat-card>
+    <mat-card-content>
+      <div class="logo">
+        <img (click)="goToHome()" src="logo-2.png" />
+      </div>
+      <ng-content select="[add-contents]"></ng-content>
+    </mat-card-content>
+    <mat-card-content class="pt-1" >
+      <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
+        <mat-list-option (click)="goToDashboard()">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <div matListItemTitle>Dashboard</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToAppInfoList()"> 
+          <mat-icon matListItemIcon color="primary">apps</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>App Info.</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToRenewList()"> 
+          <mat-icon matListItemIcon color="primary">receipt_long</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>Licences</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToVehiclesList()">
+          <mat-icon matListItemIcon color="primary">local_shipping</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>Vehicles</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToCustomersList()"> 
+          <mat-icon matListItemIcon color="primary">group</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>Customer</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToDistributorsList()"> 
+          <mat-icon matListItemIcon color="primary">people</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>Distributor</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToSimDetailsList()">
+          <mat-icon matListItemIcon color="primary">sim_card</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>Sim Details</div>
+        </mat-list-option>
+        
+        <mat-list-option  (click)="goToDevicesList()">
+          <!-- *ngIf="showPermissionMenu===true" -->
+          <mat-icon matListItemIcon color="primary">query_stats</mat-icon>
+          <div matListItemTitle>Trackers</div>
+        </mat-list-option>
+        <mat-list-option (click)="goToAlarmsList()"> 
+          <mat-icon matListItemIcon color="primary">access_alarms</mat-icon>
+          <span class="example-spacer"></span>
+          <div matListItemTitle>Alarm</div>
+        </mat-list-option>
+      </mat-selection-list>
+    </mat-card-content>
+  </mat-card>
+  
+
+
+
+  <!-- <mat-card-content class="pt-1">
+    <mat-accordion multi>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-icon matListItemIcon color="primary">location_on</mat-icon> &nbsp;
+          <span class="pt-1">HC CARGO</span>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
+            
+          </mat-selection-list>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </mat-card-content> 
+
+  <mat-card-content class="pt-1">
+    <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
+      
+
+
+
+    </mat-selection-list>
+    <mat-accordion multi>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-icon matListItemIcon color="primary">other_houses</mat-icon> &nbsp;
+          <span class="pt-1">OTHER</span>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </mat-card-content> 
+
+  <mat-card-content class="pt-1">
+    <mat-accordion multi>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-icon matListItemIcon color="primary">settings_suggest</mat-icon> &nbsp;
+          <span class="pt-1">SETTINGS</span>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
+            
+          </mat-selection-list>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </mat-card-content> 
+
+  <mat-card-content class="pt-1">
+    <mat-accordion multi>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-icon matListItemIcon color="primary">account_balance_wallet</mat-icon> &nbsp;
+          <span class="pt-1">BILLINGS</span>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
+            
+          </mat-selection-list>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </mat-card-content>  -->
+  
+  
+</div>
+

@@ -1,0 +1,40 @@
+@use 'src/theme/colors.scss' as colors;
+
+:host {
+  --background-color: #{colors.$accent-color};
+}
+
+ion-toolbar.toolbar {
+  --background: transparent;
+  --padding-top: 0px;
+  --padding-end: 0px;
+  --padding-bottom: 0px;
+  --padding-start: 0px;
+  --border-width: 0;
+  z-index: 9;
+  // [2024-05-29 @ Dino] Need to take into account of the safe area on iOS
+  margin-top: calc((var(--ion-safe-area-top, 0) + var(--border-radius)) * -1);
+}
+
+.padder {
+  padding-top: var(--border-radius);
+  background-color: var(--background-color);
+}
+
+.subheader {
+  border-bottom-left-radius: var(--border-radius);
+  border-bottom-right-radius: var(--border-radius);
+  min-height: var(--min-height);
+  background-color: var(--background-color);
+  padding-inline: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+
+  &.no-curve {
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+  }
+}

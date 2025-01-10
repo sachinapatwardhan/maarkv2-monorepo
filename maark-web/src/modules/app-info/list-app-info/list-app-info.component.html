@@ -1,0 +1,187 @@
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
+<div *ngIf="showContent===false" class="unauthorized">
+  <mat-card> 
+    <mat-card-content>
+      <mat-card-title>Unauthorized access</mat-card-title>
+    </mat-card-content>
+  </mat-card>
+</div>
+<div *ngIf="showContent===true" class="content">
+  <mat-card class="container-parent">
+    <app-custom-header >
+      <div title>
+        <h1 color="primary"> 
+          App. Info.
+        </h1>
+      </div>
+      <div actions>
+        <div>
+          <button mat-mini-fab *ngIf="addFlag===true">
+            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+          </button>&nbsp;
+          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
+            <mat-icon>display_settings</mat-icon>
+          </button>
+          <mat-menu #menuDisplayMode="matMenu">
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+              <mat-icon>view_list</mat-icon>
+              <span>List View</span>
+            </button>
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+              <mat-icon>grid_view</mat-icon>
+              <span>Card View</span>
+            </button>
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
+              <mat-icon>travel_explore</mat-icon>
+              <span>Browse</span>
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </app-custom-header>
+    <mat-card-content class="container-child">
+      <mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel #panelSearch>
+            <mat-expansion-panel-header>
+              <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;">
+                <div style="display: flex; align-items: center;">
+                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
+                      {{ chip }}
+                      <button matChipRemove>
+                        <mat-icon>cancel</mat-icon>
+                      </button>
+                    </mat-chip>
+                  </mat-chip-set>
+                </div> 
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Devices found.</span>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <!-- <app-search-devices class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-devices>     -->
+          </mat-expansion-panel>
+        </mat-accordion>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.BROWSER_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="browseViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+    </mat-card-content>
+    <mat-paginator
+        [length]="dataSourceFilteredLength"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="gridChange($event)"
+        aria-label="Select page">
+    </mat-paginator>
+  </mat-card>
+</div>
+
+
+<ng-template #searchForm>
+  
+</ng-template>
+
+<ng-template #tableViewTemplate>
+  <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
+    <ng-container matColumnDef="id">
+      <mat-header-cell *matHeaderCellDef class="fixed-column">#</mat-header-cell>
+      <mat-cell *matCellDef="let element; let i = index" data-label="#" class="fixed-column">
+        {{ ( (pageNo-1) * +pageSize) + i + 1 }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="image">
+      <mat-header-cell *matHeaderCellDef style="max-width: 90px !important;">Image</mat-header-cell> 
+      <mat-cell *matCellDef="let element" data-label="appInfo" style="max-width: 90px !important;">
+        <img *ngIf="element?.imageLogo" [src]="'https://api.maark.my/MediaUploads/FileUpload/' + element?.imageLogo" alt="Image" class="responsive-image">
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="appInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >App Info.</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="appInfo">
+        <div class="row w-100">
+          <div class="col-md-9" >
+            <span style="font-size: large;">{{element?.appName}}</span><br>
+            {{element?.bundleId}}
+          </div>
+          <div class="col-md-3" style="text-align: right;">
+            <span style="font-weight: bold;font-size: large;text-justify: center;">{{element?.deviceCount}}</span>
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="licenceInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Licence</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="licenceInfo" >
+        <div class="row">
+          <div class="col-md-12">{{element?.licenceType}}</div>
+          <div class="col-md-12">{{element?.licenceRenewalType}}</div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="iosInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"><mat-icon>apple</mat-icon>&nbsp;iOS</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="iosInfo">
+        <div class="row">
+          <div class="col-md-12" style="display: flex;align-items: center;"><span class="material-icons" style="color: darkgrey;">key</span>&nbsp;{{element?.iosKey}}</div>
+          <div class="col-md-12" style="display: flex;align-items: center;"><span class="material-icons" style="color: darkgrey;">card_membership</span>&nbsp;{{element?.iosCertificate}}</div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="androidInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"><mat-icon>android</mat-icon>&nbsp;Android</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="androidInfo">
+        <div class="row">
+          <div class="col-md-12" style="display: flex;align-items: center;">
+            <span class="material-icons" style="color: darkgrey;">key</span>&nbsp;{{element?.androidId}}
+          </div>
+          <div class="col-md-12" style="display: flex;align-items: center;">
+            <span class="material-icons" style="color: darkgrey;">card_membership</span>&nbsp;
+            {{element?.androidSenderId}}
+            <!-- {{element?.androidSenderId.slice(0, -4) + 'XXXX'}} -->
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="createdDate" >
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Created Date</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="createdDate" >
+        <div class="row">
+          <div class="col-md-12">
+            {{ element?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+          </div>
+          <div class="col-md-12">
+            {{element?.createdBy}}
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    
+    <ng-container matColumnDef="action">
+      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
+        <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+        <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+      </mat-cell>
+    </ng-container>
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;" (dblclick)="onRowDoubleClick(row.id)" class="hover-row">
+    </mat-row>
+  </mat-table>
+</ng-template>
+
+<ng-template #cardViewTemplate>
+  
+</ng-template>
+
+<ng-template #browseViewTemplate>
+</ng-template>

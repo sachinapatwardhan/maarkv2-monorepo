@@ -1,0 +1,21 @@
+
+mat-button-toggle-group {
+    display: flex;
+}
+mat-button-toggle {
+    flex: 1; /* Makes all buttons take equal space */
+    text-align: center; /* Centers the text */
+    max-width: none; /* Prevents any default max-width restrictions */
+}
+mat-button-toggle button {
+    width: 100%; /* Ensures button stretches to fill available space */
+}
+.expired-btn{
+    color: red !important;;
+}
+.expiring-soon-btn{
+    color: blue !important;
+}
+.active-btn{
+    color:green !important;
+}

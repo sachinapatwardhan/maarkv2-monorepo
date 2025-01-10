@@ -1,0 +1,63 @@
+import { MiddlewareConsumer, Module, NestModule,  } from '@nestjs/common';
+import { ConfigModule, } from '@nestjs/config';
+import * as path from 'path';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { UsersModule } from '../modules/users/users.module';
+import { TypeOrmConfigModule } from '@bugz-mono/shared-database';
+import { RolesModule } from '../modules/roles/roles.module';
+
+import { AuthModule } from '../modules/auth/auth.module';
+import { AlarmsModule } from '../modules/alarms/alarms.module';
+import { GpsDevicesModule } from '../modules/gpsDevices/gpsDevices.module';
+import { TelCompanyModule } from '../modules/telCompany/telCompany.module';
+import { CountryModule } from '../modules/countries/countries.module';
+import { SimDetailModule } from '../modules/simDetail/simDetail.module';
+import { VehiclesModule } from '../modules/vehicles/vehicles.module';
+import { CustomersModule } from '../modules/customers/customers.module';
+
+import { LoggerMiddleware } from '../middleware/logger.middleware';
+import { DistributorsModule } from '../modules/distributors/distributors.module';
+import { BillingsModule } from '../modules/billings/billings.module';
+import { AppInfoModule } from '../modules/appInfo/appInfo.module';
+
+
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      envFilePath: [
+        path.resolve(__dirname, '../../../.env'),  // path to the common .env file
+        path.resolve(__dirname, '../../../.env.' + process.env.NODE_ENV)  // environment-specific override
+      ],
+      isGlobal: true, 
+      cache: true,
+    }),
+    TypeOrmConfigModule,
+    AppInfoModule,
+    AuthModule,
+    AlarmsModule,
+    BillingsModule,
+    CountryModule,
+    CustomersModule,
+    DistributorsModule,
+    GpsDevicesModule,
+    RolesModule,
+    SimDetailModule,
+    TelCompanyModule,
+    UsersModule,
+    VehiclesModule,
+  ],
+  controllers: [AppController],
+  providers: [
+    AppService,
+ 
+  ],
+})
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes('*'); // Apply to all routes
+  }
+
+    
+}

@@ -1,0 +1,36 @@
+{
+  "name": "web-api",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "web-api/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "web-api:build",
+        "watch": true,
+        "runBuildTargetDependencies": false
+      },
+     
+      "configurations": {
+        "development": {
+          "buildTarget": "web-api:build:development"
+        },
+        "production": {
+          "command": "node dist/web-api/main.js",
+          "buildTarget": "web-api:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "web-api/jest.config.ts"
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+<app-custom-header>
+  <div title>
+    <div>Users</div>
+  </div>
+  <div actions>
+    <button mat-icon-button>
+      <mat-icon *ngIf="addFlag===true" (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+    </button>
+  </div>
+</app-custom-header>
+
+<mat-accordion>
+  <mat-expansion-panel #panelSearch>
+    <mat-expansion-panel-header>
+      <mat-panel-title> 
+        <mat-icon>filter_alt</mat-icon>
+      </mat-panel-title>
+    <mat-panel-description>{{dataSourceFilteredLength}} users found having {{filterDescription}}</mat-panel-description>
+    </mat-expansion-panel-header>
+    <app-search-users [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-users>    
+  </mat-expansion-panel>
+</mat-accordion>
+
+<div class="table-responsive">
+  <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
+    <ng-container matColumnDef="id">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">#</mat-header-cell>
+      <mat-cell *matCellDef="let element; let i = index" data-label="#">
+        {{ (pageNo * +pageSize) + i + 1 }}
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="username">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Username</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Username"
+        >{{element?.username}}</mat-cell
+      >
+    </ng-container>
+
+    <!-- <ng-container matColumnDef="company">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Company</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="Company">
+        {{element?.companyUserList[0]?.company?.companyName}}
+      </mat-cell>
+    </ng-container> -->
+    
+    
+    <ng-container matColumnDef="email">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Email</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Email"
+        >{{element?.email}}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="profileName">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Profile Name</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="profileName" >
+        {{element?.profileName}}</mat-cell>
+    </ng-container>
+    <!-- <ng-container matColumnDef="role">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Role Description</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="Role Description">
+        {{element?.userRoleList[0]?.role?.description}}
+      </mat-cell>
+    </ng-container> -->
+
+    <!-- <ng-container matColumnDef="isActive">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Status</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="Status">
+        <mat-icon
+          aria-hidden="false"
+          aria-label="Example home icon"
+          class="status-color"
+        >
+          {{ element?.isActive ? 'check': 'close' }}
+        </mat-icon>
+      </mat-cell>
+    </ng-container> -->
+
+    <ng-container matColumnDef="action">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
+      
+      <mat-cell *matCellDef="let element" data-label="Action">
+        {{element.action}}
+        <mat-icon *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>
+        <mat-icon *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+        <mat-icon *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;">
+    </mat-row>
+  </mat-table>
+  <mat-paginator
+  [length]="dataSourceFilteredLength"
+  [pageSize]="pageSize"
+  [pageSizeOptions]="[5, 10, 25, 50, 100]"
+  (page)="gridChange($event)"
+  aria-label="Select page"
+  >
+</mat-paginator>
+</div>
+
+

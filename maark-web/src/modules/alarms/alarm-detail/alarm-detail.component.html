@@ -1,0 +1,51 @@
+<mat-card color="primary" style="min-height: 320px;" class="mat-card-top-border-primary">
+  <mat-card-content>
+    <div class="row">
+      <div class="col-md-12 col-lg-12 col-sm-12">
+        <mat-card-title>{{datasource.profileName}}</mat-card-title>
+        <p>
+          <span style="display: flex; align-content: center;">
+            <mat-icon color="primary">mail</mat-icon>&nbsp;{{datasource.email}}
+          </span>
+          <span style="display: flex; align-content: center;">
+            <mat-icon color="primary">phone_iphone</mat-icon>&nbsp;{{datasource.phone}}
+          </span>
+        </p>
+      </div>
+    </div>
+  </mat-card-content>
+  <mat-card-content>
+    <mat-card appearance="outlined" *ngIf="datasource?.vehicles?.length>0">
+      <mat-card-header  >
+        <mat-card-subtitle matBadge="{{datasource?.vehicles?.length}}" matBadgeSize="small" matBadgeOverlap="false">Vehicles</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-card-content class="scrollable-div">
+          <div class="row" *ngFor="let item of datasource?.vehicles">
+            <mat-divider></mat-divider>
+              <div style="width: 100%;display: flex; justify-content: space-between; align-content: center;">
+               <span style="display: flex; align-content: center;">
+                <mat-icon color="primary">{{getVehicleTypeIcon(item.vehicleType?.type)}}</mat-icon>&nbsp;
+                {{item.name}}
+              </span>
+               <span>{{item.deviceType}}</span>
+              </div>
+              <div style="width: 100%;display: flex; justify-content: space-between; align-content: center;">
+                Device ID: {{item.deviceId}}
+              </div>
+              <div class="row" *ngIf="item?.renewaldate">
+                <div style="width: 100%;display: flex; justify-content: space-between; align-content: center;">
+                  <span style="display: flex; align-content: center;">
+                   Renewal:<span class="color:red">&nbsp;{{ item?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span></span>
+                 </div>
+              </div>
+          </div>
+      </mat-card-content>
+      </mat-card-content>
+      
+    </mat-card>
+  </mat-card-content>
+  
+  <mat-card-content class="pt-2"  >
+  </mat-card-content>
+<mat-card>

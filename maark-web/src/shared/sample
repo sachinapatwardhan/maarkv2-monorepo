@@ -1,0 +1,43 @@
+import { OnInit, Directive } from '@angular/core';
+
+@Directive() // Use Directive to avoid registering it as a standalone component
+export abstract class BaseListComponent<T> implements OnInit {
+  entities: T[] = [];
+  totalItems = 0;
+  pageSize = 10;
+  currentPage = 1;
+  sortField = 'id';
+  sortOrder = 'asc';
+
+  constructor(private service: { fetchEntities: (params: any) => Promise<{ data: T[]; total: number }> }) {}
+
+  ngOnInit(): void {
+    this.fetchEntities();
+  }
+
+  fetchEntities(): void {
+    const params = {
+      page: this.currentPage,
+      size: this.pageSize,
+      sort: `${this.sortField},${this.sortOrder}`,
+    };
+    this.service
+      .fetchEntities(params)
+      .then((response) => {
+        this.entities = response.data;
+        this.totalItems = response.total;
+      })
+      .catch((error) => console.error('Error fetching entities:', error));
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.fetchEntities();
+  }
+
+  onSortChange(field: string): void {
+    this.sortField = field;
+    this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
+    this.fetchEntities();
+  }
+}

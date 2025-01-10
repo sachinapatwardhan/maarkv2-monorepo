@@ -1,0 +1,55 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams  } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, GetByIdDto, } from '@bugz-mono/shared-dtos';
+import { environment } from '@bugz-mono/shared-environments'
+import { Tblsimdetails } from '@bugz-mono/shared-database';
+
+@Injectable({
+  providedIn: 'root', 
+})
+export class SimDetailsApiService {
+
+  private apiUrl= `${environment.apiUrl}/sim-detail`;
+  
+  constructor(private http: HttpClient) {
+  }
+ 
+  getOne(dto:GetByIdDto) :Observable<SingleResponseDto<any>>{
+    try {
+      let params = new HttpParams();
+      if (dto?.id) {
+        params = params.append('id', dto?.id);
+      }
+      return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/getOne`,{params});  
+    } catch (error) {
+      console.log(error);
+      return of( {
+        success:false,
+        message: 'API Error',
+      });
+    }
+  }
+
+  getAll(dto?: QueryRequestDto): Observable<MultiResponseDto<any>> {
+    let params = new HttpParams();
+    if (dto?.filtersJson) {
+      params = params.append('filters', dto?.filtersJson);
+    }
+    if (dto?.paginationJson) {
+      params = params.append('pagination', dto?.paginationJson);
+    }
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getAll`, {params});  
+  }
+
+  getList() : Observable<MultiResponseDto<any>> {
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getList`);  
+  }
+    
+  updateSimDetail(id:number, simDetail: Partial<Tblsimdetails>){
+    let params = new HttpParams();
+    params = params.append('id', id);
+    return this.http.put<SingleResponseDto<any>>(`${this.apiUrl}/update`,{simDetail},{params});  
+  }
+
+}

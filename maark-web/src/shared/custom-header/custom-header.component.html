@@ -1,0 +1,38 @@
+<mat-toolbar color="primary">
+  <button mat-mini-fab (click)="toggleSidenav()">
+    <mat-icon >menu</mat-icon>
+  </button>
+  <div style="padding-left:15px;">
+    <ng-content select="[title]"></ng-content> 
+  </div>
+  
+  <span class="example-spacer"></span>
+  <ng-content select="[actions]"></ng-content> &nbsp;
+  <button mat-mini-fab [matMenuTriggerFor]="menu">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  
+  <mat-menu #menu="matMenu">
+    <button *ngIf="isLoggedIn===false" mat-menu-item (click)="goToLogin()" >
+      <mat-icon>login</mat-icon>
+      Login
+    </button>
+    <button *ngIf="isLoggedIn===true" mat-menu-item (click)="goToLogin()" >
+      <mat-icon>logout</mat-icon>
+      Logout
+    </button>
+    <button mat-menu-item>
+      <mat-icon>account_circle</mat-icon>
+      Profile
+    </button>
+    <button mat-menu-item>
+      <mat-icon>info</mat-icon>
+      Details
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<!-- <mat-card appearance="outlined">
+</mat-card> -->
+
+

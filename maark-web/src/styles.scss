@@ -1,0 +1,162 @@
+@use '@angular/material' as mat;
+:root {
+  @include mat.progress-spinner-overrides((
+    active-indicator-color: orange,
+  ));
+}
+
+.hover-row {
+  transition: background-color 0.3s ease;
+}
+.hover-row:hover {
+  background-color: #a898e4; /* Light cyan background color */
+}
+.container-parent {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100vh; 
+  border: 0px solid black;
+  box-sizing: border-box; 
+  // overflow-y: scroll !important;
+}
+.container-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: scroll !important;
+  height: 100vh; 
+  border: 0px solid black;
+  box-sizing: border-box; 
+}
+.snackbar-success {
+  background-color: var(--mat-badge-background-color) !important; // Green
+  color: white !important;
+  .mat-mdc-snackbar-surface{
+    background:var(--mat-badge-background-color) !important;
+    color: white !important;
+  }
+  .mat-mdc-button.mat-mdc-snack-bar-action{
+    color: white !important;
+  }
+}
+.snackbar-error {
+  background-color: #f44336 !important; // Red
+  color: white !important;
+  .mat-mdc-snackbar-surface{
+    background: #f44336 !important;
+    color: white !important;
+  }
+  .mat-mdc-button.mat-mdc-snack-bar-action{
+    color: white !important;
+  }
+}
+.snackbar-warning {
+  background-color: #ff9800 !important; // Green
+  color: white !important;
+  .mat-mdc-snackbar-surface{
+    background: #ff9800 !important;
+    color: white !important;
+  }
+  .mat-mdc-button.mat-mdc-snack-bar-action{
+    color: black !important;
+  }
+}
+.snackbar-info {
+  background-color: #2196f3 !important; // Green
+  color: white !important;
+  .mat-mdc-snackbar-surface{
+    background: #2196f3 !important;
+    color: white !important;
+  }
+  .mat-mdc-button.mat-mdc-snack-bar-action{
+    color: black !important;
+  }
+}
+mat-card {
+	border-radius:10px;
+  padding: 5px !important;
+}
+mat-card-header {
+  padding: 5px !important;
+}
+
+mat-paginator {
+  display: flex;
+  justify-content: center;
+} 
+.fixed-column {
+  width: 80px; /* Set a fixed width for the first column */
+  max-width: 80px; /* Prevent it from stretching */
+  overflow: hidden; /* Hide overflow content */
+  text-overflow: ellipsis; /* Add ellipsis for overflow text */
+  white-space: nowrap; /* Prevent text from wrapping */
+}
+.flex-justify{
+  display: flex;
+  justify-content: space-between;
+}
+mat-card-content {
+  display: block;
+  padding: 5px !important;
+}
+image-icon{
+  cursor: pointer;
+}
+mat-list-option{
+    max-height: 40px !important;
+}
+.form-checkbox {
+  display: flex;
+  align-items: center;
+  margin: 2px 0; /* Adjust spacing to match your form design */
+}
+mat-checkbox {
+  margin-left: 8px; /* Optional alignment tweak */
+}
+.flex-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+.flex-spacer {
+    flex: 1 1 auto;
+}
+.grid-icon-add{
+    color: yellow;
+}
+.grid-icon-edit{
+   color: green;
+}
+.grid-icon-view{
+  color: blue;
+}
+.grid-icon-delete{
+    color: red;
+}
+.example-spacer {
+  flex: 1 1 auto;
+}
+::-webkit-scrollbar {
+  width: 8px; /* Adjust width for vertical scrollbar */
+  height: 8px; /* Adjust height for horizontal scrollbar */
+}
+
+/* Scrollbar track */
+::-webkit-scrollbar-track {
+  background: #f0f0f0; /* Light gray background for the track */
+  border-radius: 4px;
+}
+
+/* Scrollbar thumb (handle) */
+::-webkit-scrollbar-thumb {
+  background: var(--mat-primary, #3f51b5); /* Primary color for thumb */
+  border-radius: 4px;
+  border: 2px solid #f0f0f0; /* Add padding around the thumb */
+}
+
+/* Scrollbar thumb hover effect */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mat-primary-dark, #303f9f); /* Darker shade of primary color */
+}
+

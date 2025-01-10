@@ -1,0 +1,23 @@
+{
+  "extends": "../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "allowJs": true,
+    "outDir": "./dist",
+    "sourceMap": true,
+    "typeRoots": ["node_modules/@types"],
+    "types": ["node", "express"]
+    // "types": ["node"]
+
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "type": "mysql",
+    "host": "localhost",
+    "port": 3306,
+    "username": "root",
+    "password": "root@123",
+    "database": "maarkdb",
+    "entities": ["libs/shared-datatbase/src/**/*.entity.ts"],
+    "cli": {
+      "entitiesDir": "libs/shared-datatbase/src/entities"
+    }
+  }

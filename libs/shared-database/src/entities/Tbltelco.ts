@@ -1,0 +1,31 @@
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Tblgpsdevice } from "./Tblgpsdevice";
+import { Tblsimdetails } from "./Tblsimdetails";
+
+@Entity("tbltelco", { schema: "maarkdb" })
+export class Tbltelco {
+  @PrimaryGeneratedColumn({ type: "int", name: "id" })
+  id?: number;
+
+  @Column("varchar", { name: "Name", nullable: true, length: 45 })
+  name?: string | null;
+
+  @Column("datetime", { name: "CreatedDate", nullable: true })
+  createdDate?: Date | null;
+
+  @Column("varchar", { name: "CreatedBy", nullable: true, length: 45 })
+  createdBy?: string | null;
+
+  @Column("datetime", { name: "ModifiedDate", nullable: true })
+  modifiedDate?: Date | null;
+
+  @Column("varchar", { name: "ModifiedBy", nullable: true, length: 45 })
+  modifiedBy?: string | null;
+
+  @OneToMany(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.telCo)
+  tblgpsdevices?: Tblgpsdevice[];
+
+  @OneToMany(() => Tblsimdetails, (tblsimdetails) => tblsimdetails.telCompany)
+  tblsimdetails?: Tblsimdetails[];
+
+}

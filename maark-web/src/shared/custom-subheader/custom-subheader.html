@@ -1,0 +1,11 @@
+<ion-toolbar class="toolbar">
+  <div class="padder"></div>
+
+  <div class="subheader" [class.no-curve]="!curved">
+    <span slot="start">{{ title }}</span>
+
+    <ion-buttons slot="end">
+      <ng-content></ng-content>
+    </ion-buttons>
+  </div>
+</ion-toolbar>

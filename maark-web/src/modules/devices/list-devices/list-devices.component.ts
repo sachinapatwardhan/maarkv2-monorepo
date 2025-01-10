@@ -1,0 +1,234 @@
+import { Component,  OnInit,  ViewChild, } from '@angular/core';
+import { GPSDevicesApiService, } from '@bugz-mono/shared-services';
+import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
+import { MatExpansionPanel } from '@angular/material/expansion';
+import { DeviceInfoDto, QueryRequestDto, } from '@bugz-mono/shared-dtos';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { SnackbarService } from '../../../services/snackbar.service';
+import { AccountsService } from '../../../services/account.service';
+import { CommonService } from '../../../services/common.service';
+import { MatSidenav } from '@angular/material/sidenav';
+import { SearchDeviceModel } from '../../../models/search/search-device.model';
+import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
+import { MatDialog } from '@angular/material/dialog';
+import { ExcelImportDialogComponent } from '../excel-import-dialog/excel-import-dialog';
+@Component({
+  selector: 'app-list-devices',
+  templateUrl: './list-devices.component.html',
+  styleUrl: './list-devices.component.scss'
+})
+export class ListDevicesComponent extends BaseEntityListComponent<any> implements OnInit  {
+  isLoading= false; 
+  ACTION_MODE=ACTION_MODE;
+  DISPLAY_MODE = DISPLAY_MODE;
+  @ViewChild('drawer') drawer!: MatSidenav;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
+
+  filter: SearchDeviceModel= new SearchDeviceModel();
+  filterDescription:string[]=[];
+  queryOptions : QueryRequestDto={};
+
+  deviceDetails:any;
+  constructor(
+    breakpointObserver: BreakpointObserver,
+    private readonly commonServie: CommonService,
+    private readonly devicesService: GPSDevicesApiService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private accountService: AccountsService,
+    private snackbarService : SnackbarService,
+    private dialogService: SharedDialogService,
+    private dialog: MatDialog
+  ){
+    super(breakpointObserver);
+  }
+  override ngOnInit(): void {
+    super.ngOnInit();
+    this.showContent=true;
+    this.displayedColumns=['id','deviceId','imei','simDetail.serialNum','simDetail.phoneNum','telCo.name','country.country','createdDate','activationDate','expiryDate','version','createdBy','action'];
+    this.loadData();
+    this.accountService.permissionsStream.subscribe(res=>{
+      if(res){
+        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
+      }
+    });
+  }
+  protected override onBreakpointChange(): void {
+    if (this.isSmallScreen) {
+      this.setDisplayMode(DISPLAY_MODE.CARD_VIEW);
+    } 
+    else
+    {
+      this.setDisplayMode(DISPLAY_MODE.LIST_VIEW);
+      this.loadData();
+    }
+  }
+  onRowDoubleClick(id: number): void {
+    this.onActionClick(ACTION_MODE.EDIT,id)
+  }
+  getStatusTooltip(element: any): string {
+    return `Status:${element.status}        Remarks:${element.remark}`;
+    
+  }
+  async onFilterChangeTriggered(updateFilter:SearchDeviceModel){
+    if(updateFilter.close){
+      this.panel?.toggle();
+    }
+    this.filter= updateFilter;
+    this.paginator.firstPage();
+    this.setPagination(1,this.pageSize);
+    this.loadData();
+  }
+  
+  async generateDescription(){
+    this.filterDescription=[];
+    if(this.filter.deviceId && this.filter.deviceId.length>0 ){
+      this.filterDescription.push(`device: '${this.filter?.deviceId}'`);
+    }
+    if(this.filter.IMEI && this.filter.IMEI.length>0){
+      this.filterDescription.push(`imei: '${this.filter?.IMEI}'`);
+    }
+    if(this.filter?.deviceType && this.filter.deviceType.length>0){
+      this.filterDescription.push(`type: '${this.filter?.deviceType}'`);
+    }
+    if(this.filter?.deviceStatus && this.filter.deviceStatus.length>0){
+      this.filterDescription.push(`status: '${this.filter?.deviceStatus}'`);
+    }
+    if(this.filter?.telCompany && this.filter.telCompany.length>0){
+      this.filterDescription.push(`telCompany: '${this.filter?.telCompanyNames}'`);
+    }
+    if(this.filter?.country && this.filter.country.length>0){
+      this.filterDescription.push(`country: '${this.filter?.countryNames}'`);
+    }
+    return; 
+  }
+  removeFilter(chip: string): void {
+    const index = this.filterDescription.indexOf(chip);
+    if (index >= 0) {
+      const col = this.filterDescription[index].split(' ')[0];
+      switch(col){
+        case "device:": this.filter.deviceId=""; break;
+        case "imei:": this.filter.IMEI=""; break;
+        case "type:": this.filter.deviceType=""; break;
+        case "status:": this.filter.deviceStatus=""; break;
+        case "telCompany:": this.filter.telCompany=[]; break;
+        case "country:": this.filter.country=[]; break;
+        default: return;
+      }
+      this.paginator.firstPage();
+      this.setPagination(1,this.pageSize);
+      this.loadData();
+    }
+  }
+
+  async generateQueryOptions(){
+    if(!this.filter){
+      return;
+    }
+    let searchDeviceJson='';
+    let searchImeiJson='';
+    let searchTypeJson='';
+    let searchStatusJson='';
+    let searchTelCompanyJson='';
+    let searchCountryJson='';
+
+    if(this.filter.deviceId && this.filter.deviceId.length>0){
+      searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonServie.combineAndOr(this.filter.anddeviceId)}"}`;
+    }
+    if(this.filter.IMEI && this.filter.IMEI.length>0){
+      searchImeiJson =`{"field":"imei","operator":"like","value":"${this.filter.IMEI}","combine":"${this.commonServie.combineAndOr(this.filter.andIMEI)}"}`;
+    }
+    if(this.filter.deviceType && this.filter.deviceType.length>0){
+      searchTypeJson =`{"field":"Type","operator":"in","value":"${this.filter.deviceType}","combine":"${this.commonServie.combineAndOr(this.filter.andDeviceType)}"}`;
+    }
+    if(this.filter.deviceStatus && this.filter.deviceStatus.length>0){
+      searchStatusJson =`{"field":"status","operator":"in","value":"${this.filter.deviceStatus}","combine":"${this.commonServie.combineAndOr(this.filter.andDeviceStatus)}"}`;
+    }
+    if(this.filter.telCompany && this.filter.telCompany.length>0){
+      searchTelCompanyJson =`{"field":"telCoId","operator":"in","value":"${this.filter.telCompany}","combine":"${this.commonServie.combineAndOr(this.filter.andTelCompany)}"}`;
+    }
+    if(this.filter.country && this.filter.country.length>0){
+      searchCountryJson =`{"field":"countryId","operator":"in","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
+    }
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchImeiJson,searchTypeJson,searchStatusJson, searchTelCompanyJson,searchCountryJson)}]`;
+
+    // this.queryOptions.sortJson ='[{"field":"tblgpsdevice.createdDate","order":"DESC"}]';
+    this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
+
+    console.log('filter json:', this.queryOptions.filtersJson);
+    
+  }
+  async loadData() {
+    await this.generateQueryOptions();
+    await this.generateDescription();
+    this.isLoading = true;
+    this.devicesService.getAll(this.queryOptions).subscribe({
+      next: (res) => {
+        console.log('devices response:',res);
+        if (!res.success) {
+          this.snackbarService.showMessage('error',"Failure",res.message);
+        }
+        return this.reapplyDataSource(res);
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+      },
+      complete: () => {
+       this.isLoading=false;
+      }
+    });
+  }
+  reapplyDataSource(res: any): void {
+    this.snackbarService.showMessage('success',`${res.data?.resultCount} found`,"Successfully Fetched Devices");
+    this.entities = res.data?.result?? [];
+    this.dataSourceFilteredLength = res.data?.resultCount;
+  }
+  gridChange(event: PageEvent): void {
+    this.setPagination(event.pageIndex+1,event.pageSize)
+    this.loadData();
+  }
+
+  downloadExcel() {
+    this.generateQueryOptions();
+    this.devicesService.downloadExcel(this.queryOptions).subscribe((blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gpsDevices.xlsx';
+      a.click();
+      window.URL.revokeObjectURL(url);
+    });
+  }
+  openImportDialog() {
+    const dialogRef = this.dialog.open(ExcelImportDialogComponent, {
+      width: '500px',
+      disableClose: true,
+    });
+  
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        console.log('File import completed.');
+      }
+    });
+  }
+  onActionClick(mode:ACTION_MODE, id?:number){
+    switch(mode){
+      case ACTION_MODE.ADD: 
+      this.router.navigate([`../${mode}`], { relativeTo: this.route }); 
+      break;
+      case ACTION_MODE.EDIT: 
+      this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); 
+      break;
+      case ACTION_MODE.VIEW: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
+      case ACTION_MODE.DELETE: break;
+    }
+  }
+  toggleDetails(id: any): void {
+    this.deviceDetails = { id: id, name:"sachin", lastName:"Patwardhan"};
+  }
+ 
+}

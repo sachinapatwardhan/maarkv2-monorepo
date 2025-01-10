@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "sourceMap": true,
+    "inlineSources": true,
+    "outDir": "../dist/out-tsc",
+    "module": "commonjs",
+    "typeRoots": ["node_modules/@types"],
+    "types": ["node", "express"],
+    "emitDecoratorMetadata": true,
+    "target": "es2021",
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts"],
+  "composite":true,
+  
+}
