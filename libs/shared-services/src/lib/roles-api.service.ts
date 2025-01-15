@@ -41,8 +41,12 @@ export class RolesApiService {
       params = params.append('pagination', queryOptions.paginationJson);
     }
 
-    return this.http.get<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/find`, { params});  
+    return this.http.get<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/getAll`, { params});  
 
+  }
+
+  getList(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/getList`,);  
   }
 
 }

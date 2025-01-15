@@ -1,5 +1,5 @@
 export const environment = {
     production: true,
-    apiUrl: 'http://localhost:3000/api',
-    appName: 'MyApp - production',
+    apiUrl: 'https://apiv2.maark.my/api',
+    appName: 'maarkV2',
   };

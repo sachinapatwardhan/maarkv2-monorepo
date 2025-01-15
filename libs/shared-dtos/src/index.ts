@@ -1,4 +1,5 @@
 export * from './common/index'
+export * from './customers/index'
 export * from './auth/index'
 export *  from "./users/index";
 export *  from "./roles/index";

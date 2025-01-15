@@ -91,4 +91,25 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
     };
   }
 
+  async getList(): Promise<{result:any[], total:number}> {
+    try {
+
+      const result = await this.appInfoRepository
+        .createQueryBuilder(this.alias)
+        .orderBy(`${this.alias}.appName`, 'ASC')
+        .getMany();
+        
+      const listApps = result.map(entity => {
+        return {
+          id: entity.id,
+          name: entity.appName
+        };
+      });
+      return { result: listApps, total: listApps.length   }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+
 }

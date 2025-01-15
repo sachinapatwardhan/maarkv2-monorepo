@@ -36,7 +36,7 @@ export class SideNavComponent implements OnInit  {
   }
 
   async goToDashboard() {
-    return this.router.navigate(['dashboard']);
+    return this.router.navigate(['pages/dashboard']);
   }
   async goToAppInfoList() {
     return this.router.navigate(['pages/apps/list']);

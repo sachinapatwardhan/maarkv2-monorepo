@@ -47,11 +47,12 @@ export class SearchUsersComponent implements OnInit {
   }
   
   async loadRoles(){
-    this.rolesService.getRoles().subscribe({
+    this.rolesService.getList().subscribe({
       next: (res) => {
         if (!res.success) {
           return this._snackBar.open(res.message, "Error");
         }
+        console.log('roles:', res.data?.result?? [])
         return this.roles = res.data?.result?? [];
       },
       error: (err) => {
@@ -69,6 +70,11 @@ export class SearchUsersComponent implements OnInit {
   }
   onModelChange(): void {
     this.filter.close=false;
+    if(this.filter.role){
+      this.filter.roleNames = this.filter.role?.map(id => this.roles?.find(role => role.id === id)?.name)
+      .filter(name => !!name) // Filter out undefined/null values
+      .join(', '); 
+    }
     this.onFilterChange.emit(this.filter);
    
   }

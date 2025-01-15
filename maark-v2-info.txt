@@ -1,0 +1,66 @@
+API URL
+http://apiv2.maark.my/api/auth/login
+
+WEB APP URL
+https://adminv2.hc-cargo.com.my/login
+
+
+
+
+FTP MAARKV3 FOR ANGULAR FRONT-END APP (np VPN)
+ftp: 10.10.0.181 :21
+adminv2@hc-cargo.com.my
+BHzeWPQKhU6uwYMejnU7
+
+
+FTP MAARKV3 FOR NESTJS BACKEND-END API (VPN required)
+10.10.0.25 : 22
+maark2
+Kr@@m123##
+
+use Bitwise SSH Client, with above credentials 
+whenever u change API, u need to do
+> pm2 reload 1 <— reflect change
+> pm2 logs 1 <— check error
+
+
+
+DISPLAY IMAGE
+https://api.maark.my/MediaUploads/FileUpload/20171026122449644.png
+
+
+
+EXISTING APP - ADMIN LOGIN
+https://admin.hc-cargo.com.my/#/app/login 
+Login Id: hccargo
+Password: tth0123353821
+-----------------------------------------
+Login Id: sachin.a.patwardhan@gmail.com
+Password: L2w3Rz
+
+
+
+source code
+http://git.bugzstudio.com:17778/Repository/Detail/80ba8c4e-484d-49be-8b3e-4b75f1ba408f
+
+
+existing mobile app
+http://git.bugzstudio.com:17778/MaarkAppAngular.git
+tthtrd@yahoo.com
+tth0123353821
+
+
+
+maarkdbuser@10.10.1.12:3306
+maarkdbuser
+
+MysqlHost=10.10.1.12 
+MysqlPort=3306
+Mysqluser=maarkdbuser
+Mysqlpassword='Nas5eiW7zoE='
+Mysqldatabase=maarkdb
+
+
+'58177', 'sachin.a.patwardhan@gmail.com', 'sachin', 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.IkwydzNSeiI.lBp5XIN5uEv0OghW_5B_u-XdYIDiI8aLhT7wQ1h8XZg', NULL, '+918827023194', '', 'Male', '202511363622917.jpg', 'Admin', '2025-01-02 16:12:44', 'Admin', '2025-01-12 22:35:05', NULL, '0', NULL, '1', '1', NULL, NULL, NULL, NULL, '3', '0.00', '0', '0', '$2b$10$f2chmO.i6JTL5r.VYY9OLugkIgrnB.VXdwUrddt2R36zdk6GjXF0y'
+
+

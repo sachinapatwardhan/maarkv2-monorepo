@@ -1,5 +1,5 @@
 import { LoginRequestDto, LoginResponseDto, SingleResponseDto } from '@bugz-mono/shared-dtos';
-import { Injectable, } from '@nestjs/common';
+import { Injectable, Logger, } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { Tbluserinformation } from '@bugz-mono/shared-database';
@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
-
+  private readonly logger = new Logger(AuthService.name);
   constructor(
     private configService : ConfigService,
     private jwtService: JwtService,
@@ -16,16 +16,28 @@ export class AuthService {
     }
   
   async generateTokens(user: Tbluserinformation) {
-    const payload = { sub: user.id, username: user.username };
-    const authToken = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_SECRET'), 
-      expiresIn: this.configService.get<string>('JWT_TOKEN_EXPIRATION'),
-    });
-    const refreshToken = this.jwtService.sign(payload, {
-      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRATION')
-    });
-    return { authToken, refreshToken };
+      const jwtExpiration = this.configService.get<string>('JWT_EXPIRATION', '1h');
+      if (!jwtExpiration || (!isNaN(Number(jwtExpiration)) && Number(jwtExpiration) <= 0)) {
+          throw new Error(`Invalid JWT_EXPIRATION value: ${jwtExpiration}`);
+      }
+      const refreshExpiration = this.configService.get<string>('JWT_EXPIRATION', '1h');
+      if (!refreshExpiration || (!isNaN(Number(refreshExpiration)) && Number(refreshExpiration) <= 0)) {
+        throw new Error(`Invalid JWT_REFRESH_EXPIRATION value: ${jwtExpiration}`);
+      }
+
+      const payload = { sub: user.id, username: user.username };
+      this.logger.error('expiration:', this.configService.get<string>('JWT_EXPIRATION'))
+      const authToken = this.jwtService.sign(payload, {
+        secret: this.configService.get<string>('JWT_SECRET'), 
+        expiresIn: jwtExpiration,
+      });
+
+      const refreshToken = this.jwtService.sign(payload, {
+        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+        expiresIn: refreshExpiration
+      });
+      
+      return { authToken, refreshToken };  
   }
 
   async validateToken(token: string) {

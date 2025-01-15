@@ -4,7 +4,7 @@ import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from '../modules/users/users.module';
-import { TypeOrmConfigModule } from '@bugz-mono/shared-database';
+import { SharedDatabaseModule, TypeOrmConfigModule } from '@bugz-mono/shared-database';
 import { RolesModule } from '../modules/roles/roles.module';
 
 import { AuthModule } from '../modules/auth/auth.module';
@@ -20,7 +20,7 @@ import { LoggerMiddleware } from '../middleware/logger.middleware';
 import { DistributorsModule } from '../modules/distributors/distributors.module';
 import { BillingsModule } from '../modules/billings/billings.module';
 import { AppInfoModule } from '../modules/appInfo/appInfo.module';
-
+import { ServeStaticModule } from '@nestjs/serve-static';
 
 
 @Module({
@@ -33,6 +33,7 @@ import { AppInfoModule } from '../modules/appInfo/appInfo.module';
       isGlobal: true, 
       cache: true,
     }),
+    SharedDatabaseModule,
     TypeOrmConfigModule,
     AppInfoModule,
     AuthModule,
@@ -47,6 +48,10 @@ import { AppInfoModule } from '../modules/appInfo/appInfo.module';
     TelCompanyModule,
     UsersModule,
     VehiclesModule,
+    ServeStaticModule.forRoot({
+      rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically
+      serveRoot: '/uploads', // accessible at /uploads
+    }),
   ],
   controllers: [AppController],
   providers: [

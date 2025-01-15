@@ -13,13 +13,26 @@
       </div>
       <div actions>
         <div>
-          <button mat-mini-fab *ngIf="!isSmallScreen">
-            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)" matTooltip="List View">view_list</mat-icon>
-            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)" matTooltip="Card View">grid_view</mat-icon>
-          </button>&nbsp;
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
           </button>&nbsp;
+          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode">
+            <mat-icon>display_settings</mat-icon>
+          </button>
+          <mat-menu #menuDisplayMode="matMenu">
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+              <mat-icon>view_list</mat-icon>
+              <span>List View</span>
+            </button>
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+              <mat-icon>grid_view</mat-icon>
+              <span>Card View</span>
+            </button>
+            <!-- <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
+              <mat-icon>travel_explore</mat-icon>
+              <span>Browse</span>
+            </button> -->
+          </mat-menu>
         </div>
       </div>
     </app-custom-header>
@@ -67,23 +80,42 @@
 <ng-template #tableViewTemplate>
   <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
     <ng-container matColumnDef="id">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header">#</mat-header-cell>
-      <mat-cell *matCellDef="let element; let i = index" data-label="#">
-        {{ (pageNo * +pageSize) + i + 1 }}
+      <mat-header-cell *matHeaderCellDef class="fixed-column">#</mat-header-cell>
+      <mat-cell *matCellDef="let element; let i = index" data-label="#" class="fixed-column">
+        {{ ((pageNo-1) * +pageSize) + i + 1 }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="image">
+      <mat-header-cell *matHeaderCellDef style="max-width: 90px !important;">Image</mat-header-cell> 
+      <mat-cell *matCellDef="let element" data-label="appInfo" style="max-width: 90px !important;">
+        <img *ngIf="element?.imageLogo" [src]="'https://api.maark.my/MediaUploads/FileUpload/' + element?.imageLogo" alt="Image" class="responsive-image">
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="username">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Username</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="Username">
-        <div style="width: 100%;">
-          <span style="font-size: 15px;">{{element?.username}}</span>
+        <div class="w-100">
+        <div class="row">
+          <div class="col-md-12" style="font-size: large;">
+            {{element?.profileName}}
+          </div>
+          <div class="col-md-12 w-100" style="display: flex;align-items: center;">
+            {{element?.appName}}&nbsp;&nbsp;
+            <span style="display: flex;align-items: center;" *ngIf="element?.vehicleCount>0"><mat-icon color="primary">gps_fixed</mat-icon>&nbsp;{{element?.vehicleCount}}&nbsp;</span> 
+          </div>
         </div>
+      </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="email">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Email</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="Email"
         >{{element?.email}}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="phone">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Phone</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Phone"
+        >{{element?.phone}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="profileName">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Profile Name</mat-header-cell>

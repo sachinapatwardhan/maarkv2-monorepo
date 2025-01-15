@@ -7,12 +7,13 @@
   </div>
   
   <span class="example-spacer"></span>
-  <ng-content select="[actions]"></ng-content> &nbsp;
+  <ng-content select="[headeractions]"></ng-content> &nbsp;
   <button mat-mini-fab [matMenuTriggerFor]="menu">
     <mat-icon>more_vert</mat-icon>
   </button>
   
   <mat-menu #menu="matMenu">
+    <ng-content select="[menuactions]"></ng-content>
     <button *ngIf="isLoggedIn===false" mat-menu-item (click)="goToLogin()" >
       <mat-icon>login</mat-icon>
       Login

@@ -2,13 +2,15 @@ import { Body, Controller, Get, Logger, Post, Query, UseGuards,  } from '@nestjs
 import { SingleResponseDto, MultiResponseDto, GetByIdDto, RoleInfoDto,  } from '@bugz-mono/shared-dtos';
 import { RolesService } from './roles.service';
 import { plainToInstance } from 'class-transformer';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ConfigService } from '@nestjs/config';
 
 @Controller('roles')
 export class RolesController {
   private readonly logger = new Logger(RolesController.name);
 
-  constructor(private readonly rolesService: RolesService) {
+  constructor(
+    private readonly rolesService: RolesService,
+  private configService : ConfigService,) {
   }
 
   @Get()
@@ -24,10 +26,44 @@ export class RolesController {
   
   // @UseGuards(JwtAuthGuard)
   @Get('getAll')
-  async getAll() : Promise<MultiResponseDto<RoleInfoDto>> {
-      return await this.rolesService.getAll();
+  async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.rolesService.getAll(filtersJson, paginationJson,propertyJson);
+      return {
+        success: true,
+        message: 'Role(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Roles.',
+      };
+    }
   }
-
+  
+  @Get('getList')
+  async getList(): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.rolesService.getList();
+      return {
+        success: true,
+        message: 'Roles(s) found.' + this.configService.get<string>('JWT_EXPIRATION','900'),
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Apps.',
+      };
+    }
+  }
   // @UseGuards(JwtAuthGuard)
   @Get('find')
   async find(

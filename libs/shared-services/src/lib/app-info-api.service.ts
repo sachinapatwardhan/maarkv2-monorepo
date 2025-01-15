@@ -33,4 +33,8 @@ export class AppInfoApiService {
 
   }
 
+  getList(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/getList`,);  
+  }
+  
 }

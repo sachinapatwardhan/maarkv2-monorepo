@@ -1,20 +1,23 @@
 
 import { Tbluserinformation } from '@bugz-mono/shared-database';
-import { CreateUserDto, GetByIdDto, LoginRequestDto,  MultiResponseDto,  SingleResponseDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { CreateUserDto, FilterCriteria, GetByIdDto, LoginRequestDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
+import { BadRequestException, Body, Injectable, Logger,  } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { GenericQueryService } from '../../services/generic-query.service';
 import { plainToInstance } from 'class-transformer';
 import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { error } from 'console';
+import { Pagination } from '@bugz-mono/shared-interfaces';
+import { pick } from '../../services/utilities';
 
 @Injectable()
 export class UsersService extends GenericQueryService<Tbluserinformation>{
   private readonly logger = new Logger(UsersService.name);
-  
-  constructor(private readonly dataSource: DataSource,
-      @InjectRepository(Tbluserinformation) readonly userRepository: Repository<Tbluserinformation>,)  {
+  private alias='tbluserinformation';
+  constructor(
+    private readonly dataSource: DataSource,
+    @InjectRepository(Tbluserinformation) private readonly userRepository: Repository<Tbluserinformation>,
+    )  {
     super(userRepository);
   }
   
@@ -24,7 +27,12 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
 
   async getOne(dto: GetByIdDto): Promise<SingleResponseDto<UserInfoDto>> {
     try {
-      const entity = await this.userRepository.findOne({ where: { id: dto.id }, relations: ['roles'], });
+      const entity = await this.userRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :userId`, { userId: dto.id })
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
+      .leftJoinAndSelect('userRoles.role', "role")
+      .getOne();
       if (!entity) {
         return {
           success: false,
@@ -54,36 +62,93 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       };  
     }
   }
-  
-  async findAll(filtersJson?: string, sortJson?: string, paginationJson?: string, joinsJson?: string) : Promise<MultiResponseDto<UserInfoDto>>{
+  async getGeneralInfo(dto: GetByIdDto): Promise<SingleResponseDto<UserGeneralInfoDto>> {
     try {
-      const result = await this.query(filtersJson,sortJson,paginationJson,joinsJson);
-      const users = result.data.map((user) => ({
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        profileName: user.profileName,
-        gender: user.gender,
-        country:user.country,
-        roleNames: user.roleNames, 
-      }));
+  
+      const entity = await this.userRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :userId`, { userId: dto.id })
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
+      .leftJoinAndSelect('userRoles.role', "role")
+      .getOne();
+      if (!entity) {
+        return {
+          success: false,
+          message: 'User not found.',
+        };
+      }
+      const user =  {
+        id: entity.id,
+        username: entity.username,
+        profileName: entity.profileName,
+        email: entity.email,
+        phone: entity.phone,
+        image: entity.image,
+        gender: entity.gender,
+        country: entity.country,
+        roles: entity.userRoles.map((user) => pick(user.role, ['id','roleName'])),
+        roleNames: entity.roleNames,
+        idApp: entity.idApp,
+        platform: entity.platform,
+        nameApp: entity.app?.appName,
+        appVersion : entity.appVersion
+      };
       return {
         success: true,
-        message: 'User(s) found.',
+        message: 'User found.',
         data: {
-          result: users,
-          resultCount: result.total,
+          result: user,
         },
       };  
-    } catch (err) {
-      this.logger.log(err);
+    } catch (error) {
       return {
         success: false,
-        message: `User(s) not found. ${error}`,
-      };
+        message: `Error fetching User. ${error}`,
+      };  
     }
   }
-  
+  async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
+      .leftJoinAndSelect(`${this.alias}.vehicles`, 'vehicles', 'vehicles.isDelete = :isDelete', { isDelete: 0 })
+      .leftJoinAndSelect(`vehicles.vehicleType`, 'vehicleType')
+      .leftJoinAndSelect(`vehicles.device`, 'device')
+      .leftJoinAndSelect('userRoles.role', "role");
+        
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+      const total = await queryBuilder.getCount(); 
+      
+      const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:50};
+      this.applyPagination(queryBuilder,pagination);
+      const result= await queryBuilder.getMany();
+
+      const users = result.map(entity => {
+        return {
+          id: entity.id,
+          username: entity.username,
+          email:entity.email,
+          gender: entity.gender,
+          phone: entity.phone,
+          profileName:entity.profileName,
+          country: entity.country,
+          roles: entity.userRoles.map((user) => pick(user.role, ['id','roleName'])),
+          roleNames: entity.roleNames,
+          appId: entity.app?.id,
+          appName: entity.app?.appName,
+          appLogo: entity.app?.imageLogo,
+          vehicleCount: entity.vehicles.length
+        };
+      });
+
+      return {result:users, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+}
   async create(dto: CreateUserDto): Promise<SingleResponseDto<UserInfoDto>> {
     try {
       const existingUser = await this.dataSource.getRepository(Tbluserinformation).findOne({ where: [{ username: dto.username }, { email: dto.email }], });
@@ -115,7 +180,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     this.logger.error('validate user:');
     const user = await this.userRepository.findOne({
       where: [{ username: dto.username }, { email: dto.username }],
-      relations: { roles: true, },
+      relations: { userRoles: true, },
     });
     if(!user){
       return null; 
@@ -124,7 +189,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await this.updatePassword(dto.username,dto.password);
       const newUser = await this.userRepository.findOne({
         where: [{ username: dto.username }, { email: dto.username }],
-        relations: { roles: true, },
+        relations: { userRoles: true, },
       });
       if (newUser && (await bcrypt.compare(dto.password, newUser.newPassword))) {
         return user;
@@ -141,6 +206,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     }
   }
 
+  
   async updatePassword(username: string, newPassword: string): Promise<void> {
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -164,32 +230,9 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     }
   }
 
-  // async updateDbRefreshToken(userId:number, refToken:string){
-  //   try {
-  //     const entity = await  this.userRepository.findOne({ where:{ id: userId }});
-  //     if(entity){
-  //       entity.refreshToken = refToken;
-  //       this.userRepository.save(entity);
-  //     }
-  //     return true;  
-  //   } catch (error) {
-  //     this.logger.error(error);
-  //     return false;
-  //   }
-  // }
-  // async validateDbRefreshToken(userId:number, refToken:string){
-  //   try {
-  //     const entity = await  this.userRepository.findOne({ where:{ id: userId }});
-  //     if(entity && entity.refreshToken===refToken){
-  //       return true;    
-  //     }
-  //     return false;
-  //   } catch (error) {
-  //     this.logger.error(error);
-  //     return false;
-  //   }
-  // }
-
+  async updateUserGeneralInfo(updateGeneralInfoDto: CreateUserDto): Promise<CreateUserDto> {
+    return await updateGeneralInfoDto;
+  }
 
   
 }

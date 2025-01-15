@@ -24,7 +24,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
 
   filter: SearchUserModel= new SearchUserModel();
-  filterDescription='';
+  filterDescription:string[]=[];
   queryOptions : QueryRequestDto={};
   viewRolesFlag=false;
   
@@ -43,7 +43,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     
     super.ngOnInit();
     this.showContent=true;
-    this.displayedColumns=['id','username','email','profileName','roleNames','gender','country','action'];
+    this.displayedColumns=['id','username','email','phone','profileName','roleNames','gender','country','action'];
     // "id","username","email","profileName","gender","country","roleNames"
     this.loadData();
     this.accountService.permissionsStream.subscribe(res=>{
@@ -69,43 +69,37 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     }
   }
   
+  async generateDescription(){
+    this.filterDescription=[];
+    if(this.filter.role && this.filter.role.length>0 ){
+      this.filterDescription.push(`role: '${this.filter?.roleNames}'`);
+    }
+    return; 
+  }
+  removeFilter(chip: string): void {
+    const index = this.filterDescription.indexOf(chip);
+    if (index >= 0) {
+      const col = this.filterDescription[index].split(' ')[0];
+      switch(col){
+        case "role:": this.filter.roleNames=""; break;
+        default: return;
+      }
+      this.paginator.firstPage();
+      this.setPagination(1,this.pageSize);
+      this.loadData();
+    }
+  }
   async onFilterChangeTriggered(updateFilter:SearchUserModel){
     if(updateFilter.close){
       this.panel?.toggle();
     }
     this.filter= updateFilter;
-    this.filterDescription= await this.generateDescription();
+    await this.generateDescription();
     this.paginator.firstPage();
     this.setPagination(1,this.pageSize);
     this.loadData();
   }
-  async generateDescription(){
-    let expr='';
-    if(this.filter.name && this.filter.name.length>0 ){
-      expr+=` User Name like '${this.filter?.name}}' ${this.filter?.andName?'and':'or'}`;
-    }
-    if(this.filter.email && this.filter.email.length>0){
-      expr+=` Email like '${this.filter?.email}}' ${this.filter?.andEmail?'and':'or'}`;
-    }
-    if(this.filter?.profileName){
-      expr+=` Profile Name like '${this.filter?.profileName}' ${this.filter?.andprofileName?'and':'or'}`;
-    }
-    if(this.filter?.role){
-      expr+=` RoleIds in (${this.filter?.role}) ${this.filter?.andRole?'and':'or'}`;
-    }
-    if(this.filter?.gender){
-      expr+=` Gender : ${this.filter?.gender} ${this.filter?.andGender?'and':'or'}`;
-    }
-    if(this.filter?.country){
-      expr+=` Country : ${this.filter?.country} ${this.filter?.andCountry?'and':'or'}`;
-    }
-    if (expr.endsWith("and")) {
-      expr = expr.substring(0, expr.length - 3);
-    } else if (expr.endsWith("or")) {
-      expr = expr.substring(0, expr.length - 2);
-    }
-    return expr; 
-  }
+
 
   async generateQueryOptions(){
     let searchNameJson='';
@@ -125,8 +119,9 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     }
     let searchRoleJson='';
     if(this.filter.role && this.filter.role.length>0){
-      searchRoleJson =`{"field":"role.id","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
+      searchRoleJson =`{"field":"roles.id","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
     }
+    
     let searchGenderJson='';
     if(this.filter.gender && this.filter.gender.length>0){
       searchGenderJson =`{"field":"gender","operator":"like","value":"${this.filter.gender}","combine":"${this.commonServie.combineAndOr(this.filter.andGender)}"}`;
@@ -137,15 +132,16 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     }
   
     this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
-    this.queryOptions.sortJson ='[{"field":"username","order":"ASC"}]';
+    // this.queryOptions.sortJson ='[{"field":"username","order":"ASC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
     this.queryOptions.joinsJson=`[{"relation":"tblroles","alias":"role","type":"left"}]`;
    
   }
+  
   async loadData() {
     await this.generateQueryOptions();
     // console.log('JSON:',this.queryOptions)
-    this.usersService.getUsers(this.queryOptions).subscribe({
+    this.usersService.getAll(this.queryOptions).subscribe({
       next: (res) => {
         console.log('users response:',res);
         if (!res.success) {
@@ -156,15 +152,16 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
       error: (err) => {
         this.snackbarService.showMessage("error", err as string);
       },
-      
     });
   }
+
   reapplyDataSource(res: any): void {
     // console.log(res.data?.result??[]);
     this.entities = res.data?.result?? [];
     this.dataSourceFilteredLength = res.data?.resultCount;
     this.snackbarService.showMessage("success",`found ${this.dataSourceFilteredLength} Users`);
   }
+
   gridChange(event: PageEvent): void {
     this.setPagination(event.pageIndex+1,event.pageSize)
     this.loadData();

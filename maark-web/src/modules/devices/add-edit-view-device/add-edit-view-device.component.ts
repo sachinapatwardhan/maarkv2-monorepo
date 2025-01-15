@@ -154,6 +154,7 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
     });
     console.log('patched form:', this.frmDevice);
   }
+  
   async LoadData(){
     if(!this.id){
       return;
@@ -166,9 +167,6 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
         this.datasource =res.data?.result;
         console.log('datasource:',this.datasource);
         this.populateDeviceFormFromDatasource();
-        // if(this.datasource?.country?.id){
-        //   this.selectedCountyId= this.datasource?.country?.id;
-        // }
       },
       error: (err) => {
         console.log(err);
@@ -241,10 +239,8 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
   async cancel() {
     await this.location.back();
   }
-  
   async onReset(){
     await this.LoadData();
   }
-
   
 }

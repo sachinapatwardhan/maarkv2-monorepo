@@ -1,7 +1,0 @@
-{
-    "watch": ["web-api/src"],
-    "ext": "ts,json",
-    "ignore": ["node_modules"],
-    "exec": "ts-node -r tsconfig-paths/register web-api/src/main.ts"
-  }
-  

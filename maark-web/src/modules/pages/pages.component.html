@@ -2,7 +2,7 @@
     <mat-sidenav #sidenav [mode]="isMobile ? 'over' : 'side'" [opened]="isSidenavOpen">
       <app-side-nav class="w-100">
         <div add-contents>
-          <mat-label *ngIf="userName">Welcome! {{userName}}</mat-label>
+          <!-- <mat-label *ngIf="userName">Welcome! {{userName}}</mat-label> -->
           <mat-form-field appearance="fill" class="w-100">
             <mat-label>Select Theme</mat-label>
             <mat-select (selectionChange)="onThemeChange($event.value)" [value]="currentTheme">

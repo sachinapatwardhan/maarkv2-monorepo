@@ -18,6 +18,10 @@ export enum ACTION_MODE {
     Female = 'Female',
     Other = 'Other'
   }
+  export enum PLATFORM {
+    Android = 'android',
+    IOS = 'ios'
+  }
 
   export enum USER_TYPE{
     OWNER='owner',

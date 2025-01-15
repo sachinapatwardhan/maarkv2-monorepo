@@ -1,31 +1,64 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-
+import { Country, State, City } from 'country-state-city';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CommonService {
-    getAllCountries(): any[]{
-        return [{ id:1, name:'India'},{ id:2, name:'China'},{ id:3, name:'Singapore'}];
+
+  getCountries() {
+    const rawCountries =Country.getAllCountries();
+    const countries = rawCountries.map((country) => ({
+      name: country.name,
+      flag: `https://flagcdn.com/w40/${country.isoCode.toLowerCase()}.png`,
+      isoCode: country.isoCode,
+      phonecode: country.phonecode,
+    }));
+    return countries;
+  }
+
+  getCountryFlagByName(countryName?:string){
+    const countries = Country.getAllCountries();
+    const country = countries.find((c) => c.name.toLowerCase() === countryName?.toLowerCase());
+    if(country){
+      return `https://flagcdn.com/w40/${country.isoCode?.toLowerCase()}.png`
     }
-    concatJsonStrings(...values: (string | null | undefined)[]): string {
-      return values
-        .filter(value => value !== null && value !== undefined && value.trim() !== "") // Remove null, undefined, and empty strings
-        .join(","); // Join with a comma and space
+    return '';
+      
+  }
+
+  getCountryFlag(countryCode?:string){
+    return `https://flagcdn.com/w40/${countryCode?.toLowerCase()}.png`
+  }
+  
+  getCountryStates(isoCode: string | undefined) {
+    const rawStates =State.getStatesOfCountry(isoCode);
+    const states = rawStates.map((state) => ({
+      name: state.name,
+    }));
+    return states;
+  }
+
+
+  concatJsonStrings(...values: (string | null | undefined)[]): string {
+    return values
+      .filter(value => value !== null && value !== undefined && value.trim() !== "") // Remove null, undefined, and empty strings
+      .join(","); // Join with a comma and space
+  }
+
+  combineAndOr(andCombine?:boolean){
+    return andCombine?'and':'or';
+  }
+
+  getVehicleTypeIcon(type:string): string{
+    switch(type){
+      case 'Car': return 'directions_car'; break;
+      case 'Bike': return 'two_wheeler'; break;
+      case 'Truck': return 'local_shipping'; break;
+      default: return 'error';
     }
-    combineAndOr(andCombine?:boolean){
-      return andCombine?'and':'or';
-    }
-    getVehicleTypeIcon(type:string): string{
-      switch(type){
-        case 'Car': return 'directions_car'; break;
-        case 'Bike': return 'two_wheeler'; break;
-        case 'Truck': return 'local_shipping'; break;
-        default: return 'error';
-      }
-      return 'error';
-    }
+    return 'error';
+  }
   
   
 }

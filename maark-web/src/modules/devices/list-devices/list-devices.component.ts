@@ -49,7 +49,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
   override ngOnInit(): void {
     super.ngOnInit();
     this.showContent=true;
-    this.displayedColumns=['id','deviceId','imei','simDetail.serialNum','simDetail.phoneNum','telCo.name','country.country','createdDate','activationDate','expiryDate','version','createdBy','action'];
+    this.displayedColumns=['id','deviceInfo','simDetail.serialNum','country.country','createdDate','licence','version','createdBy','action'];
     this.loadData();
     this.accountService.permissionsStream.subscribe(res=>{
       if(res){
@@ -106,6 +106,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     }
     return; 
   }
+  
   removeFilter(chip: string): void {
     const index = this.filterDescription.indexOf(chip);
     if (index >= 0) {
@@ -176,6 +177,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
       },
       error: (err) => {
         this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
       },
       complete: () => {
        this.isLoading=false;
@@ -194,13 +196,23 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
 
   downloadExcel() {
     this.generateQueryOptions();
-    this.devicesService.downloadExcel(this.queryOptions).subscribe((blob) => {
+    this.isLoading = true;
+    this.devicesService.downloadExcel(this.queryOptions).subscribe({
+      next: (blob) => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'gpsDevices.xlsx';
       a.click();
       window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+       this.isLoading=false;
+      }  
     });
   }
   openImportDialog() {

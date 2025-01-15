@@ -9,14 +9,14 @@ export class AppInfoController {
   constructor(private readonly appInfoService: AppInfoService) {
   }
   
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('getAll')
   async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('sort') sortJson?: string,@Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<LicenceInfoDto>> {
     try {
       const {result,total} = await this.appInfoService.getAll(filtersJson, paginationJson,sortJson,propertyJson);
       return {
         success: true,
-        message: 'Licence(s) found.',
+        message: 'Apps(s) found.',
         data: {
           result: result,
           resultCount: total,
@@ -25,10 +25,30 @@ export class AppInfoController {
     } catch (error) {
       return {
         success: false,
-        message: 'Error fetching Device.',
+        message: 'Error fetching Apps.',
       };
     }
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get('getList')
+  async getList(): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.appInfoService.getList();
+      return {
+        success: true,
+        message: 'Apps(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Apps.',
+      };
+    }
+  }
 
 }

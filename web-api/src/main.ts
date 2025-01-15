@@ -2,25 +2,26 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app/app.module';
-// import { DatabaseSeederService } from '@bugz-mono/shared-database';
+import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 
-declare const module: any;
+declare const module: NodeJS.Module & {
+  hot?: {
+    accept(callback?: () => void): void;
+    dispose(callback: (data: unknown) => void): void;
+  };
+};
 
 async function bootstrap() {
   try {
     const app = await NestFactory.create(AppModule);
-    app.enableCors({ origin: true });
+    app.enableCors({
+      origin: '*',
+      methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+      credentials: true, // If cookies or Authorization headers are used
+    });
+
     app.useGlobalPipes(new ValidationPipe({ transform: true }));
-    // app.useGlobalPipes(
-    //   new ValidationPipe({
-    //     transform: true,
-    //     forbidNonWhitelisted: true,
-    //     whitelist: true,
-    //   }),
-    // );
     app.setGlobalPrefix('api');
-    // const seeder = app.get(DatabaseSeederService);
-    // await seeder.seed()
     
     // Swagger setup
     const config = new DocumentBuilder()
@@ -32,17 +33,17 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('swagger', app, document);  
 
-    const port = process.env.PORT || 3000;
+    console.log('api port:',process.env.API_PORT);
+    const port = process.env.API_PORT || 3000;
     await app.listen(port);
 
-    if (module.hot) {
-      module.hot.accept();
-      module.hot.dispose(() => app.close());
-    }
-
-    Logger.log(`🚀 Application is running on: http://localhost:${port}/api`);  
+    // if (module.hot) {
+    //   module.hot.accept();
+    //   module.hot.dispose(() => app.close());
+    // }
+    Logger.log(`🚀 Application is running on: ${port}/api`);  
   } catch (error) {
-    Logger.log( `ERROR booting API: ${error}`)
+    Logger.log( `ERROR booting API : ${error}`)
   }
   
 }

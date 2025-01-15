@@ -19,7 +19,7 @@ export class AuthGuard implements CanActivate {
       return true; // Allow access to the route
     } else {
       // If not authenticated, redirect to login page
-      this.router.navigate(['/login']);
+      this.router.navigate(['/login', { queryParams: { returnUrl: state.url } }]);
       return false;
     }
   }

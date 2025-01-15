@@ -18,6 +18,7 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager>{
   private async delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
+  
   constructor(
     private readonly dataSource: DataSource,
     @InjectRepository(Tbllicencemanager) private readonly licenceRepository: Repository<Tbllicencemanager>,

@@ -10,24 +10,24 @@ import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { DataSource } from "typeorm";
+import { CustomerInfoDto } from "@bugz-mono/shared-dtos";
 @Component({
-  selector: 'app-customer-detail',
-  templateUrl:'./customer-detail.component.html',
-  styleUrls: ['./customer-detail.component.scss'],
+  selector: 'app-customer-card-detail',
+  templateUrl:'./customer-card-detail.component.html',
+  styleUrls: ['./customer-card-detail.component.scss'],
 })
-export class CustomerDetailComponent  extends BaseEntityComponent implements OnInit, OnChanges  {
-  @Input() datasource?: any;
+export class CustomerCardDetailComponent  implements OnInit, OnChanges  {
+  @Input() datasource?: any={};
   @Output() onDataSave = new EventEmitter<DataSource>(); 
   
   frmCustomerInfo!: FormGroup;
   vehicleTypes=[{id:1, type:'Bike'},{id:2, type:'Car'},{id:4, type:'Truck'},{id:6, type:'Other'}]
+
   ngOnChanges(changes: SimpleChanges) {
-    this.initForms();
-    this.populateCustomerInfoFromDatasource();
-    this.mode =(this.datasource?.id)? ACTION_MODE.EDIT : ACTION_MODE.ADD; 
-    if (changes['dataSource']) {
-      // console.log('Data source updated:', this.datasource);
-    }
+    // this.mode =(this.datasource?.id)? ACTION_MODE.EDIT : ACTION_MODE.ADD; 
+    // if (changes['dataSource']) {
+    //   console.log('Data source updated:', this.datasource);
+    // }
   }
   
   constructor(
@@ -41,41 +41,26 @@ export class CustomerDetailComponent  extends BaseEntityComponent implements OnI
     private readonly commonService: CommonService,
     private readonly dialogService: SharedDialogService
   ) {
-    super(activatedRoute);
+   
   }
 
   ngOnInit(): void {
-    this.initForms();
+    console.log('init card view');
   }
-  getVehicleTypeIcon(type:string): string{
-    return this.commonService.getVehicleTypeIcon(type);
+  getVehicleTypeIcon(type?:string): string{
+    if(type){
+      return this.commonService.getVehicleTypeIcon(type);
+    }
+    return '';
   }
-  async initForms(){
-    this.frmCustomerInfo = this.fb.group({
-      profileName: ['',[Validators.required]],
-      email: ['',[Validators.required]],
-      password:['',[Validators.required]],
-      phone:['',[Validators.required]],
-      country:['',[Validators.required]],
-    });
-  }
-
-  populateCustomerInfoFromDatasource(){
-    this.frmCustomerInfo.patchValue({
-      profileName: this.datasource?.profileName,
-      email: this.datasource?.email,
-      phone: this.datasource?.user?.phone,
-      country: this.datasource?.country
-    });
-    this.id= this.datasource?.id;
-    console.log('customer detail:', this.datasource);
-  }
-  async addNewCustomer(){
-    this.datasource= null;
-    this.mode= ACTION_MODE.ADD;
-    this.populateCustomerInfoFromDatasource();
+ 
+  getCountryFlagByName(countryName?:string){
+    return this.commonService.getCountryFlagByName(countryName);
   }
   
+  async edit(id?:number){
+    this.router.navigate([`pages/users/edit/${id}`]); 
+  }
   async onSubmit() {
     console.log('submit called....')
   }

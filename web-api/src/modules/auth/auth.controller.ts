@@ -1,10 +1,8 @@
 import { Body,Controller,Get,Logger,Post, UseGuards,Request } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { AuthRefreshTokensDto, LoginRequestDto,  LoginResponseDto,  SingleResponseDto } from '@bugz-mono/shared-dtos';
-import { LocalAuthGuard } from './guards/local-auth.guard';
+import { LoginRequestDto,  LoginResponseDto,  SingleResponseDto } from '@bugz-mono/shared-dtos';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { IBugzStandardResponse } from '@bugz-mono/shared-interfaces';
-import { extractJwtFromAuthHeader } from 'web-api/src/services/utilities';
+
   
   @Controller('auth')
   export class AuthController {

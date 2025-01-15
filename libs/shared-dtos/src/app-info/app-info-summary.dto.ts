@@ -16,6 +16,7 @@ export class AppInfoSummaryDto {
     licenceRenewalType? : string;
     licenceType? : string;
     deviceCount? : number;
+    userCount? : number;
 }
 
 

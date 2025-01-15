@@ -3,17 +3,16 @@ import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 export class RoleInfoDto {
     
     id?: number;
-
-    @IsNotEmpty()
-    @IsString()
-    RoleName!: string;
+    name?: string;
+    description?: string;
+    country?: string;
     
-    @IsOptional()
-    @IsString()
-    Description?: string;
+    users?:[{id?:number; username?:string; email?:string, profileName?:string}];
+    userCount?:number;
+    
+    permissions?:[{id?:number; code?:string}];
+    permissionCount?:number;
 
-    @IsOptional()
-    @IsString()
-    Country?: string;
+
 }
 

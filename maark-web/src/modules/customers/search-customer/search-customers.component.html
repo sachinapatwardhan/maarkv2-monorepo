@@ -2,6 +2,32 @@
   <mat-card-content >
     <div class="row">
       <div class="col-lg-3 col-md-3 col-sm-12">
+        <mat-slide-toggle 
+          [disabled]="!filter.app || filter.app.length==0" 
+          [(ngModel)]="filter.andApp" (ngModelChange)="onModelChange()">
+          And
+        </mat-slide-toggle>
+          <mat-form-field appearance="fill" class="w-100">
+            <mat-label>Search by App.</mat-label>
+            <mat-select [(ngModel)]="filter.app" multiple (ngModelChange)="onModelChange()">
+              @for (item of apps; track item) {
+                <mat-option [value]="item.id">{{item.name}}</mat-option>
+              }
+            </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-3 col-md-3 col-sm-12">
+        <mat-slide-toggle [disabled]="!filter.country || filter.country === ''" [(ngModel)]="filter.andCountry" (ngModelChange)="onModelChange()">And</mat-slide-toggle>
+        <mat-form-field appearance="fill" style="width: 100%;">
+          <mat-label>Search by Country</mat-label>
+          <mat-select [(ngModel)]="filter.country" multiple (ngModelChange)="onModelChange()">
+            @for (item of countries; track item) {
+              <mat-option [value]="item.name">{{item.name}}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-3 col-md-3 col-sm-12">
         <mat-slide-toggle [disabled]="!filter.profileName || filter.profileName === ''" [(ngModel)]="filter.andProfileName" (ngModelChange)="onModelChange()">And</mat-slide-toggle>
         <mat-form-field appearance="fill" style="width: 100%;">
           <mat-label>Search by Profile Name</mat-label>
@@ -22,8 +48,9 @@
             <input matInput  placeholder="Enter phone" [(ngModel)]="filter.phone" (ngModelChange)="onModelChange()">
         </mat-form-field>
       </div>
-      <div class="col-lg-3 col-md-3 col-sm-12">
-        <mat-slide-toggle [disabled]="!filter.country || filter.country === ''" [(ngModel)]="filter.andCountry" (ngModelChange)="onModelChange()">And</mat-slide-toggle>
+      
+      <!-- <div class="col-lg-3 col-md-3 col-sm-12">
+        <mat-slide-toggle [disabled]="!filter.country || filter.app.?.length" [(ngModel)]="filter.andCountry" (ngModelChange)="onModelChange()">And</mat-slide-toggle>
         <mat-form-field appearance="fill" style="width: 100%;">
           <mat-label>Search by Country</mat-label>
           <mat-select [(ngModel)]="filter.country" multiple (ngModelChange)="onModelChange()">
@@ -32,7 +59,7 @@
             }
           </mat-select>
         </mat-form-field>
-      </div>
+      </div> -->
     </div>
     <div class="row">
       <div class="col-lg-12 col-md-12 col-sm-12">

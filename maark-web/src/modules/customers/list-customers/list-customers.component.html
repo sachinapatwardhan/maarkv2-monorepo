@@ -17,7 +17,7 @@
           Customers
         </h1>
       </div>
-      <div actions>
+      <div headeractions>
         <div>
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
@@ -33,10 +33,6 @@
             <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
               <mat-icon>grid_view</mat-icon>
               <span>Card View</span>
-            </button>
-            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
-              <mat-icon>travel_explore</mat-icon>
-              <span>Browse</span>
             </button>
           </mat-menu>
         </div>
@@ -59,7 +55,7 @@
                     </mat-chip>
                   </mat-chip-set>
                 </div> 
-                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Devices found.</span>
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Customers found.</span>
               </mat-panel-title>
             </mat-expansion-panel-header>
             <app-search-customers class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-customers>    
@@ -87,13 +83,20 @@
     <ng-container matColumnDef="id">
       <mat-header-cell *matHeaderCellDef class="fixed-column" style="width: 30px !important;">#</mat-header-cell>
       <mat-cell *matCellDef="let element; let i = index" data-label="#" style="width: 30px !important;" class="fixed-column">
-        {{ ((pageNo-1) * +pageSize) + i + 1 }}
+        {{ ((pageNo-1) * +pageSize) + i + 1 }}&nbsp;
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="profileName">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header">Customer</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="profileName">
-        {{element?.profileName}}
+        {{element?.profileName}} &nbsp;
+        <img 
+          *ngIf="element.country" 
+          [src]="getCountryFlagByName(element.country)" 
+          alt="{{element.country}}" 
+          width="20" height="15" 
+          style="margin-right: 8px; vertical-align: middle;" />
+        ({{element?.id}})
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="email">
@@ -112,10 +115,15 @@
       <mat-cell *matCellDef="let element" data-label="phone"
         >{{element?.country}}</mat-cell>
     </ng-container>
-    <ng-container matColumnDef="vehicles.length">
+    <ng-container matColumnDef="vehicleCount">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Vehicles</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="vehicles.length"
-        >{{element?.vehicles?.length}}</mat-cell>
+      <mat-cell *matCellDef="let element" data-label="vehicleCount"
+        >{{element?.vehicleCount}}</mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="appName">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >App</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="appName"
+        >{{element?.appName}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="lastLogin">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Last Login</mat-header-cell>
@@ -124,11 +132,11 @@
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="mobile-display-header">
         {{element.action}}
-        <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-        <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon>
+        <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element?.id)">edit</mat-icon>
+        <!-- <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon> -->
         <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
       </mat-cell>
     </ng-container>
@@ -141,7 +149,7 @@
 <ng-template #cardViewTemplate>
   <div class="row mt-2">
     <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
-      <app-customer-detail [datasource]="element" (onDataSave)="onDataSaveTriggered($event)"></app-customer-detail>
+      <app-customer-card-detail [datasource]="element" (onDataSave)="onDataSaveTriggered($event)"></app-customer-card-detail>
     </div>
   </div>
 </ng-template>

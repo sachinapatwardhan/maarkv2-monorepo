@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, } from '@angular/core';
-import { CountryApiService,  } from '@bugz-mono/shared-services';
+import { AppInfoApiService, CountryApiService,  } from '@bugz-mono/shared-services';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CountryInfoDto, } from '@bugz-mono/shared-dtos';
 import { SearchCustomerModel } from '../../../models/search/search-customer.model';
@@ -16,14 +16,18 @@ export class SearchCustomersComponent implements OnInit {
   @Output() onFilterChange = new EventEmitter<SearchCustomerModel>(); 
 
   countries?:CountryInfoDto[]=[];
+  apps?:any[]=[];
 
   constructor(
-    private readonly countryService: CountryApiService,){
+    private readonly countryService: CountryApiService,
+    private readonly appService: AppInfoApiService,
+  ){
     this.filter= new SearchCustomerModel();
   }
 
   ngOnInit() {
     this.loadCountries();
+    this.loadApps();
   }
   
   async loadCountries(){
@@ -40,6 +44,20 @@ export class SearchCustomersComponent implements OnInit {
       }
     });
   }
+  async loadApps(){
+    this.appService.getList().subscribe({
+      next: (res) => {
+        console.log('apps response:',res);
+        if (!res.success) {
+          return this._snackBar.open(res.message, "Error");
+        }
+        return this.apps = res.data?.result ?? [];
+      }, 
+      error: (err) => {
+        return this._snackBar.open('Unable to get apps.', "API Error");
+      }
+    });
+  }
   
   onItemSelect(item: any) {
     console.log(item);
@@ -50,9 +68,13 @@ export class SearchCustomersComponent implements OnInit {
   }
   
   onModelChange(): void {
+    if(this.filter.app){
+      this.filter.appNames = this.filter.app?.map(id => this.apps?.find(app => app.id === id)?.name)
+      .filter(name => !!name) // Filter out undefined/null values
+      .join(', '); 
+    }
     this.filter.close=false;
     this.onFilterChange.emit(this.filter);
-   
   }
 
   triggerSearch(): void {

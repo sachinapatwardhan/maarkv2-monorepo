@@ -12,14 +12,14 @@ import { CustomersComponent } from './customers.component';
 import { ListCustomersComponent } from './list-customers/list-customers.component';
 import { SearchCustomersComponent } from './search-customer/search-customers.component';
 import { AddEditViewCustomerComponent } from './add-edit-view-customer/add-edit-view-customer.component';
-import { CustomerDetailComponent } from './customer-detail/customer-detail.component';
+import { CustomerCardDetailComponent } from './customer-card-detail/customer-card-detail.component';
 
 @NgModule({
   declarations: [
     CustomersComponent,
     ListCustomersComponent,
     SearchCustomersComponent,
-    CustomerDetailComponent,
+    CustomerCardDetailComponent,
     AddEditViewCustomerComponent
   ],
   imports: [

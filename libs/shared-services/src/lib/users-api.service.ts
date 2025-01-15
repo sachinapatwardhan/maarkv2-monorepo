@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, UserInfoDto, UserGeneralInfoDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -25,8 +25,18 @@ export class UsersApiService {
       });
     }
   }
-
-  getUsers(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<UserInfoDto>> {
+  getGeneralInfo(id:number) :Observable<SingleResponseDto<UserGeneralInfoDto>>{
+    try {
+      return this.http.get<SingleResponseDto<UserGeneralInfoDto>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  
+    } catch (error) {
+      console.log(error);
+      return of( {
+        success:false,
+        message: 'API Error',
+      });
+    }
+  }
+  getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<UserInfoDto>> {
     let params = new HttpParams();
     if (queryOptions?.filtersJson) {
       params = params.append('filters', queryOptions.filtersJson);
@@ -40,7 +50,7 @@ export class UsersApiService {
     if (queryOptions?.paginationJson) {
       params = params.append('pagination', queryOptions.paginationJson);
     }
-    return this.http.get<MultiResponseDto<UserInfoDto>>(`${this.apiUrl}/find`, { params});  
+    return this.http.get<MultiResponseDto<UserInfoDto>>(`${this.apiUrl}/getAll`, { params});  
     
 
   }

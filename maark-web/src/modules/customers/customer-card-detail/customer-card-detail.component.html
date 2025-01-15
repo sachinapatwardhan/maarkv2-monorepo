@@ -1,0 +1,67 @@
+<mat-card color="primary" style="min-height: 170px !important;">
+  <mat-card-content>
+    <div class="row">
+      <div class="col-md-12 col-lg-12 col-sm-12">
+        <mat-card-title>{{datasource?.profileName}}
+          <img 
+          *ngIf="datasource.country" 
+          [src]="getCountryFlagByName(datasource.country)" 
+          alt="{{datasource.country}}" 
+          width="20" height="15" 
+          style="margin-right: 8px; vertical-align: middle;" />
+        </mat-card-title>
+        <mat-card-subtitle>
+          <span style="display: flex; align-content: center;">
+            <mat-icon color="primary">mail</mat-icon>&nbsp;{{datasource?.email}}
+          </span>
+          <span style="display: flex; align-content: center;">
+            <mat-icon color="primary">phone_iphone</mat-icon>&nbsp;{{datasource?.phone}}
+          </span>
+        </mat-card-subtitle>
+        <!-- <p>
+        </p> -->
+      </div>
+    </div>
+  </mat-card-content>
+  <mat-card-content *ngIf="datasource?.vehicleCount>0">
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title> Vehicles ({{datasource?.vehicleCount}})</mat-panel-title>
+      </mat-expansion-panel-header>
+      <div class="row" *ngFor="let item of datasource?.vehicles;; let i = index">
+        <mat-card>
+          <div>
+            <div class="row" >
+              <span style="display: flex;align-items: center;">
+                {{i+1}}.&nbsp;
+                <mat-icon color="primary">{{getVehicleTypeIcon(item.vehicleType)}}</mat-icon>&nbsp;{{item.name}}</span>
+            </div>
+            <div class="row">
+              <span>Device ID: {{item.deviceId}} ({{item.deviceType}})</span>
+            </div>
+            <div class="row">
+              <span>Renewal: {{item.renewaldate }}</span>
+            </div>
+            <div class="row">
+              <span>status: {{item.status }}</span>
+            </div>
+            <div class="row">
+              <span>remark: {{item.remark }}</span>
+            </div>
+            <div class="row">
+              <mat-divider></mat-divider>
+            </div>
+          </div>
+          
+        </mat-card>
+      </div>
+    </mat-expansion-panel>
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button mat-button color="accent" (click)="edit(datasource.id)">Edit</button>
+  </mat-card-actions>
+  <mat-card-content class="pt-2"  >
+  </mat-card-content>
+<mat-card>
+
+  

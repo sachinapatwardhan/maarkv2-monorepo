@@ -17,19 +17,18 @@
           GPS Tracker
         </h1>
       </div>
-      <div actions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
+          <button mat-mini-fab *ngIf="addFlag===true">
+            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+          </button>&nbsp;
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon" matTooltip="download Excel data" (click)="downloadExcel()">file_download</mat-icon>
           </button>&nbsp;
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon" matTooltip="upload Excel data " (click)="openImportDialog()">file_upload</mat-icon>
           </button>&nbsp;
-          
-          <button mat-mini-fab *ngIf="addFlag===true">
-            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
-          </button>&nbsp;
-          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
+          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode">
             <mat-icon>display_settings</mat-icon>
           </button>
           <mat-menu #menuDisplayMode="matMenu">
@@ -48,6 +47,22 @@
           </mat-menu>
         </div>
       </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag===true" (click)="onActionClick(ACTION_MODE.ADD)">
+          <mat-icon class="image-icon">add</mat-icon>
+          Add New
+        </button>
+        <button mat-menu-item *ngIf="addFlag===true" (click)="downloadExcel()">
+            <mat-icon class="image-icon" matTooltip="download Excel data" >file_download</mat-icon>
+            Download
+        </button>
+        <button mat-menu-item *ngIf="addFlag===true" (click)="openImportDialog()">
+          <mat-icon class="image-icon" matTooltip="upload Excel data " >file_upload</mat-icon>
+          Upload
+        </button>
+        <mat-divider></mat-divider>  
+      </div>
+
     </app-custom-header>
     <mat-card-content class="container-child">
       <mat-card-content>
@@ -107,34 +122,30 @@
         &nbsp;{{ ( (pageNo-1) * +pageSize) + i + 1 }}
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="deviceId">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device Id</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="deviceId">
+    <ng-container matColumnDef="deviceInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="deviceInfo">
         <div class="row">
-          <div class="col-md-12">{{element?.deviceId}}</div>
+          <div class="col-md-12">id:&nbsp;{{element?.deviceId}}</div>
+          <div class="col-md-12">imei:&nbsp;{{element?.imei}}</div>
           <div class="col-md-12">{{element?.type}}</div>
         </div>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="imei">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >IMEI</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="imei"
-        >{{element?.imei}}</mat-cell>
-    </ng-container>
     <ng-container matColumnDef="simDetail.serialNum">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >SIM Serial No.</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="simDetail.serialNum"
-        >{{element?.simDetail?.serialNum}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="simDetail.phoneNum">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Phone No.</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="simDetail.phoneNum"
-        >{{element?.simDetail?.phoneNum}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="telCo.name">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Tel. Company</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="telCo.name" >
-        {{element?.telCo?.name}}</mat-cell>
+      <mat-cell *matCellDef="let element" data-label="simDetail.serialNum">
+        <div class="row w-100">
+          <div class="col-md-12 w-100">
+            {{element?.simDetail?.serialNum}}</div>
+          <div class="col-md-12 w-100" style="display: flex;align-items: center;">
+            <mat-icon *ngIf="element?.simDetail?.phoneNum">phone_iphone</mat-icon>{{element?.simDetail?.phoneNum}}
+          </div>
+          <div class="col-md-12 w-100">
+            {{element?.telCo?.name}}
+          </div>
+        </div>
+        </mat-cell>
     </ng-container>
     <ng-container matColumnDef="country.country">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Country</mat-header-cell>
@@ -154,28 +165,21 @@
         </div>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="activationDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Activation</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="activationDate" >
+    <ng-container matColumnDef="licence">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Licence</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="licence" >
         <div class="row">
-          <div class="col-md-12">
-            {{ element?.activationDate | date: 'dd-MM-yyyy'}}
+          <div *ngIf="element?.activationDate" class="col-md-12">
+            activation:
           </div>
           <div class="col-md-12">
-            {{ element?.activationDate | date: 'hh:mm:ss a'}}
+            {{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
           </div>
-        </div>
-      </mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="expiryDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Expiry</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="expiryDate" >
-        <div class="row">
-          <div class="col-md-12">
-            {{ element?.expiryDate | date: 'dd-MM-yyyy'}}
+          <div class="col-md-12" *ngIf="element?.expiryDate">
+            expiry:
           </div>
-          <div class="col-md-12">
-            {{ element?.expiryDate | date: 'hh:mm:ss a'}}
+          <div class="col-md-12" style="color: red;">
+            {{ element?.expiryDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
           </div>
         </div>
       </mat-cell>
@@ -208,20 +212,40 @@
 
 <ng-template #cardViewTemplate>
   <div class="row">
-    <div class="col-lg-3 col-md-3 col-sm-12" *ngFor="let element of entities">
+    <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
       <mat-card appearance="outlined">
-        <mat-card-content>
-          <mat-card-title>Device</mat-card-title>
-          <div class="flex-justify">
-            <div><span>id:</span>{{element?.deviceId}}</div>
-            <div><span>imei:</span>{{element?.IMEI}}</div>
+        <mat-card-header style="background-color:gainsboro;">
+          <mat-card-title style="display: flex;align-items: center;"><mat-icon>gps_fixed</mat-icon>&nbsp;{{element?.deviceId}}</mat-card-title>
+          <mat-card-subtitle><span>imei:</span>{{element?.imei}}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-divider></mat-divider>
+        <mat-card-content class="row">
+          <div class="col-md-7" style="display: flex;align-items: center;" *ngIf="element?.simDetail?.serialNum">
+            <mat-icon style="color: gainsboro;">sim_card</mat-icon>&nbsp;{{element?.simDetail?.serialNum}}
           </div>
-          <div style="display: flex;justify-content: space-between;">
-            <div><span>Sr.</span>{{element?.serialNum}}</div>
-            <div><mat-icon>call</mat-icon>{{element?.phoneNum}}</div>
+          <div class="col-md-5" align="end" style="display: flex;align-items: center;" *ngIf="element?.simDetail?.phoneNum">
+            <mat-icon style="color: gainsboro;">phone_iphone</mat-icon>&nbsp;{{element?.simDetail?.phoneNum}}
           </div>
-          <mat-card-subtitle></mat-card-subtitle>
+          <div class="col-md-12" style="display: flex;align-items: center;" *ngIf="element?.telCo?.name">
+            <mat-icon style="color: gainsboro;">call</mat-icon>&nbsp;{{element?.telCo?.name}}
+          </div>
         </mat-card-content>
+        <mat-divider></mat-divider>
+        <mat-card-content class="row">
+          <div *ngIf="element?.activationDate" class="col-md-4">
+            activation:
+          </div>
+          <div class="col-md-8">
+            {{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+          </div>
+          <div class="col-md-4" *ngIf="element?.expiryDate">
+            expiry:
+          </div>
+          <div class="col-md-8" style="color: red;">
+            {{ element?.expiryDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+          </div>
+        </mat-card-content>
+        <mat-divider></mat-divider>
       </mat-card>
     </div>
   </div>

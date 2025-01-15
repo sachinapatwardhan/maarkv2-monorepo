@@ -1,16 +1,17 @@
-<app-custom-header [headerText]="'Home'">
-  <!-- <button mat-mini-fab>
-    <mat-icon>add</mat-icon>
-  </button> -->
-</app-custom-header>
-<mat-card>
+<mat-card class="container-parent">
+  <app-custom-header >
+    <div title>
+      <h1 color="primary">Dashboard</h1>
+    </div>
+    <div actions>
+    </div>
+  </app-custom-header>
+  <mat-card-content class="container-child">
+    
+  </mat-card-content>
   <mat-card-content>
-    <p>DASHBOARD !</p>
-    <button mat-raised-button color="primary">
-        Dashboard
+    <button mat-raised-button color="accent">
+        Footer
     </button>
   </mat-card-content>
-  <br>
 </mat-card>
-
-

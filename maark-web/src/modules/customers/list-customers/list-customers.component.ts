@@ -5,13 +5,12 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
-import { QueryRequestDto, } from '@bugz-mono/shared-dtos';
+import { CustomerInfoDto, QueryRequestDto, } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { SnackbarService } from '../../../services/snackbar.service';
 import { AccountsService } from '../../../services/account.service';
 import { CommonService } from '../../../services/common.service';
 import { MatSidenav } from '@angular/material/sidenav';
-import { SearchDeviceModel } from '../../../models/search/search-device.model';
 import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { SearchCustomerModel } from '../../../models/search/search-customer.model';
 import { Tblvehicle } from '@bugz-mono/shared-database';
@@ -37,7 +36,7 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
   deviceDetails:any;
   constructor(
     breakpointObserver: BreakpointObserver,
-    private readonly commonServie: CommonService,
+    private readonly commonService: CommonService,
     private readonly customerService: CustomersApiService,
     private router: Router,
     private route: ActivatedRoute,
@@ -51,7 +50,7 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     super.ngOnInit();
     
     this.showContent=true;
-    this.displayedColumns=['id','profileName','email','phone','country','vehicles.length','lastLogin','action'];
+    this.displayedColumns=['id','profileName','email','phone','country','vehicleCount','appName','lastLogin','action'];
     this.loadData();
     this.accountService.permissionsStream.subscribe(res=>{
       if(res){
@@ -70,10 +69,12 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     }
   }
   getVehicleTypeIcon(type:string): string{
-    return this.commonServie.getVehicleTypeIcon(type);
+    return this.commonService.getVehicleTypeIcon(type);
   }
 
-  
+  getCountryFlagByName(countryName?:string){
+    return this.commonService.getCountryFlagByName(countryName);
+  }
   async onFilterChangeTriggered(updateFilter:SearchCustomerModel){
     if(updateFilter.close){
       this.panel?.toggle();
@@ -89,6 +90,25 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.setPagination(1,this.pageSize);
     this.loadData();
   }
+
+  removeFilter(chip: string): void {
+    const index = this.filterDescription.indexOf(chip);
+    if (index >= 0) {
+      const col = this.filterDescription[index].split(' ')[0];
+      switch(col){
+        case "name:": this.filter.profileName=""; break;
+        case "email:": this.filter.email=""; break;
+        case "phone:": this.filter.phone=""; break;
+        case "country:": this.filter.country=""; break;
+        case "app:": this.filter.app=[]; break;
+        default: return;
+      }
+      this.paginator.firstPage();
+      this.setPagination(1,this.pageSize);
+      this.loadData();
+    }
+  }
+
   async generateDescription(){
     this.filterDescription=[];
     if(this.filter.profileName && this.filter.profileName.length>0 ){
@@ -103,24 +123,12 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     if(this.filter?.country && this.filter.country.length>0){
       this.filterDescription.push(`country: '${this.filter?.country}'`);
     }
+    if(this.filter?.app && this.filter.app.length>0){
+      this.filterDescription.push(`app: '${this.filter?.appNames}'`);
+    }
     return; 
   }
-  removeFilter(chip: string): void {
-    const index = this.filterDescription.indexOf(chip);
-    if (index >= 0) {
-      const col = this.filterDescription[index].split(' ')[0];
-      switch(col){
-        case "name:": this.filter.profileName=""; break;
-        case "email:": this.filter.email=""; break;
-        case "phone:": this.filter.phone=""; break;
-        case "country:": this.filter.country=""; break;
-        default: return;
-      }
-      this.paginator.firstPage();
-      this.setPagination(1,this.pageSize);
-      this.loadData();
-    }
-  }
+
   async generateQueryOptions(){
     if(!this.filter){
       return;
@@ -129,27 +137,31 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     let searchEmailJson='';
     let searchPhoneJson='';
     let searchCountryJson='';
-    const searchRoleJson=`{"field":"roles.id","operator":"eq","value":"3","combine":"and"}`;
+    let searchAppJson='';
+    // const searchRoleJson=`{"field":"roles.id","operator":"eq","value":"3","combine":"and"}`;
 
     if(this.filter.profileName && this.filter.profileName.length>0){
-      searchNameJson =`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonServie.combineAndOr(this.filter.andProfileName)}"}`;
+      searchNameJson =`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonService.combineAndOr(this.filter.andProfileName)}"}`;
     }
     if(this.filter.email && this.filter.email.length>0){
-      searchEmailJson =`{"field":"email","operator":"like","value":"${this.filter.email}","combine":"${this.commonServie.combineAndOr(this.filter.andEmail)}"}`;
+      searchEmailJson =`{"field":"email","operator":"like","value":"${this.filter.email}","combine":"${this.commonService.combineAndOr(this.filter.andEmail)}"}`;
     }
     if(this.filter.phone && this.filter.phone.length>0){
-      searchPhoneJson =`{"field":"phone","operator":"like","value":"${this.filter.phone}","combine":"${this.commonServie.combineAndOr(this.filter.andPhone)}"}`;
+      searchPhoneJson =`{"field":"phone","operator":"like","value":"${this.filter.phone}","combine":"${this.commonService.combineAndOr(this.filter.andPhone)}"}`;
     }
     if(this.filter.country && this.filter.country.length>0){
-      searchCountryJson =`{"field":"country","operator":"in","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
+      searchCountryJson =`{"field":"country","operator":"in","value":"${this.filter.country}","combine":"${this.commonService.combineAndOr(this.filter.andCountry)}"}`;
     }
+    if(this.filter.app && this.filter.app.length>0){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
+    }
+    this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(searchNameJson, searchEmailJson,searchPhoneJson,searchCountryJson, searchAppJson)}]`;
 
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchRoleJson,searchNameJson, searchEmailJson,searchPhoneJson,searchCountryJson)}]`;
-
-    this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
+    // this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
     
   }
+  
   async loadData() {
     await this.generateQueryOptions();
     await this.generateDescription();
@@ -202,12 +214,15 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     // });
   }
   onActionClick(mode:ACTION_MODE, id?:number){
+
+    console.log(`mode: ${mode} id:${id}`);
     switch(mode){
       case ACTION_MODE.ADD: 
-      this.router.navigate([`../${mode}`], { relativeTo: this.route }); 
+      this.router.navigate([`pages/users/${mode}`]);
+      // this.router.navigate([`pages/${mode}`], { relativeTo: this.route }); 
       break;
       case ACTION_MODE.EDIT: 
-      this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); 
+      this.router.navigate([`pages/users/edit/${id}`]); 
       break;
       case ACTION_MODE.VIEW: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
       case ACTION_MODE.DELETE: break;

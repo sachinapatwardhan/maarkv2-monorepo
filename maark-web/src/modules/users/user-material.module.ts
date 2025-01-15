@@ -29,6 +29,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatStepperModule} from '@angular/material/stepper';
 import {MatChipsModule} from '@angular/material/chips';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 @NgModule({
   exports: [
@@ -63,6 +64,7 @@ import {MatChipsModule} from '@angular/material/chips';
     MatRadioModule,
     MatStepperModule,
     MatChipsModule,
+    MatAutocompleteModule
   
   ],
   providers: [

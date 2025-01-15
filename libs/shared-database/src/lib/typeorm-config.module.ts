@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-
+import { Tblalarm, Tblappinfo, Tblcountrymgmt, Tbldeviceagentretailer, Tblgpsdevice, Tbllicencemanager, Tblpermission, Tblrole, Tblrolepermission, Tblsimdetails, Tbltelco, Tbluserinformation, Tblvehicle, Tblvehicletype } from './entities';
+import { Tbluserinrole } from './entities/Tbluserinrole';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -16,8 +17,26 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         password: configService.get<string>('TYPEORM_PASSWORD'),
         database: configService.get<string>('TYPEORM_DATABASE'),
         synchronize: false, // Database-first: Use migrations or update entity classes manually
-        autoLoadEntities: true,
-        logging: ['error'],
+        // entities: [__dirname + '/entities/*.ts'],
+        entities: [
+          Tblalarm, 
+          Tblappinfo, 
+          Tblcountrymgmt, 
+          Tbldeviceagentretailer, 
+          Tblgpsdevice, 
+          Tbllicencemanager, 
+          Tblpermission, 
+          Tblrole, 
+          Tblrolepermission,
+          Tblsimdetails,
+          Tbltelco,
+          Tbluserinformation,
+          Tbluserinrole,
+          Tblvehicle,
+          Tblvehicletype,
+        ],
+        // autoLoadEntities: true,
+        logging: ['query', 'error'],
         logger: 'advanced-console', // Use console for detailed logging
 
       }),

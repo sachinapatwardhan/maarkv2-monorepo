@@ -14,6 +14,7 @@ import { SnackbarService } from '../../services/snackbar.service';
   styleUrl: './login.component.css',
 })
 export class LoginComponent extends BaseEntityComponent implements OnInit {
+  returnUrl=''; 
   apiURL= environment.appName;
   isLoggedIn = false;
   frmLogin!: FormGroup;
@@ -33,6 +34,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit {
 
   ngOnInit(): void {
     this.initLoginForm();
+    this.returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'] || '/';
   }
 
   initLoginForm(): void {
@@ -55,9 +57,13 @@ export class LoginComponent extends BaseEntityComponent implements OnInit {
       const dto: LoginRequestDto ={ username: this.frmLogin.value.username, password: this.frmLogin.value.password};
       this.accountsService.login(dto).subscribe({
         next: (res : SingleResponseDto<LoginResponseDto>) => {
-          console.log('login response:',res);
+          // console.log('login response:',res);
           if (!res.success) {
             return this.snackbarService.showMessage('warning',res.message,);
+          }
+          console.log('return url:', this.returnUrl);
+          if(this.returnUrl.length>1){
+            return this.router.navigate([this.returnUrl]);
           }
           return this.router.navigate(['pages/home']);
         },

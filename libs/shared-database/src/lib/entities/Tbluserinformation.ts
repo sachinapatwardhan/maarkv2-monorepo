@@ -1,8 +1,10 @@
 import {
   Column,
   Entity,
+  JoinColumn,
   JoinTable,
   ManyToMany,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
@@ -10,6 +12,8 @@ import {
 import { Tblrole } from "./Tblrole";
 import { Tblvehicle } from "./Tblvehicle";
 import { Tbldeviceagentretailer } from "./Tbldeviceagentretailer";
+import { Tblappinfo } from "./Tblappinfo";
+import { Tbluserinrole } from "./Tbluserinrole";
 
 
 @Entity("tbluserinformation", { schema: "maarkdb" })
@@ -63,6 +67,7 @@ export class Tbluserinformation {
 
   @Column("int", { name: "idApp", nullable: true })
   idApp!: number | null;
+
 
   @Column("tinyint", {
     name: "Notification",
@@ -124,22 +129,33 @@ export class Tbluserinformation {
   // @Column("varchar", { name: "refreshToken", nullable: true, length: 250 })
   // refreshToken!: string | null;
 
-  @ManyToMany(() => Tblrole, (role) => role.users)
-  @JoinTable({
-    name: 'tbluserinrole', // Join table name
-    joinColumn: { name: 'userId', referencedColumnName: 'id', },
-    inverseJoinColumn: { name: 'roleId', referencedColumnName: 'id', },
-  })
-  roles?: Tblrole[];
+  
+
+  @OneToMany(() => Tbluserinrole, (userRole) => userRole.user)
+  userRoles?: Tbluserinrole[];
+
+  // @ManyToMany(() => Tblrole, (role) => role.users)
+  // @JoinTable({
+  //   name: 'tbluserinrole', // Join table name
+  //   joinColumn: { name: 'userId', referencedColumnName: 'id', },
+  //   inverseJoinColumn: { name: 'roleId', referencedColumnName: 'id', },
+  // })
+  // roles?: Tblrole[];
+
 
   get roleNames(): (string|undefined)[] {
-    return this.roles?.map((roles) =>roles.roleName ) || [];
+    return this.userRoles?.map((userroles) =>userroles.role?.roleName ) || [];
   }
+  
 
   get vehicleCount():number{
     return this.vehicles?.length ?? 0;
   }
   
+  @ManyToOne(() => Tblappinfo, (tblappinfo) => tblappinfo.users)
+  @JoinColumn([{ name: "idApp", referencedColumnName: "id"}])
+  app?: Tblappinfo;
+
   @OneToMany(() => Tblvehicle, (tblvehicle) => tblvehicle.user)
   vehicles?: Tblvehicle[];
 
@@ -151,6 +167,5 @@ export class Tbluserinformation {
 
   @OneToMany(() => Tbldeviceagentretailer, (tbldeviceagentretailer) => tbldeviceagentretailer.retailer)
   retailerDevices?: Tbldeviceagentretailer[];
-
   
 }

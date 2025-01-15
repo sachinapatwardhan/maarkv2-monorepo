@@ -1,14 +1,20 @@
 export class SearchCustomerModel { 
+
     profileName?: string = ''; 
-    andProfileName? = false;
+    andProfileName? = true;
 
     email?: string = ''; 
-    andEmail? = false;
+    andEmail? = true;
 
     phone?: string = ''; 
-    andPhone? = false;
+    andPhone? = true;
     
-    country?: string='';  
-    andCountry?=false; 
+    country?: string = '';  
+    andCountry?=true;
+    
+    app?=[];  
+    andApp?=true;
+    appNames?:string;
+
     close?: boolean=false; 
 }
