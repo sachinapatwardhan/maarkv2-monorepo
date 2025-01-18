@@ -54,18 +54,21 @@ export class PagesComponent implements OnInit{
     this.accountService.toggleSideNavStream.unsubscribe();
   }
   
-  async goToHome() {
-    return this.router.navigate(['pages/home']);
-  }
+
   async goToLogin() {
     return this.router.navigate(['login']);
+    if(this.isMobile){
+      this.isSidenavOpen=false;
+    }
   }
-  async goToDashboard() {
-    return this.router.navigate(['dashboard']);
-  }
+
 
   onThemeChange(theme: string): void {
     this.accountService.setTheme(theme);
     this.currentTheme = theme;
+    if(this.isMobile){
+      this.accountService.setToggleSideNav();
+    }
   }
+  
 }

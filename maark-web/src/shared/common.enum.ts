@@ -18,6 +18,7 @@ export enum ACTION_MODE {
     Female = 'Female',
     Other = 'Other'
   }
+
   export enum PLATFORM {
     Android = 'android',
     IOS = 'ios'
@@ -33,3 +34,24 @@ export enum ACTION_MODE {
     TERMINATE='Terminate',
     WARRANTY='Warranty',
   }
+
+  export enum IMAGE_TYPES{
+    APP_LOGO,
+    WEB_APP_LOGIN,
+    WEB_APP_HEADER,
+    IOS_CERTIFICATE,
+    IOS_KEY
+  }
+
+  export enum LICENCE_TYPE{
+    PLATFORM_SIM='Platform + Sim',
+    PLATFORM='Platform',
+  }
+  export enum LICENCE_RENEWAL_TYPE{
+    YEARLY='Yearly',
+    MONTHLY='Monthly',
+  }
+  
+
+
+

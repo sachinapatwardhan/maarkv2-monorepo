@@ -1,18 +1,18 @@
 export class SearchAlarmModel { 
-    startDate?: Date;
-    endDate?: Date;
+    startDate?: Date |null;
+    endDate?: Date |null;
 
     deviceId?: string = ''; 
-    anddeviceId? = false;
+    anddeviceId? = true;
 
     alarmCode?: string=''; 
-    andAlarmCode? = false; 
+    andAlarmCode? = true; 
 
     gpsPositioning?: any=''; 
-    andGpsPositioning? = false; 
+    andGpsPositioning? = true; 
 
     status?:string='';
-    andStatus?:boolean;
+    andStatus? = true; 
     
-    close?: boolean=false; 
+    close?: boolean=true; 
 }

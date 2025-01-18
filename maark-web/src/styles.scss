@@ -3,6 +3,10 @@
   @include mat.progress-spinner-overrides((
     active-indicator-color: orange,
   ));
+  @include mat.list-overrides((
+    active-indicator-color: orange,
+    list-item-container-color: red,
+  ));
 }
 
 .hover-row {

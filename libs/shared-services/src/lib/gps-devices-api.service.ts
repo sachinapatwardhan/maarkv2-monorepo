@@ -12,6 +12,7 @@ export class GPSDevicesApiService {
   private apiUrl= `${environment.apiUrl}/devices`;
   constructor(private http: HttpClient) {
   }
+  
   getOne(dto:GetByIdDto) :Observable<SingleResponseDto<any>>{
     try {
       let params = new HttpParams();

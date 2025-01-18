@@ -15,6 +15,7 @@ import { SearchAlarmModel } from '../../../models/search/search-alarm.model';
 import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { SearchCustomerModel } from '../../../models/search/search-customer.model';
 import { Tblvehicle } from '@bugz-mono/shared-database';
+import { start } from 'repl';
 
 @Component({
   selector: 'app-list-alarms',
@@ -31,7 +32,7 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
   @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
 
   filter: SearchAlarmModel= new SearchAlarmModel();
-  filterDescription='';
+  filterDescription:string[]=[];
   queryOptions : QueryRequestDto={};
   selectedVehicle?: Tblvehicle;
   deviceDetails:any;
@@ -90,24 +91,64 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
     this.setPagination(1,this.pageSize);
     this.loadData();
   }
-  
+  removeFilter(chip: string): void {
+    const index = this.filterDescription.indexOf(chip);
+    if (index >= 0) {
+      const col = this.filterDescription[index].split(' ')[0];
+      switch(col){
+        case "device:": this.filter.deviceId=""; break;
+        case "date:": this.filter.startDate=null;this.filter.endDate=null; break;
+        case "code:": this.filter.alarmCode=""; break;
+        case "status:": this.filter.status=""; break;
+        case "positioning:": this.filter.gpsPositioning=''; break;
+        default: return;
+      }
+      this.paginator.firstPage();
+      this.setPagination(1,this.pageSize);
+      this.loadData();
+    }
+  }
+
+  async generateDescription(){
+    this.filterDescription=[];
+    if(this.filter.deviceId && this.filter.deviceId.length>0 ){
+      this.filterDescription.push(`device: '${this.filter?.deviceId}'`);
+    }
+    if(this.filter.startDate && this.filter.endDate){
+      const startDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.startDate);
+      const endDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.endDate);
+      this.filterDescription.push(`date: '${startDate}'-${endDate}`);
+    }
+    if(this.filter?.alarmCode && this.filter.alarmCode.length>0){
+      this.filterDescription.push(`code: '${this.filter?.alarmCode}'`);
+    }
+    if(this.filter?.gpsPositioning && this.filter.gpsPositioning.length>0){
+      this.filterDescription.push(`positioning: '${this.filter?.gpsPositioning}'`);
+    }
+    if(this.filter?.status && this.filter.status.length>0){
+      this.filterDescription.push(`status: '${this.filter?.status}'`);
+    }
+    return; 
+  }
   async generateQueryOptions(){
     if(!this.filter){
       return;
     }
-    
+    let searchDeviceJson='';
     let searchStartDateJson='';
     let searchEndDateJson='';
     let searchCodesJson='';
     let searchGpsPositioning='';
     let searchStatusJson='';
-    
+    if(this.filter.deviceId && this.filter.deviceId.length>0){
+      searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonServie.combineAndOr(this.filter.anddeviceId)}"}`;
+    }
     if(this.filter.startDate){
       const startDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.startDate);
       console.log('formatted date:', startDate);
       searchStartDateJson =`{"field":"datetime","operator":"gte","value":"${startDate}","combine":"and"}`;
     }
-    if(this.filter.startDate){
+    if(this.filter.endDate){
       const endDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.endDate);
       console.log('formatted date:', endDate);
       searchEndDateJson =`{"field":"datetime","operator":"lte","value":"${endDate}","combine":"and"}`;
@@ -121,14 +162,17 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
     if(this.filter.status && this.filter.status.length>0){
       searchStatusJson =`{"field":"status","operator":"in","value":"${this.filter.status}","combine":"${this.commonServie.combineAndOr(this.filter.andStatus)}"}`;
     }
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchStartDateJson, searchEndDateJson, searchCodesJson,searchGpsPositioning, searchStatusJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchStartDateJson, searchEndDateJson, searchCodesJson,searchGpsPositioning, searchStatusJson)}]`;
 
     this.queryOptions.sortJson ='[{"field":"datetime","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
     
   }
+
   async loadData() {
     await this.generateQueryOptions();
+    await this.generateDescription();
+
     console.log('search alarm Query:', this.queryOptions);
     this.isLoading = true;
     this.alarmService.getAll(this.queryOptions).subscribe({

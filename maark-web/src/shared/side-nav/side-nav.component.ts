@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AccountsService } from '../../services/account.service';
 import { CommonService } from '../../services/common.service';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-side-nav',
@@ -9,12 +10,27 @@ import { CommonService } from '../../services/common.service';
   styleUrl: './side-nav.component.css',
 })
 export class SideNavComponent implements OnInit  {
-  
+  isMobile= false; 
+  isSidenavOpen = true; 
   showUserMenu=false;
   showRoleMenu=false;
   showPermissionMenu=false;
+  step = signal(0);
+
+  setStep(index: number) {
+    this.step.set(index);
+  }
+
+  nextStep() {
+    this.step.update(i => i + 1);
+  }
+
+  prevStep() {
+    this.step.update(i => i - 1);
+  }
 
   constructor(
+    private observer: BreakpointObserver, 
     private router: Router,
     private accountService: AccountsService,
     private commonService : CommonService,
@@ -23,39 +39,58 @@ export class SideNavComponent implements OnInit  {
   }
 
   ngOnInit(): void{
-    // this.accountService.permissionsStream.subscribe(res=>{
-    //   if(res){
-    //     this.showUserMenu = res.includes('USER.MENU');
-    //     this.showRoleMenu = res.includes('ROLE.MENU');
-    //   }
-    // });
+    this.observer.observe(['(max-width: 780px)']).subscribe((screenSize) => {
+      if(screenSize.matches){
+        this.isMobile = true;
+      } else {
+        this.isMobile = false;
+      }
+    });
+    this.accountService.toggleSideNavStream.subscribe((state) => {
+      this.isSidenavOpen = state;
+    });
+    this.accountService.init().subscribe();
   }
-
   async goToHome() {
+    if(this.isMobile){
+      this.accountService.setToggleSideNav();
+    }
     return this.router.navigate(['pages/home']);
   }
-
   async goToDashboard() {
+    if(this.isMobile){
+      this.accountService.setToggleSideNav();
+    }
     return this.router.navigate(['pages/dashboard']);
   }
   async goToAppInfoList() {
+    if(this.isMobile){
+      this.accountService.setToggleSideNav();
+    }
     return this.router.navigate(['pages/apps/list']);
   }
   async goToUsersList() {
+    if(this.isMobile){
+      this.accountService.setToggleSideNav();
+    }
     return this.router.navigate(['pages/users/list']);
   }
-  
   async goToDevicesList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/devices/list']);  
     } catch (error) {
       console.log('route error:', error);
       return;
     }
   }
-  
   async goToVehiclesList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/vehicles/list']);  
     } catch (error) {
       console.log('route error:', error);
@@ -64,6 +99,9 @@ export class SideNavComponent implements OnInit  {
   }
   async goToCustomersList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/customers/list']);  
     } catch (error) {
       console.log('route error:', error);
@@ -72,6 +110,9 @@ export class SideNavComponent implements OnInit  {
   }
   async goToDistributorsList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/distributors/list']);  
     } catch (error) {
       console.log('route error:', error);
@@ -80,6 +121,9 @@ export class SideNavComponent implements OnInit  {
   }
   async goToSimDetailsList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/sim-details/list']);  
     } catch (error) {
       console.log('route error:', error);
@@ -88,19 +132,26 @@ export class SideNavComponent implements OnInit  {
   }
   async goToAlarmsList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/alarms/list']);  
     } catch (error) {
       console.log('route error:', error);
       return;
     }
   }
-  
   async goToRenewList() {
     try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
       return this.router.navigate(['pages/licences/list']);  
     } catch (error) {
       console.log('route error:', error);
       return;
     }
   }
+
+  
 }

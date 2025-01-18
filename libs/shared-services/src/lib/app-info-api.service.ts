@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, UserInfoDto, GetByIdDto, UpdateAppInfoDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -13,7 +13,22 @@ export class AppInfoApiService {
   
   constructor(private http: HttpClient) {
   }
- 
+  
+  getOne(dto:GetByIdDto) :Observable<SingleResponseDto<any>>{
+     try {
+       let params = new HttpParams();
+       if (dto?.id) {
+         params = params.append('id', dto?.id);
+       }
+       return this.http.get<SingleResponseDto<UpdateAppInfoDto>>(`${this.apiUrl}/getOne`,{params});  
+     } catch (error) {
+       console.log(error);
+       return of( {
+         success:false,
+         message: 'API Error',
+       });
+     }
+   }
   getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<any>> {
     let params = new HttpParams();
     if (queryOptions?.filtersJson) {
@@ -35,6 +50,9 @@ export class AppInfoApiService {
 
   getList(): Observable<any> {
     return this.http.get(`${this.apiUrl}/getList`,);  
+  }
+  updateAppInfo(formData: FormData){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update`, formData)
   }
   
 }

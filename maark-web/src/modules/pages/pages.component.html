@@ -3,7 +3,7 @@
       <app-side-nav class="w-100">
         <div add-contents>
           <!-- <mat-label *ngIf="userName">Welcome! {{userName}}</mat-label> -->
-          <mat-form-field appearance="fill" class="w-100">
+          <!-- <mat-form-field appearance="fill" class="w-100">
             <mat-label>Select Theme</mat-label>
             <mat-select (selectionChange)="onThemeChange($event.value)" [value]="currentTheme">
               <mat-option value="azure-blue">Azure-Blue</mat-option>
@@ -14,8 +14,71 @@
               <mat-option value="purple-green">Purple-Green</mat-option>
               <mat-option value="rose-red">Rose-Red</mat-option>
             </mat-select>
-          </mat-form-field>
+          </mat-form-field> -->
         </div>
+        <!-- <div menu-contents>
+          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
+            
+            <mat-divider></mat-divider>
+            <mat-list-option (click)="goToAppInfoList()"> 
+              <mat-icon matListItemIcon color="primary">apps</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>App Info.</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToAlarmsList()"> 
+              <mat-icon matListItemIcon color="primary">access_alarms</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Alarm</div>
+            </mat-list-option>
+            <mat-divider></mat-divider>
+            <mat-list-option (click)="goToVehiclesList()">
+              <mat-icon matListItemIcon color="primary">local_shipping</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Vehicles</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToCustomersList()"> 
+              <mat-icon matListItemIcon color="primary">group</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Customer</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToDistributorsList()"> 
+              <mat-icon matListItemIcon color="primary">people</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Distributor</div>
+            </mat-list-option>
+            <mat-list-option  (click)="goToDevicesList()">
+              <mat-icon matListItemIcon color="primary">query_stats</mat-icon>
+              <div matListItemTitle>Trackers</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToRenewList()"> 
+              <mat-icon matListItemIcon color="primary">receipt_long</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Licences</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToSimDetailsList()">
+              <mat-icon matListItemIcon color="primary">sim_card</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Sim Details</div>
+            </mat-list-option>
+            <mat-divider></mat-divider>
+            <mat-list-option (click)="goToUsersList()">
+              <mat-icon matListItemIcon color="primary">people_outline</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Users</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToSimDetailsList()">
+              <mat-icon matListItemIcon color="primary">admin_panel_settings</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Roles</div>
+            </mat-list-option>
+            <mat-list-option (click)="goToSimDetailsList()">
+              <mat-icon matListItemIcon color="primary">assignment_ind</mat-icon>
+              <span class="example-spacer"></span>
+              <div matListItemTitle>Permissions</div>
+            </mat-list-option>
+            <mat-divider></mat-divider>
+          </mat-selection-list>
+        </div> -->
       </app-side-nav>
     </mat-sidenav>
     <mat-sidenav-content>

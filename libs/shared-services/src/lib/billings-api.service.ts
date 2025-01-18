@@ -59,19 +59,6 @@ export class BillingsApiService {
       })
     );
   }
-
-  // getAll(dto?: QueryRequestDto): Observable<MultiResponseDto<any>> {
-  //   console.log('query dto:', dto)
-  //   let params = new HttpParams();
-  //   if (dto?.filtersJson) {
-  //     params = params.append('filters', dto?.filtersJson);
-  //   }
-  //   if (dto?.paginationJson) {
-  //     params = params.append('pagination', dto?.paginationJson);
-  //   }
-  //   return this.http.get<MultiResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getAll`, {params});  
-  // }
-  
   
 
 }

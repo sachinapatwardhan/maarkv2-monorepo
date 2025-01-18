@@ -78,7 +78,7 @@ export class AlarmsService extends GenericQueryService<Tblalarm>{
         this.autoFitColumns(worksheet, alarmsDto);
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Alarms');
-        const directoryPath = join(__dirname, '..', 'downloads');
+        const directoryPath = join(__dirname, 'downloads');
         const filePath = join(directoryPath, 'alarms.xlsx');
         const fs = require('fs');
         if (!fs.existsSync(directoryPath)) {

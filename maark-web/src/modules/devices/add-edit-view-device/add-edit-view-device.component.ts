@@ -128,14 +128,14 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
   async initForms(){
     this.frmDevice = this.fb.group({
       id: ['',],
-      imei: ['111111111111111', [Validators.required,Validators.pattern(/^\d{15}$/)]],
-      deviceId: ['11111111111111',[Validators.required,Validators.pattern(/^\d{12}$|^\d{14}$/)]],
-      type: ['MT05', [Validators.required]],
-      version: ['Ver. 1.5'],
+      imei: ['', [Validators.required,Validators.pattern(/^\d{15}$/)]],
+      deviceId: ['',[Validators.required,Validators.pattern(/^\d{12}$|^\d{14}$/)]],
+      type: ['', [Validators.required]],
+      version: [''],
       countryId:[null, [Validators.required]],
       idSim: ['', [Validators.required]],
-      status:['Spoiled'],
-      remark:['check if gets created'],
+      status:[],
+      remark:[],
     });
 
 

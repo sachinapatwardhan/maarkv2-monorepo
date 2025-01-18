@@ -1,4 +1,4 @@
-/* #container {
+#container {
 	color:#333333;
 	position: absolute;
 	left: 0;
@@ -6,11 +6,12 @@
 	top: 50%;
 	transform: translateY(-50%);
 	padding: 0px 0px;
-	width: 384px;
-	max-width: 384px;
+	width: 420px;
+	max-width: 420px;
 	margin:auto;
-  } */
-/* .mat-card {padding: 0!important;}
+  }
+
+.mat-card {padding: 0!important;}
 
 .grey-icon {color:#676767;}
 
@@ -226,4 +227,4 @@ mat-grid-tile div {
   margin-top:10px;
 }
 
-} */
+} 

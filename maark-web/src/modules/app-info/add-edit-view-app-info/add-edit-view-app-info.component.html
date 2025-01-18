@@ -1,8 +1,8 @@
 <app-custom-header>
   <div title>
-    <div class="heading">{{ mode.toUpperCase()}} DEVICE INFO </div>
+    <div class="heading">{{ mode.toUpperCase()}} APP INFO </div>
   </div>
-  <div actions>
+  <div headeractions>
     <button mat-mini-fab (click)="cancel()">
       <mat-icon>arrow_back</mat-icon>
     </button>
@@ -10,105 +10,204 @@
 </app-custom-header>
 <mat-card class="container-parent">
   <mat-card-content>
-    <form [formGroup]="frmDevice">
-      <mat-card appearance="outlined">
-        <mat-card-content>
+    <form [formGroup]="frmAppInfo">
+      <mat-card appearance="outlined" style="padding: 10px !important;">
+        <mat-card-content appearance="outlined">
           <div class="row">
-            <!-- IMEI -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>IMEI</mat-label>
-                <input matInput formControlName="imei" placeholder="Enter IMEI No." [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
-                <mat-error *ngIf="frmDevice.get('imei')?.hasError('required')">
-                  IMEI is required
-                </mat-error>
-                <mat-error *ngIf="frmDevice.get('imei')?.hasError('pattern')">
-                  IMEI must be exactly 15 digits.
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- DeviceID -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Device ID</mat-label>
-                <input matInput formControlName="deviceId" placeholder="Enter Device ID" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
-                <mat-error *ngIf="frmDevice.get('deviceId')?.hasError('required')">
-                  Device ID  is required
-                </mat-error>
-                <mat-error *ngIf="frmDevice.get('deviceId')?.hasError('pattern')">
-                  Device ID must be exactly 12 or 14 digits.
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- DEVICE TYPE -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Type</mat-label>
-                <mat-select formControlName="type">
-                  <mat-option *ngFor="let item of deviceTypes" [value]="item.type">{{item.type}}</mat-option>
-                </mat-select>
-                <mat-error *ngIf="frmDevice.get('type')?.hasError('required')">
-                  Device Type is Required
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- version -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Version</mat-label>
-                <input matInput formControlName="version" placeholder="version name" [readonly]="true"/>
-              </mat-form-field>
-            </div>
-            <!-- countries -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
-                <mat-label>Countries</mat-label>
-                <mat-select formControlName="countryId" (selectionChange)="onCountryChange($event)">
-                  <mat-option *ngFor="let item of countries" [value]="item.id">{{item.name}}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-            <!-- SIM Serial Num-->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
-                <mat-label>SIM Serial No.</mat-label>
-                <mat-select formControlName="idSim">
-                  <mat-option *ngFor="let item of simDetails" [value]="item.id">{{ item.serialNum }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-            
+            <mat-card appearance="outlined">
+              <mat-card-content style="padding:10px !important">
+                <div class="row">
+                  <!-- appName -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                      <mat-label>App Name</mat-label>
+                      <input matInput formControlName="appName" placeholder="Enter IMEI No." [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
+                      <mat-error *ngIf="frmAppInfo.get('appName')?.hasError('required')">
+                        IMEI is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <!-- bundleId -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                      <mat-label>Bundle Id</mat-label>
+                      <input matInput formControlName="bundleId" placeholder="Enter Device ID" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
+                      <mat-error *ngIf="frmAppInfo.get('bundleId')?.hasError('required')">
+                        Device ID  is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <!-- adminUrl -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                      <mat-label>adminUrl</mat-label>
+                      <input matInput formControlName="adminUrl" placeholder="Enter adminUrl" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
+                      <mat-error *ngIf="frmAppInfo.get('adminUrl')?.hasError('required')">
+                        adminUrlD  is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <!-- webAppUrl -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                      <mat-label>webAppUrl</mat-label>
+                      <input matInput formControlName="webAppUrl" placeholder="Enter webAppUrl" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
+                      <mat-error *ngIf="frmAppInfo.get('webAppUrl')?.hasError('required')">
+                        webAppUrl  is required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <!-- licenceType -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                      <mat-label>Licence Type</mat-label>
+                      <mat-select formControlName="licenceType">
+                        <mat-option *ngFor="let type of licenceTypes  | keyvalue" [value]="type.value">
+                          {{ type.value }}
+                        </mat-option>
+                      </mat-select>
+                      <mat-error *ngIf="frmAppInfo.get('licenceType')?.hasError('required')">
+                        Licence Type is Required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <!-- licenceRenewalType -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="fill" class="w-100">
+                      <mat-label>Licence Renewal Type</mat-label>
+                      <mat-select formControlName="licenceRenewalType">
+                        <mat-option *ngFor="let item of licenceRenewalTypes  | keyvalue" [value]="item.value">
+                          {{item.value}}
+                        </mat-option>
+                      </mat-select>
+                      <mat-error *ngIf="frmAppInfo.get('licenceRenewalType')?.hasError('required')">
+                        licence Renewal Type is Required
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 col-sm-12">
+                    <mat-form-field appearance="outline" class="w-100" >
+                      <mat-label>Upload App Logo</mat-label>
+                      <input matInput type="text" placeholder="No file chosen" formControlName="imageLogo" readonly>
+                      <button mat-icon-button matSuffix (click)="appLogoFileInput.click()">
+                        <mat-icon color="primary">upload</mat-icon>
+                      </button>
+                      <input type="file" #appLogoFileInput hidden (change)="onFileSelected($event,IMAGE_TYPES.APP_LOGO)" accept="image/*">
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-4 col-sm-12">
+                    <mat-form-field appearance="outline" class="w-100" >
+                      <mat-label>Upload Web App Login Image</mat-label>
+                      <input matInput type="text" placeholder="No file chosen" formControlName="webAppLoginLogo" readonly>
+                      <button mat-icon-button matSuffix (click)="webAppLoginLogoFileInput.click()">
+                        <mat-icon color="primary">upload</mat-icon>
+                      </button>
+                      <input type="file" #webAppLoginLogoFileInput hidden (change)="onFileSelected($event,IMAGE_TYPES.WEB_APP_LOGIN)" accept="image/*">
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-4 col-sm-12">
+                    <mat-form-field appearance="outline" class="w-100" >
+                      <mat-label>Upload Web App Header Image</mat-label>
+                      <input matInput type="text" placeholder="No file chosen" formControlName="webAppHeaderLogo" readonly>
+                      <button mat-icon-button matSuffix (click)="webAppHeaderLogoFileInput.click()">
+                        <mat-icon color="primary">upload</mat-icon>
+                      </button>
+                      <input type="file" #webAppHeaderLogoFileInput hidden (change)="onFileSelected($event, IMAGE_TYPES.WEB_APP_HEADER)" accept="image/*">
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 col-sm-12">
+                    <div *ngIf="imageLogoSource">
+                      <img [src]="imageLogoSource" alt="Preview" class="responsive-image" />
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-12">
+                    <div *ngIf="webAppLoginLogoSource" class="image-preview">
+                      <img [src]="webAppLoginLogoSource" alt="Preview"  class="responsive-image"/>
+                    </div>
+                  </div>
+                  <div class="col-md-4 col-sm-12">
+                    <div *ngIf="webAppHeaderLogoSource" class="image-preview">
+                      <img [src]="webAppHeaderLogoSource" alt="Preview"  class="responsive-image"/>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-12">
+                    <mat-card-content>
+                      <mat-icon color="primary" style="font-size: xx-large;width: 60px;">android</mat-icon>
+                    </mat-card-content>
+                    <mat-card-content>
+                      <div class="row">
+                          <!-- androidId -->
+                        <div class="col-md-6">
+                          <mat-form-field appearance="fill" class="w-100">
+                            <mat-label>androidId</mat-label>
+                            <input matInput formControlName="androidId" placeholder="Enter Android ID" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
+                            <mat-error *ngIf="frmAppInfo.get('androidId')?.hasError('required')">
+                              Android ID  is required
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <!-- androidSenderId -->
+                        <div class="col-md-6">
+                          <mat-form-field appearance="fill" class="w-100">
+                            <mat-label>androidSenderId</mat-label>
+                            <input matInput formControlName="androidSenderId" placeholder="Enter Android SenderId ID" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
+                            <mat-error *ngIf="frmAppInfo.get('androidSenderId')?.hasError('required')">
+                              Android Sender ID  is required
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </mat-card-content>
+                  </div>
+                  <div class="col-md-12">
+                    <mat-card-content>
+                      <mat-icon color="primary" style="font-size: xx-large;width: 60px;height: 35px;">apple</mat-icon>
+                    </mat-card-content>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" >
+                          <mat-label>Upload IOS Certificate</mat-label>
+                          <input matInput type="text" placeholder="No file chosen" formControlName="iosCertificate" readonly>
+                          <button mat-icon-button matSuffix (click)="iosCertificateFileInput.click()">
+                            <mat-icon color="primary">upload</mat-icon>
+                          </button>
+                          <input type="file" #iosCertificateFileInput hidden (change)="onFileSelected($event,IMAGE_TYPES.IOS_CERTIFICATE)" accept="image/*">
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" >
+                          <mat-label>Upload IOS Key</mat-label>
+                          <input matInput type="text" placeholder="No file chosen" formControlName="iosKey" readonly>
+                          <button mat-icon-button matSuffix (click)="iosKeyFileInput.click()">
+                            <mat-icon color="primary">upload</mat-icon>
+                          </button>
+                          <input type="file" #iosKeyFileInput hidden (change)="onFileSelected($event,IMAGE_TYPES.IOS_KEY)" accept="image/*">
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
           </div>
-          <div class="row">
-            <!-- Status -->
-            <div class="col-lg-4 col-md-4 col-sm-12">
-              <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
-                <mat-label>Status</mat-label>
-                <mat-select formControlName="status">
-                  <mat-option *ngFor="let item of deviceStatuses" [value]="item.status">{{item.status}}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-            <!-- Remark -->
-            <div class="col-lg-8 col-md-8 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>remarks</mat-label>
-                <input matInput formControlName="remark" placeholder="remarks" />
-              </mat-form-field>
-            </div>
-          </div>
-        </mat-card-content>
-        <mat-card-content class="pt-2">
-          <div class="row">
+          <div class="row pt-2">
             <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px">
-              <button mat-flat-button color="primary" style="margin-right: 8px;" [disabled]="!frmDevice.valid" (click)="onSubmit()">Save</button>
+              <button mat-flat-button color="primary" style="margin-right: 8px;" [disabled]="!frmAppInfo.valid" (click)="onSubmit()">Save</button>
               <button mat-flat-button color="accent" style="margin-right: 8px;" (click)="onReset()">Reset</button>
               <button mat-flat-button color="warn" (click)="cancel()">Back</button>
             </div>
           </div>
         </mat-card-content>
+        
       </mat-card>
-  </form>
+    </form>
   </mat-card-content>
 </mat-card>
+
 

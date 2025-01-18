@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { GenericQueryService } from "../../services/generic-query.service";
 import { Tblappinfo, Tbllicencemanager } from "@bugz-mono/shared-database";
-import { AppInfoSummaryDto } from "@bugz-mono/shared-dtos";
+import { AppInfoSummaryDto, GetByIdDto, UpdateAppInfoDto } from "@bugz-mono/shared-dtos";
 import { DataSource, Repository, SelectQueryBuilder } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FilterCriteria, LicenceExcelInfoDto, LicenceInfoDto, PropertyFilter } from "@bugz-mono/shared-dtos";
@@ -19,38 +19,33 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
   private async delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
+
   constructor(
     private readonly dataSource: DataSource,
     @InjectRepository(Tblappinfo) private readonly appInfoRepository: Repository<Tblappinfo>,
     )  {
     super(appInfoRepository);
   }
+ async getOne(dto: GetByIdDto): Promise<Tblappinfo> {
+    try {
+      return await this.appInfoRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :appId`, { appId: dto.id })
+      .getOne();
+    } catch (error) {
+      this.logger.error('getOne=>', error);
+    }
+  }
 
   async getAll(filtersJson?: string,paginationJson?: string,sortJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
       try {
-
         const queryBuilder = this.appInfoRepository.createQueryBuilder(this.alias)
           .leftJoin(`${this.alias}.devices`, 'devices')
           .addSelect('COUNT(devices.id)', `deviceCount`)
           .groupBy(`${this.alias}.id`);
-          // .andWhere(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
-          // .leftJoinAndSelect(`${this.alias}.gpsDevice`, 'gpsDevice')
-          // .leftJoinAndSelect('gpsDevice.agentRetailerDistributor', 'agentRetailerDistributor')
-          // .leftJoinAndSelect('agentRetailerDistributor.agent', 'agent')
-          // .leftJoinAndSelect('agentRetailerDistributor.retailer', 'retailer')
-          // .leftJoinAndSelect('agentRetailerDistributor.distributor', 'distributor')
-          // .leftJoinAndSelect('gpsDevice.simDetail', 'simDetail')
-          // .leftJoinAndSelect('gpsDevice.vehicle', 'vehicle', 'vehicle.isDelete = :isDelete', { isDelete: 0 })
-          // .innerJoinAndSelect('vehicle.user', 'user')
-          // .innerJoinAndSelect('vehicle.vehicleType', 'vehicleType')
         
         const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
         this.applyFilters(queryBuilder,this.alias,filters);
         
-        // const propFilter :PropertyFilter = propertyJson? JSON.parse(propertyJson):{};
-        // if(propFilter && propFilter.name==="licenceStatus"){
-        //     await this.applyFilterLicenceStatus(queryBuilder,propFilter.value);
-        // }
         const sort: SortCriteria[] = sortJson ? JSON.parse(sortJson) : [];
         this.applySort(queryBuilder, this.alias, sort);
         const total = await queryBuilder.getCount(); 

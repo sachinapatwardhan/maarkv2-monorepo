@@ -1,15 +1,15 @@
-export class SearchVehicleModel { 
-    email?: string = ''; 
-    anddEmail? = true;
+// export class SearchVehicleModel { 
+//     email?: string = ''; 
+//     anddEmail? = true;
 
-    VehicleNo?: string=''; 
-    andVehicleNo? = true; 
+//     VehicleNo?: string=''; 
+//     andVehicleNo? = true; 
 
-    deviceType?: any=''; 
-    andDeviceType? = true; 
+//     deviceType?: any=''; 
+//     andDeviceType? = true; 
 
-    vehicleType?: any=''; 
-    andvehicleType? = true; 
+//     vehicleType?: any=''; 
+//     andvehicleType? = true; 
     
-    close?: boolean=true; 
-}
+//     close?: boolean=true; 
+// }

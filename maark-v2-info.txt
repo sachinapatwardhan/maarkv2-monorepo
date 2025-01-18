@@ -5,6 +5,8 @@ WEB APP URL
 https://adminv2.hc-cargo.com.my/login
 
 
+sachin.a@bugzstudio.com
+sachin@1975
 
 
 FTP MAARKV3 FOR ANGULAR FRONT-END APP (np VPN)
@@ -59,8 +61,5 @@ MysqlPort=3306
 Mysqluser=maarkdbuser
 Mysqlpassword='Nas5eiW7zoE='
 Mysqldatabase=maarkdb
-
-
-'58177', 'sachin.a.patwardhan@gmail.com', 'sachin', 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.IkwydzNSeiI.lBp5XIN5uEv0OghW_5B_u-XdYIDiI8aLhT7wQ1h8XZg', NULL, '+918827023194', '', 'Male', '202511363622917.jpg', 'Admin', '2025-01-02 16:12:44', 'Admin', '2025-01-12 22:35:05', NULL, '0', NULL, '1', '1', NULL, NULL, NULL, NULL, '3', '0.00', '0', '0', '$2b$10$f2chmO.i6JTL5r.VYY9OLugkIgrnB.VXdwUrddt2R36zdk6GjXF0y'
 
 

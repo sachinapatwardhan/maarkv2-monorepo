@@ -2,149 +2,220 @@
   <mat-card>
     <mat-card-content>
       <div class="logo">
-        <img (click)="goToHome()" src="logo-2.png" />
+        <img  src="logo-2.png" />
       </div>
       <ng-content select="[add-contents]"></ng-content>
     </mat-card-content>
     <mat-card-content class="pt-1" >
-      <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
-        <mat-list-option (click)="goToDashboard()">
-          <mat-icon matListItemIcon>dashboard</mat-icon>
-          <div matListItemTitle>Dashboard</div>
-        </mat-list-option>
-        <mat-divider></mat-divider>
-        <mat-list-option (click)="goToAppInfoList()"> 
-          <mat-icon matListItemIcon color="primary">apps</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>App Info.</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToAlarmsList()"> 
-          <mat-icon matListItemIcon color="primary">access_alarms</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Alarm</div>
-        </mat-list-option>
-        <mat-divider></mat-divider>
-        <mat-list-option (click)="goToVehiclesList()">
-          <mat-icon matListItemIcon color="primary">local_shipping</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Vehicles</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToCustomersList()"> 
-          <mat-icon matListItemIcon color="primary">group</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Customer</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToDistributorsList()"> 
-          <mat-icon matListItemIcon color="primary">people</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Distributor</div>
-        </mat-list-option>
-        <mat-list-option  (click)="goToDevicesList()">
-          <mat-icon matListItemIcon color="primary">query_stats</mat-icon>
-          <div matListItemTitle>Trackers</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToRenewList()"> 
-          <mat-icon matListItemIcon color="primary">receipt_long</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Licences</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToSimDetailsList()">
-          <mat-icon matListItemIcon color="primary">sim_card</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Sim Details</div>
-        </mat-list-option>
-        <mat-divider></mat-divider>
-        <mat-list-option (click)="goToUsersList()">
-          <mat-icon matListItemIcon color="primary">people_outline</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Users</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToSimDetailsList()">
-          <mat-icon matListItemIcon color="primary">admin_panel_settings</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Roles</div>
-        </mat-list-option>
-        <mat-list-option (click)="goToSimDetailsList()">
-          <mat-icon matListItemIcon color="primary">assignment_ind</mat-icon>
-          <span class="example-spacer"></span>
-          <div matListItemTitle>Permissions</div>
-        </mat-list-option>
-        <mat-divider></mat-divider>
-      </mat-selection-list>
+      <mat-card-content>
+        <button mat-raised-button (click)="goToDashboard()" class="w-100" style="display: flex;justify-content: space-between;">
+          <span>Dashboard</span>  <mat-icon matListItemIcon>dashboard</mat-icon> 
+        </button>
+      </mat-card-content>
+      <mat-accordion>
+        <mat-expansion-panel [expanded]="step() === 0" (opened)="setStep(0)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              HC CARGO
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Customers</span><mat-icon >person</mat-icon> 
+            </button>
+            <button mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Vehicles</span><mat-icon matListItemIcon>directions_car</mat-icon> 
+            </button>
+            <button mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Trackers</span>  <mat-icon matListItemIcon>gps_fixed</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Support Warranty Device</span>  <mat-icon matListItemIcon>support_agent</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Support Warranty SIM</span>  <mat-icon matListItemIcon>support_agent</mat-icon> 
+            </button>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="step() === 1" (opened)="setStep(1)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              OTHER
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>GPS</span>  <mat-icon matListItemIcon>widgets</mat-icon> 
+            </button>
+            <button mat-raised-button (click)="goToAlarmsList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Alarm</span>  <mat-icon matListItemIcon>alarm</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>CanBus</span><mat-icon >person</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Driving Behaviour</span><mat-icon matListItemIcon>directions_car</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Handshake</span>  <mat-icon matListItemIcon>gps_fixed</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToAlarmsList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Vehicle Type</span>  <mat-icon matListItemIcon>alarm</mat-icon> 
+            </button>
+
+          </div>
+          
+
+          
+          
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="step() === 2" (opened)="setStep(2)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              CMS
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Language</span>  <mat-icon matListItemIcon>translate</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Mobile Language Resource</span><mat-icon >translate</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Service Type</span><mat-icon matListItemIcon>miscellaneous_services</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Telephone Company</span>  <mat-icon matListItemIcon>ring_volume</mat-icon> 
+            </button>
+            <button mat-raised-button (click)="goToAppInfoList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>App Info.</span>  <mat-icon matListItemIcon>alarm</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>App Settings</span>  <mat-icon matListItemIcon>gps_fixed</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Attributes</span>  <mat-icon matListItemIcon>gps_fixed</mat-icon> 
+            </button>
+          </div>
+          
+
+          
+          
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="step() === 3" (opened)="setStep(3)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              USERS
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button mat-raised-button (click)="goToUsersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Users</span>  <mat-icon matListItemIcon>people_alt</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Roles</span><mat-icon >manage_accounts</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Role Permissions</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="step() === 4" (opened)="setStep(4)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              BILLING
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button mat-raised-button (click)="goToRenewList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Renew Management</span>  <mat-icon matListItemIcon>people_alt</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Order</span><mat-icon >manage_accounts</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Renewal Price</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Product</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="step() === 5" (opened)="setStep(5)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              UTILS
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button disabled="true" mat-raised-button (click)="goToUsersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Detach SIM</span>  <mat-icon matListItemIcon>no_sim</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Attach SIM</span><mat-icon >sim_card</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Terminate SIM</span><mat-icon matListItemIcon>sim_card_alert</mat-icon> 
+            </button>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="step() === 6" (opened)="setStep(6)">
+          <mat-expansion-panel-header class="w-100" >
+            <mat-panel-title>
+              SETTINGS
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <button disabled="true" mat-raised-button (click)="goToUsersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Assign Device</span>  <mat-icon matListItemIcon>assignment</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Assign Licence</span><mat-icon >assignment</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Assign Retailer</span><mat-icon matListItemIcon>assignment</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Assign Agent Retailer</span><mat-icon matListItemIcon>assignment</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Assign Distributor</span><mat-icon matListItemIcon>assignment</mat-icon> 
+            </button>
+            <mat-divider></mat-divider>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Audit Log</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Audit Log Licence</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>GPS Deleted data</span><mat-icon matListItemIcon>delete_outline</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>User Feedback</span><mat-icon matListItemIcon>comment</mat-icon> 
+            </button>
+            
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Email settings</span><mat-icon matListItemIcon>contact_mail</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Email Template</span><mat-icon matListItemIcon>drafts</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>SIM</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Utility</span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Transfer Device </span><mat-icon matListItemIcon>verified</mat-icon> 
+            </button>
+          </div>
+        </mat-expansion-panel>
+      </mat-accordion>
     </mat-card-content>
   </mat-card>
-  
-
-
-
-  <!-- <mat-card-content class="pt-1">
-    <mat-accordion multi>
-      <mat-expansion-panel>
-        <mat-expansion-panel-header>
-          <mat-icon matListItemIcon color="primary">location_on</mat-icon> &nbsp;
-          <span class="pt-1">HC CARGO</span>
-        </mat-expansion-panel-header>
-        <ng-template matExpansionPanelContent>
-          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
-            
-          </mat-selection-list>
-        </ng-template>
-      </mat-expansion-panel>
-    </mat-accordion>
-  </mat-card-content> 
-
-  <mat-card-content class="pt-1">
-    <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
-      
-
-
-
-    </mat-selection-list>
-    <mat-accordion multi>
-      <mat-expansion-panel>
-        <mat-expansion-panel-header>
-          <mat-icon matListItemIcon color="primary">other_houses</mat-icon> &nbsp;
-          <span class="pt-1">OTHER</span>
-        </mat-expansion-panel-header>
-        <ng-template matExpansionPanelContent>
-          
-        </ng-template>
-      </mat-expansion-panel>
-    </mat-accordion>
-  </mat-card-content> 
-
-  <mat-card-content class="pt-1">
-    <mat-accordion multi>
-      <mat-expansion-panel>
-        <mat-expansion-panel-header>
-          <mat-icon matListItemIcon color="primary">settings_suggest</mat-icon> &nbsp;
-          <span class="pt-1">SETTINGS</span>
-        </mat-expansion-panel-header>
-        <ng-template matExpansionPanelContent>
-          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
-            
-          </mat-selection-list>
-        </ng-template>
-      </mat-expansion-panel>
-    </mat-accordion>
-  </mat-card-content> 
-
-  <mat-card-content class="pt-1">
-    <mat-accordion multi>
-      <mat-expansion-panel>
-        <mat-expansion-panel-header>
-          <mat-icon matListItemIcon color="primary">account_balance_wallet</mat-icon> &nbsp;
-          <span class="pt-1">BILLINGS</span>
-        </mat-expansion-panel-header>
-        <ng-template matExpansionPanelContent>
-          <mat-selection-list [multiple]="false" hideSingleSelectionIndicator>
-            
-          </mat-selection-list>
-        </ng-template>
-      </mat-expansion-panel>
-    </mat-accordion>
-  </mat-card-content>  -->
-  
   
 </div>
 

@@ -17,7 +17,7 @@
           App. Info.
         </h1>
       </div>
-      <div actions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
@@ -34,12 +34,15 @@
               <mat-icon>grid_view</mat-icon>
               <span>Card View</span>
             </button>
-            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
-              <mat-icon>travel_explore</mat-icon>
-              <span>Browse</span>
-            </button>
           </mat-menu>
         </div>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag===true" (click)="onActionClick(ACTION_MODE.ADD)">
+          <mat-icon class="image-icon">add</mat-icon>
+          Add New
+        </button>
+        <mat-divider></mat-divider>  
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">
@@ -59,7 +62,7 @@
                     </mat-chip>
                   </mat-chip-set>
                 </div> 
-                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Devices found.</span>
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Apps found.</span>
               </mat-panel-title>
             </mat-expansion-panel-header>
             <!-- <app-search-devices class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-devices>     -->
@@ -102,19 +105,19 @@
     <ng-container matColumnDef="image">
       <mat-header-cell *matHeaderCellDef style="max-width: 90px !important;">Image</mat-header-cell> 
       <mat-cell *matCellDef="let element" data-label="appInfo" style="max-width: 90px !important;">
-        <img *ngIf="element?.imageLogo" [src]="'https://api.maark.my/MediaUploads/FileUpload/' + element?.imageLogo" alt="Image" class="responsive-image">
+        <img *ngIf="element?.imageLogo" [src]="appImageUrl + element?.imageLogo" alt="Image" class="responsive-image">
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="appInfo">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >App Info.</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="appInfo">
-        <div class="row w-100">
-          <div class="col-md-9" >
+        <div class="row w-100" style="padding-bottom: 2px;padding-top: 2px;">
+          <div class="col-md-12" >
             <span style="font-size: large;">{{element?.appName}}</span><br>
             {{element?.bundleId}}
           </div>
-          <div class="col-md-3" style="text-align: right;">
-            <span style="font-weight: bold;font-size: large;text-justify: center;">{{element?.deviceCount}}</span>
+          <div class="col-md-12">
+            <span style="display: flex;align-items: center;"><b>{{element?.deviceCount}}</b>&nbsp;devices</span>
           </div>
         </div>
       </mat-cell>
@@ -147,7 +150,6 @@
           <div class="col-md-12" style="display: flex;align-items: center;">
             <span class="material-icons" style="color: darkgrey;">card_membership</span>&nbsp;
             {{element?.androidSenderId}}
-            <!-- {{element?.androidSenderId.slice(0, -4) + 'XXXX'}} -->
           </div>
         </div>
       </mat-cell>
@@ -180,7 +182,62 @@
 </ng-template>
 
 <ng-template #cardViewTemplate>
-  
+  <div class="row">
+    <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
+      <mat-card appearance="outlined">
+        <mat-card style="padding: 5px !important;" appearance="outlined">
+          <mat-card-content style="background-color:gainsboro;">
+            <mat-card-title style="display: flex;align-items: center;justify-content: space-between;">
+              <span style="display: flex;align-items: center;"><mat-icon>gps_fixed</mat-icon>&nbsp;{{element?.appName}}</span>
+              <span><mat-icon color="accent">mode_edit</mat-icon></span>
+            </mat-card-title>
+          </mat-card-content>
+          <mat-card-content>
+            <img *ngIf="element?.imageLogo" [src]="'https://api.maark.my/MediaUploads/FileUpload/' + element?.imageLogo" alt="Image" class="mobile-image">
+          </mat-card-content>
+          <mat-divider></mat-divider>
+          <mat-card-content *ngIf="element?.deviceCount" style="display: flex;align-items: center;">
+            <mat-icon color="primary">widgets</mat-icon>&nbsp;<b>{{element?.deviceCount}}</b> &nbsp;devices.
+          </mat-card-content>
+          <mat-card-content >
+            Licence: <b>{{element?.licenceType}} ({{element?.licenceRenewalType}})</b>
+          </mat-card-content>
+          <mat-divider></mat-divider>
+          <mat-card-content >
+            <mat-icon color="primary">apple</mat-icon>&nbsp; 
+            <div class="row">
+              <div class="col-md-12" style="display: flex;align-items: center;"><span class="material-icons" style="color: darkgrey;">key</span>&nbsp;{{element?.iosKey}}</div>
+              <div class="col-md-12" style="display: flex;align-items: center;"><span class="material-icons" style="color: darkgrey;">card_membership</span>&nbsp;{{element?.iosCertificate}}</div>
+            </div>
+          </mat-card-content>
+          <mat-divider></mat-divider>
+          <mat-card-content >
+            <mat-icon color="primary">android</mat-icon>&nbsp; 
+            <div class="row">
+              <div class="col-md-12" style="display: flex;align-items: center;">
+                <span class="material-icons" style="color: darkgrey;">key</span>&nbsp;{{element?.androidId}}
+              </div>
+              <div class="col-md-12" style="display: flex;align-items: center;">
+                <span class="material-icons" style="color: darkgrey;">card_membership</span>&nbsp;
+                {{element?.androidSenderId}}
+              </div>
+            </div>
+          </mat-card-content>
+          <mat-divider></mat-divider>
+          <mat-card-content >
+            <div class="row">
+              <div class="col-md-12">
+                Created at:&nbsp;{{ element?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a'}}
+              </div>
+              <div class="col-md-12">
+                Created by:&nbsp;{{element?.createdBy}}
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </mat-card>
+    </div>
+  </div>
 </ng-template>
 
 <ng-template #browseViewTemplate>

@@ -14,6 +14,7 @@ import { MatSidenav } from '@angular/material/sidenav';
 import { SearchDeviceModel } from '../../../models/search/search-device.model';
 import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { MatDialog } from '@angular/material/dialog';
+import { environment } from '@bugz-mono/shared-environments';
 
 @Component({
   selector: 'app-list-app-info',
@@ -21,6 +22,7 @@ import { MatDialog } from '@angular/material/dialog';
   styleUrl: './list-app-info.component.scss'
 })
 export class ListAppInfoComponent extends BaseEntityListComponent<AppInfoSummaryDto> implements OnInit  {
+  appImageUrl = environment.appImageUrl;
   isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
