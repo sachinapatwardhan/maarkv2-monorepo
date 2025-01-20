@@ -9,9 +9,9 @@ import { MulterModule } from '@nestjs/platform-express';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Tblappinfo]),
-    MulterModule.register({
-      dest: './MediaUploads/FileUpload', 
-    }),
+    // MulterModule.register({
+    //   dest: './MediaUploads/FileUpload', 
+    // }),
     ],
   providers: [AppInfoService],
   controllers: [AppInfoController],

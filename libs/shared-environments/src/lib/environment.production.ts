@@ -1,6 +1,7 @@
 export const environment = {
     production: true,
     apiUrl: 'https://apiv2.maark.my/api',
-    appImageUrl:'https://api.maark.my/MediaUploads/FileUpload/',
+    appImageUrl:'https://apiv2.maark.my/MediaUploads/FileUpload/',
     appName: 'maarkV2',
+    version:'version 1.0.1'
   };

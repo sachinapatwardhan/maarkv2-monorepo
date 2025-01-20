@@ -1,5 +1,245 @@
-<div id="container">
-  <mat-card style="text-align: center;">
+<div class="login-container">
+  <video autoplay muted loop class="background-video">
+    <source src="https://admin.hc-cargo.com.my/assets/images/backgrounds/bg-map.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+  <div class="login-form">
+    <mat-card style="text-align: center;">
+      <div color="accent">	  
+           <img class="logosize" src="http://localhost:5100/MediaUploads/FileUpload/2022328122424173.jpeg">
+      </div>
+      <div class="loginpad w-100">
+        <div class="heading-login">Login</div>
+        <div class="heading-sublogin">Enter your access details</div>
+      </div>
+      <mat-card-content>
+        <form [formGroup]="frmLogin" (ngSubmit)="submitForm()" >
+          <div class="row">
+            <div>
+              <mat-form-field class="w-100" appearance="outline">
+                <mat-label>Username</mat-label>
+                <input type="text" matInput placeholder="Ex. username" formControlName="username" required/>
+                <mat-icon matSuffix class="grey-icon">account_circle</mat-icon>
+                <mat-error *ngIf="frmLogin.hasError('required', 'username')">
+                  Username is required.
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field class="w-100" appearance="outline">
+                <mat-label>Password</mat-label>
+                <input
+                  matInput
+                  placeholder="Ex. 12345"
+                  formControlName="password"
+                  required
+                  [type]="hide ? 'password' : 'text'"
+                />
+                <mat-icon matSuffix class="black-icon" (click)="showPassword()"
+                  >remove_red_eye</mat-icon
+                >
+                <mat-error *ngIf="frmLogin.hasError('required', 'password')">
+                  Password is required.
+                </mat-error>
+              </mat-form-field>
+    
+            </div>
+            <div>
+              <button mat-flat-button color="accent" [disabled]="!frmLogin.valid">Login Now</button>
+            </div>
+            <div>
+              <div class="footerlinks martop">
+                <div>
+                  <mat-checkbox class="example-margin" color="accent" formControlName="shouldRemember">
+                    Remember Me!
+                  </mat-checkbox>
+                </div>
+                <div>
+                  <div class="forgotpassword" routerLink="/reset-password">
+                    Forget Password?
+                  </div>
+                </div>
+              </div>
+            </div>
+    </div>
+        </form>
+      </mat-card-content>
+      <mat-card-footer>
+        <mat-card-actions align="end">
+          Version: {{appVersion}}
+        </mat-card-actions>
+      </mat-card-footer>
+    </mat-card> 
+  </div>
+</div>
+
+
+<!-- <div id="content" >
+  <div id="login"  layout="column" ms-scroll="">
+    <div id="login-form-wrapper" layout="column" layout-align="center center" class="layout-align-center-center layout-column">
+      <mat-card style="text-align: center;" class="container">
+        <div class="titletop w-100" color="accent">	  
+          <div>				
+            <img class="logosize" src="logo-2.png">						  
+          </div>	
+          <div>							  
+            <div class="heading-text">MAARK -admin</div>						  
+            <div class="heading-subtext">GPS Vehicle Tracking</div>						  
+          </div>
+        </div>
+        <div class="loginpad w-100">
+          <div class="heading-login">Login</div>
+          <div class="heading-sublogin">Enter your access details</div>
+        </div>
+        <mat-card-content>
+          <form [formGroup]="frmLogin" (ngSubmit)="submitForm()" >
+            <div class="row">
+              <div>
+                <mat-form-field class="w-100" appearance="outline">
+                  <mat-label>Username</mat-label>
+                  <input type="text" matInput placeholder="Ex. username" formControlName="username" required/>
+                  <mat-icon matSuffix class="grey-icon">account_circle</mat-icon>
+                  <mat-error *ngIf="frmLogin.hasError('required', 'username')">
+                    Username is required.
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <div>
+                <mat-form-field class="w-100" appearance="outline">
+                  <mat-label>Password</mat-label>
+                  <input
+                    matInput
+                    placeholder="Ex. 12345"
+                    formControlName="password"
+                    required
+                    [type]="hide ? 'password' : 'text'"
+                  />
+                  <mat-icon matSuffix class="black-icon" (click)="showPassword()"
+                    >remove_red_eye</mat-icon
+                  >
+                  <mat-error *ngIf="frmLogin.hasError('required', 'password')">
+                    Password is required.
+                  </mat-error>
+                </mat-form-field>
+      
+              </div>
+              <div>
+                <button mat-flat-button color="accent" [disabled]="!frmLogin.valid">Login Now</button>
+              </div>
+              <div>
+                <div class="footerlinks martop">
+                  <div>
+                    <mat-checkbox class="example-margin" color="accent" formControlName="shouldRemember">
+                      Remember Me!
+                    </mat-checkbox>
+                  </div>
+                  <div>
+                    <div class="forgotpassword" routerLink="/reset-password">
+                      Forget Password?
+                    </div>
+                  </div>
+                </div>
+              </div>
+      </div>
+          </form>
+        </mat-card-content>
+    </mat-card>
+    <video id="bgvid" playsinline="" autoplay="" muted="" loop=""><source src="https://admin.hc-cargo.com.my/assets/images/backgrounds/bg-map.mp4" type="video/mp4">
+    </video>
+    </div>
+    
+    
+  </div>
+</div> -->
+
+
+
+<!-- 
+<div id="container" class="flex-scrollable ms-scroll ng-scope layout-column ps-container ps-theme-default" layout="column" ms-scroll="">
+  <div id="login-form-wrapper" layout="column" layout-align="center center" class="layout-align-center-center layout-column">
+    <div id="login-form" class="md-whiteframe-8dp">
+      <div class="logo md-accent-bg" style="background-image: url(&quot;https://api.maark.my/MediaUploads/FileUpload/2022328122424173.jpeg&quot;);"></div>
+      <mat-card style="text-align: center;">
+        <div class="titletop w-100" color="accent">	  
+          <div>				
+            <img class="logosize" src="logo-2.png">						  
+          </div>	
+          <div>							  
+            <div class="heading-text">MAARK -admin</div>						  
+            <div class="heading-subtext">GPS Vehicle Tracking</div>						  
+          </div>
+        </div>
+        <div class="loginpad w-100">
+          <div class="heading-login">Login</div>
+          <div class="heading-sublogin">Enter your access details</div>
+        </div>
+        <mat-card-content>
+          <form [formGroup]="frmLogin" (ngSubmit)="submitForm()" >
+            <div class="row">
+              <div>
+                <mat-form-field class="w-100" appearance="outline">
+                  <mat-label>Username</mat-label>
+                  <input type="text" matInput placeholder="Ex. username" formControlName="username" required/>
+                  <mat-icon matSuffix class="grey-icon">account_circle</mat-icon>
+                  <mat-error *ngIf="frmLogin.hasError('required', 'username')">
+                    Username is required.
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <div>
+                <mat-form-field class="w-100" appearance="outline">
+                  <mat-label>Password</mat-label>
+                  <input
+                    matInput
+                    placeholder="Ex. 12345"
+                    formControlName="password"
+                    required
+                    [type]="hide ? 'password' : 'text'"
+                  />
+                  <mat-icon matSuffix class="black-icon" (click)="showPassword()"
+                    >remove_red_eye</mat-icon
+                  >
+                  <mat-error *ngIf="frmLogin.hasError('required', 'password')">
+                    Password is required.
+                  </mat-error>
+                </mat-form-field>
+      
+              </div>
+              <div>
+                <button mat-flat-button color="accent" [disabled]="!frmLogin.valid">Login Now</button>
+              </div>
+              <div>
+                <div class="footerlinks martop">
+                  <div>
+                    <mat-checkbox class="example-margin" color="accent" formControlName="shouldRemember">
+                      Remember Me!
+                    </mat-checkbox>
+                  </div>
+                  <div>
+                    <div class="forgotpassword" routerLink="/reset-password">
+                      Forget Password?
+                    </div>
+                  </div>
+                </div>
+              </div>
+      </div>
+          </form>
+        </mat-card-content>
+      </mat-card> 
+    </div>
+  </div>
+  <video id="bgvid" playsinline="" autoplay="" muted="" loop=""><source src="https://admin.hc-cargo.com.my/assets/images/backgrounds/bg-map.mp4" type="video/mp4">
+  </video>
+  <div class="ps-scrollbar-x-rail" style="left: 0px; bottom: 3px;"><div class="ps-scrollbar-x" tabindex="0" style="left: 0px; width: 0px;"></div>
+  </div><div class="ps-scrollbar-y-rail" style="top: 0px; right: 3px;"><div class="ps-scrollbar-y" tabindex="0" style="top: 0px; height: 0px;">
+  </div>
+</div> -->
+
+
+<!-- <div id="container">
+</div> -->
+
+<!-- <mat-card style="text-align: center;">
     <div class="titletop w-100" color="accent">	  
       <div>				
         <img class="logosize" src="logo-2.png">						  
@@ -65,5 +305,4 @@
   </div>
       </form>
     </mat-card-content>
-  </mat-card>
-</div>
+</mat-card>  -->

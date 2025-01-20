@@ -176,12 +176,16 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     }
   }
 
-  async validateUser(dto: LoginRequestDto): Promise<Tbluserinformation|null> {
+  async validateUser(dto: LoginRequestDto): Promise<any> {
     this.logger.error('validate user:');
-    const user = await this.userRepository.findOne({
-      where: [{ username: dto.username }, { email: dto.username }],
-      relations: { userRoles: true, },
-    });
+    const user = await this.userRepository.createQueryBuilder(this.alias)
+        .where(`${this.alias}.username = :username`, { username: dto.username })
+        .orWhere(`${this.alias}.email = :email`, { email: dto.username })
+        .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+        .leftJoinAndSelect('userRoles.role', "role")
+        .leftJoinAndSelect(`${this.alias}.app`, 'app')
+        .getOne();
+
     if(!user){
       return null; 
     }

@@ -2,7 +2,7 @@
   <mat-card>
     <mat-card-content>
       <div class="logo">
-        <img  src="logo-2.png" />
+        <img  [src]="imageLogo" style="max-width: 130px;" />
       </div>
       <ng-content select="[add-contents]"></ng-content>
     </mat-card-content>

@@ -3,6 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app/app.module';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import serveStatic from 'serve-static';
+import { join } from 'path';
 
 declare const module: NodeJS.Module & {
   hot?: {
@@ -17,11 +19,17 @@ async function bootstrap() {
     app.enableCors({
       origin: '*',
       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-      credentials: true, // If cookies or Authorization headers are used
+      credentials: true, 
+      allowedHeaders: 'Content-Type, Authorization',
     });
 
     app.useGlobalPipes(new ValidationPipe({ transform: true }));
     app.setGlobalPrefix('api');
+
+    // app.use(
+    //   '/mediauploads', // URL path to access the static files
+    //   serveStatic(join(__dirname, 'MediaUploads')),
+    // );
     
     // Swagger setup
     const config = new DocumentBuilder()
@@ -34,7 +42,7 @@ async function bootstrap() {
     SwaggerModule.setup('swagger', app, document);  
 
     console.log('api port:',process.env.API_PORT);
-    const port = process.env.API_PORT || 3000;
+    const port = process.env.API_PORT || 5100;
     await app.listen(port);
 
     // if (module.hot) {

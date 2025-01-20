@@ -7,4 +7,6 @@ export class LoginResponseDto {
   roleNames?: string[];
   authToken?: string;
   refreshToken?: string;
+  idApp?:number;
+  appLogo?:string;
 }

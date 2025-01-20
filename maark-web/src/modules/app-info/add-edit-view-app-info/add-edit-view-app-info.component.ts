@@ -24,22 +24,29 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
   licenceRenewalTypes = LICENCE_RENEWAL_TYPE;
   isLoading=false;
 
-  imageLogoFile: File | null = null;
-  webAppLoginLogoFile : File | null = null;
-  webAppHeaderLogoFile : File | null = null;
-  iosCertificateFile : File | null = null;
-  iosKeyFile : File | null = null;
-
   imageLogoSource?: string | ArrayBuffer | null = null;
+  imageLogoUploaded= false;
+  imageLogoFile?: File | null;
+
   webAppLoginLogoSource? : string | ArrayBuffer | null = null;
+  webAppLoginLogoUploaded= false;
+  webAppLoginLogoFile?: File|null;
+
   webAppHeaderLogoSource? : string | ArrayBuffer | null = null;
+  webAppHeaderLogoUploaded= false;
+  webAppHeaderLogoFile?: File|null;
+
   iosCertificateSource? : string | ArrayBuffer | null = null;
+  iosCertificateUploaded= false;
+  iosCertificateFile?: File|null;
+  
   iosKeySource? : string | ArrayBuffer | null = null;
+  iosKeyUploaded= false;
+  iosKeyFile?: File|null;
 
   frmAppInfo!: FormGroup;
   datasource?: UpdateAppInfoDto;
 
-  
   constructor(
     private activatedRoute: ActivatedRoute,
     private httpClient: HttpClient,
@@ -53,48 +60,6 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
   ) {
     super(activatedRoute);
   }
-
-  onFileSelected(event: Event, imageType: IMAGE_TYPES): void {
-    const fileInput = event.target as HTMLInputElement;
-    if (fileInput.files && fileInput.files[0]) {
-      const file = fileInput.files[0];
-      const fileName = file.name; 
-      console.log(`Selected file: ${fileName}`);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        switch(imageType){
-          case IMAGE_TYPES.APP_LOGO:
-            this.imageLogoSource =e.target?.result; 
-            this.imageLogoFile=file;
-            this.frmAppInfo.value.imageLogo=fileName; 
-            break;
-          case IMAGE_TYPES.WEB_APP_LOGIN:
-            this.webAppLoginLogoSource=e.target?.result;
-            this.webAppLoginLogoFile=file;
-            this.frmAppInfo.value.webAppLoginLogo=fileName; 
-            break;
-          case IMAGE_TYPES.WEB_APP_HEADER:
-            this.webAppHeaderLogoSource=e.target?.result; 
-            this.webAppHeaderLogoFile=file; 
-            this.frmAppInfo.value.webAppHeaderLogo=fileName; 
-            break; 
-          case IMAGE_TYPES.IOS_CERTIFICATE:
-            this.iosCertificateSource =e.target?.result; 
-            this.iosCertificateFile =file; 
-            this.frmAppInfo.value.iosCertificate=fileName; 
-            break; 
-          case IMAGE_TYPES.IOS_KEY:
-            this.iosKeySource =e.target?.result; 
-            this.iosKeyFile =file; 
-            this.frmAppInfo.value.iosKeyFileName=fileName; 
-            break;   
-        }
-      };
-      reader.readAsDataURL(fileInput.files[0]);
-    }
-    
-  }
-
   
   ngOnInit(): void {
     this.initForms();
@@ -106,23 +71,24 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
   async initForms(){
     this.frmAppInfo = this.fb.group({
       id: ['',],
-      appName: ['', [Validators.required]],
-      bundleId: ['',[Validators.required,]],
-      androidId: ['', [Validators.required]],
-      androidSenderId: ['', [Validators.required]],
-      adminUrl:['', [Validators.required]],
-      webAppUrl: ['', [Validators.required]],
+      appName: ['newApp test', [Validators.required]],
+      bundleId: ['com.example.app',[Validators.required,Validators.pattern(/^com\.[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)+$/)]],
+      androidId: [''],
+      androidSenderId: [''],
+      adminUrl:['http://example.com', [Validators.required,Validators.pattern(/^(https?:\/\/)([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/)]],
+      webAppUrl: ['https://example.com:8080/path', [Validators.required,Validators.pattern(/^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/)]],
       licenceType:['', [Validators.required]],
       licenceRenewalType:['', [Validators.required]],
-      imageLogo:['', [Validators.required]],
-      webAppLoginLogo:['', [Validators.required]],
-      webAppHeaderLogo:['', [Validators.required]],
-      iosCertificate:['', [Validators.required]],
-      iosKey:['', [Validators.required]],
+      imageLogo:[''],
+      webAppLoginLogo:[''],
+      webAppHeaderLogo:[''],
+      iosCertificate:[''],
+      iosKey:[''],
     });
 
   }
-  populateAppFormFromDatasource(){
+
+  async populateAppFormFromDatasource(){
     this.frmAppInfo.patchValue({
       id: this.datasource?.id,
       appName:this.datasource?.appName,
@@ -140,7 +106,10 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
       iosKey: this.datasource?.iosKey,
     });
     if(this.datasource?.imageLogo){
-      this.imageLogoSource =environment.appImageUrl + this.datasource?.imageLogo;
+      const logoFile =`${environment.appImageUrl}${this.datasource?.imageLogo}`
+      console.log(`image: ${logoFile}`);
+      this.imageLogoSource =logoFile;
+
     }
     if(this.datasource?.webAppHeaderLogo){
       this.webAppHeaderLogoSource =environment.appImageUrl + this.datasource?.webAppHeaderLogo;
@@ -150,6 +119,7 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
     }
     console.log('patched form:', this.frmAppInfo);
   }
+
   async LoadData(){
     if(!this.id){
       return;
@@ -172,87 +142,147 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
       },
     });
   }
+  onFileSelected(event: Event, imageType: IMAGE_TYPES): void {
+    const fileInput = event.target as HTMLInputElement;
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      const fileName = file.name; 
+      console.log(`Selected file: ${fileName}`);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        switch(imageType){
+          case IMAGE_TYPES.APP_LOGO:
+            this.imageLogoSource =e.target?.result; 
+            this.imageLogoUploaded=true;
+            this.imageLogoFile=file;
+            this.frmAppInfo.value.imageLogo=fileName; 
+            break;
+          case IMAGE_TYPES.WEB_APP_LOGIN:
+            this.webAppLoginLogoSource=e.target?.result;
+            this.webAppLoginLogoUploaded=true;
+            this.frmAppInfo.value.webAppLoginLogo=fileName; 
+            this.webAppLoginLogoFile=file;
+            break;
+          case IMAGE_TYPES.WEB_APP_HEADER:
+            this.webAppHeaderLogoSource=e.target?.result; 
+            this.webAppHeaderLogoUploaded=true;
+            this.frmAppInfo.value.webAppHeaderLogo=fileName; 
+            this.webAppHeaderLogoFile=file;
+            break; 
+          case IMAGE_TYPES.IOS_CERTIFICATE:
+            this.iosCertificateSource =e.target?.result; 
+            this.iosCertificateUploaded=true;
+            this.frmAppInfo.value.iosCertificate=fileName; 
+            this.iosCertificateFile=file;
+            break; 
+          case IMAGE_TYPES.IOS_KEY:
+            this.iosKeySource =e.target?.result; 
+            this.iosKeyUploaded=true;
+            this.frmAppInfo.value.iosKeyFileName=fileName; 
+            this.iosKeyFile=file;
+            break;   
+        }
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+    
+  }
 
   async onSubmit() {
-    if (this.frmAppInfo.valid) {
-      const deviceDto : UpdateAppInfoDto = {
-        id: this.frmAppInfo.value.id,
-        appName:this.frmAppInfo.value.appName,
-        bundleId:this.frmAppInfo.value.bundleId,
-        adminUrl: this.frmAppInfo.value.adminUrl,
-        androidId: this.frmAppInfo.value.androidId,
-        androidSenderId:this.frmAppInfo.value.androidSenderId,
-        imageLogo: this.frmAppInfo.value.imageLogo,
-        iosCertificate:this.frmAppInfo.value.iosCertificate,
-        iosKey:this.frmAppInfo.value.iosKey,
-        licenceRenewalType:this.frmAppInfo.value.licenceRenewalType,
-        licenceType:this.frmAppInfo.value.licenceType,
-        webAppHeaderLogo:this.frmAppInfo.value.webAppHeaderLogo,
-        webAppLoginLogo:this.frmAppInfo.value.webAppLoginLogo,
-        webAppUrl:this.frmAppInfo.value.webAppUrl
-      };
-      switch(this.mode){
-        case this.ACTION_MODE.ADD:
-          await this.createDevice(deviceDto); 
-          break;
-        case this.ACTION_MODE.EDIT:
-          await this.updateAppInfo(deviceDto); 
-          break;
-      }
+    if (!this.frmAppInfo.valid) {
+      return;
     }
+    const appInfoDto : UpdateAppInfoDto = {
+      id: this.frmAppInfo.value.id,
+      appName:this.frmAppInfo.value.appName,
+      bundleId:this.frmAppInfo.value.bundleId,
+      adminUrl: this.frmAppInfo.value.adminUrl,
+      androidId: this.frmAppInfo.value.androidId,
+      androidSenderId:this.frmAppInfo.value.androidSenderId,
+      imageLogo: this.frmAppInfo.value.imageLogo,
+      iosCertificate:this.frmAppInfo.value.iosCertificate,
+      iosKey:this.frmAppInfo.value.iosKey,
+      licenceRenewalType:this.frmAppInfo.value.licenceRenewalType,
+      licenceType:this.frmAppInfo.value.licenceType,
+      webAppHeaderLogo:this.frmAppInfo.value.webAppHeaderLogo,
+      webAppLoginLogo:this.frmAppInfo.value.webAppLoginLogo,
+      webAppUrl:this.frmAppInfo.value.webAppUrl
+    };  
+    const formData = new FormData();
+    if(this.imageLogoFile){
+      formData.append('files', this.imageLogoFile, appInfoDto.imageLogo);
+    }
+    if(this.webAppLoginLogoFile){
+      formData.append('files', this.webAppLoginLogoFile, appInfoDto.webAppLoginLogo);
+    }
+    if(this.webAppHeaderLogoFile){
+      formData.append('files', this.webAppHeaderLogoFile, appInfoDto.webAppHeaderLogo);
+    }
+    if(this.iosCertificateFile){
+      formData.append('files', this.iosCertificateFile, appInfoDto.iosCertificate);
+    }
+    if(this.iosKeyFile){
+      formData.append('files', this.iosKeyFile, appInfoDto.iosKey);
+    }
+    (Object.keys(appInfoDto) as (keyof UpdateAppInfoDto)[]).forEach((key) => {
+      const value = appInfoDto[key];
+      if (value !== undefined && value !== null) { // Ensure no invalid values are appended
+        formData.append(key as string, value.toString());
+      }
+    });
+  
+    switch(this.mode){
+      case this.ACTION_MODE.ADD:
+        await this.createAppInfo(formData); break;
+      case this.ACTION_MODE.EDIT:
+        await this.updateAppInfo(formData); break;
+    }  
   }
-  async createDevice(createDto : UpdateAppInfoDto){
-    console.log('create new appInfo Record',);
-  }
-  async updateAppInfo(appInfoDto : UpdateAppInfoDto){
-      if (!this.frmAppInfo.valid) {
-        return;
-      }
-      this.isLoading = true;
-      const formData = new FormData();
-      if(this.imageLogoFile){
-        formData.append('files', this.imageLogoFile, appInfoDto.imageLogo);
-      }
-      if(this.webAppLoginLogoFile){
-        formData.append('files', this.webAppLoginLogoFile, appInfoDto.webAppLoginLogo);
-      }
-      if(this.webAppHeaderLogoFile){
-        formData.append('files', this.webAppHeaderLogoFile, appInfoDto.webAppHeaderLogo);
-      }
-      if(this.iosCertificateFile){
-        formData.append('files', this.iosCertificateFile, appInfoDto.iosCertificate);
-      }
-      if(this.iosKeyFile){
-        formData.append('files', this.iosKeyFile, appInfoDto.iosKey);
-      }
-      (Object.keys(appInfoDto) as (keyof UpdateAppInfoDto)[]).forEach((key) => {
-        const value = appInfoDto[key];
-        if (value !== undefined && value !== null) { // Ensure no invalid values are appended
-          formData.append(key as string, value.toString());
-        }
-      });
-    
-      this.appInfoService.updateAppInfo(formData).subscribe(
+
+  async createAppInfo(formData : FormData){
+    this.isLoading = true;
+    this.appInfoService.createAppInfo(formData).subscribe(
       {
         next: (res : SingleResponseDto<any>) => {
           if (!res.success) {
-            this.dialogService.openAlertDialog('warning',"Update AppInfo failed",res.message);
+            this.dialogService.openAlertDialog('warning',"Create App failed",res.message);
             return;
           }
-          console.log('update response:', res.data?.result);
-          this.dialogService.openAlertDialog('success',"Success",`updated AppInfo ${this.frmAppInfo.value.deviceId}`);
-          // this.location.back();
+          console.log('create response:', res.data?.result);
+          this.dialogService.openAlertDialog('success',"Success",`created App ${this.frmAppInfo.value.appName}`);
         },
         error: (err) => {
-          console.log('error uploading files',err);
-          this.snackbarService.showMessage("info",'Unable to update AppInfo.', );
+          console.log('error creating app.',err);
+          this.snackbarService.showMessage("info",'Unable to create App.', );
         },
         complete: () => {
           this.isLoading=false;
         }
       });
-
   }
+  async updateAppInfo(formData : FormData){
+    this.isLoading = true;
+    this.appInfoService.updateAppInfo(formData).subscribe(
+    {
+      next: (res : SingleResponseDto<any>) => {
+        if (!res.success) {
+          this.dialogService.openAlertDialog('warning',"Update AppInfo failed",res.message);
+          return;
+        }
+        console.log('update response:', res.data?.result);
+        this.dialogService.openAlertDialog('success',"Success",`updated AppInfo ${this.frmAppInfo.value.deviceId}`);
+        // this.location.back();
+      },
+      error: (err) => {
+        console.log('error uploading files',err);
+        this.snackbarService.showMessage("info",'Unable to update AppInfo.', );
+      },
+      complete: () => {
+        this.isLoading=false;
+      }
+    });
+  }
+
   async cancel() {
     await this.location.back();
   }

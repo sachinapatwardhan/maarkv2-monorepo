@@ -227,7 +227,7 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
     {
       next: (res : SingleResponseDto<any>) => {
         if (!res.success) {
-          this.dialogService.openAlertDialog('warning',"Update Device failed",res.message);
+          this.dialogService.openAlertDialog('warning',"Update Device failed",res.message as string);
           return;
         }
         console.log('update response:', res.data?.result);

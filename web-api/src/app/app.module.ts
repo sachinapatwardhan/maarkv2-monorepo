@@ -21,6 +21,7 @@ import { DistributorsModule } from '../modules/distributors/distributors.module'
 import { BillingsModule } from '../modules/billings/billings.module';
 import { AppInfoModule } from '../modules/appInfo/appInfo.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { CorsMiddleware } from '../middleware/cors.middleware';
 
 
 @Module({
@@ -33,6 +34,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
       isGlobal: true, 
       cache: true,
     }),
+    
     SharedDatabaseModule,
     TypeOrmConfigModule,
     AppInfoModule,
@@ -48,10 +50,19 @@ import { ServeStaticModule } from '@nestjs/serve-static';
     TelCompanyModule,
     UsersModule,
     VehiclesModule,
-    ServeStaticModule.forRoot({
+    ServeStaticModule.forRoot(
+      {
       rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically
       serveRoot: '/uploads', // accessible at /uploads
-    }),
+      },
+      {
+        rootPath: path.join(__dirname, 'MediaUploads'), // serve the 'uploads' folder statically
+        serveRoot: '/MediaUploads', 
+        serveStaticOptions: {
+          index: false, // Disable default index.html
+        },
+      },
+    ),
   ],
   controllers: [AppController],
   providers: [
@@ -62,7 +73,8 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(LoggerMiddleware).forRoutes('*'); // Apply to all routes
+    // consumer.apply(CorsMiddleware).forRoutes('*'); // Apply to all routes
   }
-
+  
     
 }

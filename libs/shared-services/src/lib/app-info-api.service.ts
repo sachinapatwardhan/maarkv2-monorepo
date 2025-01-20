@@ -51,6 +51,9 @@ export class AppInfoApiService {
   getList(): Observable<any> {
     return this.http.get(`${this.apiUrl}/getList`,);  
   }
+  createAppInfo(formData: FormData){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create`, formData)
+  }
   updateAppInfo(formData: FormData){
     return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update`, formData)
   }

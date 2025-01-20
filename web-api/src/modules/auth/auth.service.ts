@@ -44,7 +44,7 @@ export class AuthService {
     return this.jwtService.verify(token, { secret : this.configService.get<string>('JWT_SECRET')  });
   }
 
-  async login(dto: LoginRequestDto): Promise<SingleResponseDto<LoginResponseDto>> {
+  async login(dto: LoginRequestDto): Promise<SingleResponseDto<any>> {
     try {
       const user= await this.validateUser(dto);
       if(!user) {
@@ -54,22 +54,21 @@ export class AuthService {
         };
       }
       const { authToken, refreshToken } = await this.generateTokens(user);
-      // await this.userService.updateDbRefreshToken(user.id, refreshToken);
-      return {
-        success:true,
-        message: 'Login Success',
-        data: {
-          result: {
-            id: user.id,
-            email: user.email,
-            username: user.username,
-            profileName: user.profileName,
-            roleNames: user.roleNames,
-            authToken: authToken,
-            refreshToken: refreshToken
-          }
-        }
+      return { success:true, message: 'Login Success', 
+        data: { result: {
+          id: user.id,
+          email: user.email,
+          idApp:user.idApp,
+          appLogo: user.app?.imageLogo,
+          username: user.username,
+          profileName: user.profileName,
+          roleNames: user.roleNames,
+          authToken: authToken,
+          refreshToken: refreshToken
+        } } 
       };
+
+      
     } catch (error) {
       return {
         success:false,
@@ -79,7 +78,7 @@ export class AuthService {
     
   }
 
-  async validateUser(dto: LoginRequestDto): Promise<Tbluserinformation|null> {
+  async validateUser(dto: LoginRequestDto): Promise<any> {
     const user = await this.userService.validateUser(dto);
     if (user) {
       return user;

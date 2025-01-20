@@ -16,7 +16,7 @@ export class SideNavComponent implements OnInit  {
   showRoleMenu=false;
   showPermissionMenu=false;
   step = signal(0);
-
+  imageLogo='';
   setStep(index: number) {
     this.step.set(index);
   }
@@ -49,7 +49,12 @@ export class SideNavComponent implements OnInit  {
     this.accountService.toggleSideNavStream.subscribe((state) => {
       this.isSidenavOpen = state;
     });
+    this.accountService.currentLogoStream.subscribe(img=>{
+      console.log('image:',img);
+      this.imageLogo=img;
+    });
     this.accountService.init().subscribe();
+    
   }
   async goToHome() {
     if(this.isMobile){

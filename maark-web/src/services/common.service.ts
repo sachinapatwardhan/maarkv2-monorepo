@@ -59,6 +59,21 @@ export class CommonService {
     }
     return 'error';
   }
+
+  getMimeType(extension: string): string | null {
+    const mimeTypes: { [key: string]: string } = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      gif: 'image/gif',
+      bmp: 'image/bmp',
+      svg: 'image/svg+xml',
+      webp: 'image/webp',
+      tiff: 'image/tiff',
+      pem: 'application/x-pem-file',
+    };
+    return mimeTypes[extension.toLowerCase()] || null;
+  }
   
   
 }

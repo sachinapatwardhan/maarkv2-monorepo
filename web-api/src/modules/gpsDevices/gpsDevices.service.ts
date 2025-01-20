@@ -155,7 +155,6 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       this.logger.error("updateDevice=>",error);
     } finally {
       await queryRunner.release();
-      
     }
   }
   async getDeviceByID(dto:GetByIdDto ){

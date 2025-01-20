@@ -3,7 +3,7 @@ import { GetByIdDto, LicenceInfoDto, MultiResponseDto, SingleResponseDto, Update
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { AppInfoService } from "./appInfo.service";
 import { FilesInterceptor } from "@nestjs/platform-express";
-import { multerConfig } from "../../utils/file-upload.config";
+import { multerConfig } from "./file-upload.config";
 
 @Controller('app')
 export class AppInfoController {
@@ -16,9 +16,7 @@ export class AppInfoController {
   async getOne(@Query() dto: GetByIdDto): Promise<SingleResponseDto<UpdateAppInfoDto>> {
     try {
       const entity = await this.appInfoService.getOne(dto);
-      if (!entity) {
-        return { success: false, message: 'App not found.',};
-      }
+      if (!entity) {  return { success: false, message: 'App not found.',}; }
       const app : UpdateAppInfoDto = {
         id: entity.id,
         appName: entity.appName,
@@ -85,29 +83,73 @@ export class AppInfoController {
     } catch (error) {
       return {
         success: false,
-        message: 'Error fetching Apps.',
+        message: `Error fetching Apps. ${error.message}`,
       };
     }
   }
+  @Post('create')
+  @UseInterceptors(FilesInterceptor('files', 5, multerConfig)) // Handle up to 5 files
+  async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() appInfoDto: UpdateAppInfoDto, ) : Promise<SingleResponseDto<any>>{
+    try {
+
+      files.forEach((file) => {
+        if (file.originalname===appInfoDto.imageLogo) {
+          appInfoDto.imageLogo= file.filename;
+        }
+        if (file.originalname===appInfoDto.webAppLoginLogo) {
+          appInfoDto.webAppLoginLogo= file.filename;
+        }
+        if (file.originalname===appInfoDto.webAppHeaderLogo) {
+          appInfoDto.webAppHeaderLogo= file.filename;
+        }
+        if (file.originalname===appInfoDto.iosCertificate) {
+          appInfoDto.iosCertificate= file.filename;
+        }
+        if (file.originalname===appInfoDto.iosKey) {
+          appInfoDto.iosKey= file.filename;
+        }
+      });
+      const { id, ...updateData } = appInfoDto; 
+      const result = await this.appInfoService.createAppInfo(updateData);
+      return { success:true, message: 'App created successfully!', data:{result : result} };
+
+    } catch (error) {
+      return { success: false,  message: `Error creating App. ${error.message}`,};
+    }
+      
+  }
 
   @Post('update')
-  @UseInterceptors(FilesInterceptor('files', 5, multerConfig)) // Handle up to 10 files
-  uploadFiles(
-    @UploadedFiles() files: Express.Multer.File[],
-    @Body() updateAppInfoDto: UpdateAppInfoDto,
-  ) {
-    const uploadedFiles= files.map((file) => ({
-      originalName: file.originalname,
-      fileName: file.filename,
-      path: file.path,
-    }))
-    console.log('Files:', files);
-    console.log('Custom Object:', updateAppInfoDto);
-    return {
-      message: 'Files uploaded successfully!',
-      files,
-      customObject: updateAppInfoDto,
-    };
+  @UseInterceptors(FilesInterceptor('files', 5, multerConfig)) // Handle up to 5 files
+  async updateApp( @UploadedFiles() files: Express.Multer.File[], @Body() appInfoDto: UpdateAppInfoDto, ) : Promise<SingleResponseDto<any>>{
+    try {
+
+      files.forEach((file) => {
+        if (file.originalname===appInfoDto.imageLogo) {
+          appInfoDto.imageLogo= file.filename;
+        }
+        if (file.originalname===appInfoDto.webAppLoginLogo) {
+          appInfoDto.webAppLoginLogo= file.filename;
+        }
+        if (file.originalname===appInfoDto.webAppHeaderLogo) {
+          appInfoDto.webAppHeaderLogo= file.filename;
+        }
+        if (file.originalname===appInfoDto.iosCertificate) {
+          appInfoDto.iosCertificate= file.filename;
+        }
+        if (file.originalname===appInfoDto.iosKey) {
+          appInfoDto.iosKey= file.filename;
+        }
+      });
+
+      const result = await this.appInfoService.updateAppInfo(appInfoDto.id,appInfoDto);
+      return { success:true, message: 'App updated successfully!', data:{result : result} };
+
+    } catch (error) {
+      return { success: false,  message: `Error updating App. ${error.message}`,};
+    }
+      
   }
+
 
 }

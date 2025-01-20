@@ -116,7 +116,7 @@ export class VehicleDetailComponent  extends BaseEntityComponent implements OnIn
       next: (res : SingleResponseDto<any>) => {
         console.log('response:',res);
         if (!res.success) {
-          this.dialogService.openAlertDialog('warning',"Create Vehicle failed",res.message);
+          this.dialogService.openAlertDialog('warning',"Create Vehicle failed",res.message as string);
           return;
         }
         console.log('create response:', res.data?.result);
@@ -133,7 +133,7 @@ export class VehicleDetailComponent  extends BaseEntityComponent implements OnIn
     {
       next: (res : SingleResponseDto<any>) => {
         if (!res.success) {
-          this.dialogService.openAlertDialog('warning',"Update Vehicle failed",res.message);
+          this.dialogService.openAlertDialog('warning',"Update Vehicle failed",res.message as string);
           return;
         }
         console.log('update response:', res.data?.result);

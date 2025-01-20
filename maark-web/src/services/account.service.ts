@@ -3,6 +3,8 @@ import { LoginRequestDto, LoginResponseDto, QueryRequestDto,  SingleResponseDto 
 import { AuthApiService, RolesApiService } from '@bugz-mono/shared-services';
 import { BehaviorSubject, Observable, of, tap } from 'rxjs';
 import { SnackbarService } from './snackbar.service';
+import { environment } from '@bugz-mono/shared-environments';
+import { Router } from '@angular/router';
 @Injectable({
   providedIn: 'root'
 })
@@ -21,8 +23,12 @@ export class AccountsService {
 
     currentTheme?='';
     currentThemeStream: BehaviorSubject<string> = new BehaviorSubject('');
+
+    currentLogo?='';
+    currentLogoStream: BehaviorSubject<string> = new BehaviorSubject('');
     
     constructor( 
+        private router: Router,
         private readonly snackbarService: SnackbarService,
         private authService : AuthApiService,
         private roleService : RolesApiService ) {
@@ -33,28 +39,8 @@ export class AccountsService {
     }
 
     init(){
-
-        this.currentThemeStream?.subscribe(themeName=>{
-            let linkElement = document.getElementById(this.themeLinkId) as HTMLLinkElement;
-            if (!linkElement) {
-                // Create a new <link> tag if it doesn't exist
-                linkElement = document.createElement('link');
-                linkElement.id = this.themeLinkId;
-                linkElement.rel = 'stylesheet';
-                document.head.appendChild(linkElement);
-            }
-            linkElement.href = `${themeName}.css`;
-        });
-        const currTheme = window.localStorage.getItem('appTheme');
-        if(currTheme){
-            this.currentTheme=currTheme;
-            this.currentThemeStream?.next(this.currentTheme);
-        }
-        else{
-            this.currentTheme='indigo-pink';
-            this.currentThemeStream?.next(this.currentTheme);
-        }
-
+        this.currentTheme='indigo-pink';
+        this.currentThemeStream?.next(this.currentTheme);
         this.accessToken = window.localStorage.getItem('accessToken');
         this.refreshToken = window.localStorage.getItem('refreshToken');
         if (this.accessToken) {
@@ -64,11 +50,14 @@ export class AccountsService {
         if(name){
             this.userStream.next(name);
         }
-
-        const permissions = window.localStorage.getItem('permissions');
-        if (permissions) {
-            this.permissionsStream.next(JSON.parse(permissions));
+        const appLogo =window.localStorage.getItem('appLogo');
+        if(appLogo){
+            this.currentLogoStream.next(`${environment.appImageUrl}`+appLogo);
         }
+        // const permissions = window.localStorage.getItem('permissions');
+        // if (permissions) {
+        //     this.permissionsStream.next(JSON.parse(permissions));
+        // }
         return of(null);
     }
 
@@ -94,18 +83,73 @@ export class AccountsService {
         return currentPermissions.includes(permission);
     }
 
-    login(dto:LoginRequestDto): Observable<SingleResponseDto<LoginResponseDto>>{
-        return this.authService.login(dto).pipe(
-            tap((res) => {
-                if (res.success) {
-                    if(res.data){
-                        this.RefreshMemory();
-                        this.resetOnLogin(res.data);
-                    }
-                }
-                return res;
-            })
-        );
+    async login(dto:LoginRequestDto): Promise<Observable<SingleResponseDto<LoginResponseDto>>>{
+        return await this.authService.login(dto);
+        // return this.authService.login(dto).pipe(
+        //     tap((res) => {
+        //         if (res.success) {
+        //             if(res.data){
+        //                 this.RefreshMemory();
+        //                 this.resetOnLogin(res.data);
+                        
+        //             }
+        //         }
+        //         return res;
+        //     })
+        // );
+    }
+    RefreshMemory(){
+        try {
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('profileName');
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('roles');
+            localStorage.removeItem('permissions');
+            localStorage.clear();
+            this.accessToken = null;
+            this.refreshToken = null;    
+        } catch (error) {
+            console.log('refresh memory error:',error);
+        }
+    }
+    resetOnLogin(data:any){
+        console.log('login response:',data);
+        if(!data) return;
+        const id = data?.result?.id;
+        if(id){
+            window.localStorage.setItem('userId',id );
+        }
+        const username = data?.result?.username;
+        if(username){
+            window.localStorage.setItem('userName', username);    
+            // this.userStream.next(username);
+            // this.logInStream.next(true);
+        }
+        const profileName = data?.result?.profileName;
+        if(profileName){
+            window.localStorage.setItem('profileName', profileName);
+        }
+        const idApp = data?.result?.idApp;
+        if(idApp){
+            window.localStorage.setItem('idApp', idApp);
+        }
+        const appLogo = data?.result?.appLogo;
+        if(appLogo){
+            window.localStorage.setItem('appLogo', appLogo);
+        }
+        const authToken = data?.result?.authToken;
+        if(authToken){
+            window.localStorage.setItem('authToken', authToken);
+            this.accessToken= authToken;
+            this.refreshToken= data.result?.refreshToken;
+        }
+
+        const roles = data?.result?.roleNames;
+        if(roles && roles.length>0){
+            window.localStorage.setItem('roles', roles[0]);
+            // this.setPermissions();
+        }
     }
 
     refreshTokens(): Observable<any>{
@@ -121,36 +165,7 @@ export class AccountsService {
         );
     }
     
-    resetOnLogin(data:any){
-        console.log('login response:',data);
-        if(!data) return;
-        const id = data?.result?.id;
-        if(id){
-            window.localStorage.setItem('userId',id );
-        }
-        const username = data?.result?.username;
-        if(username){
-            window.localStorage.setItem('userName', username);    
-            this.userStream.next(username);
-            this.logInStream.next(true);
-        }
-        const profileName = data?.result?.profileName;
-        if(profileName){
-            window.localStorage.setItem('profileName', profileName);
-        }
-        const authToken = data?.result?.authToken;
-        if(authToken){
-            window.localStorage.setItem('authToken', authToken);
-            this.accessToken= authToken;
-            this.refreshToken= data.result?.refreshToken;
-        }
-        const roles = data?.result?.roleNames;
-        if(roles && roles.length>0){
-            window.localStorage.setItem('roles', roles[0]);
-            // this.setPermissions();
-        }
-    }
-
+    
     async setPermissions(){
         try {
             const queryOptions : QueryRequestDto={};
@@ -180,29 +195,7 @@ export class AccountsService {
         }
     }
 
-    RefreshMemory(){
-        try {
-            localStorage.removeItem('userName');
-            localStorage.removeItem('userId');
-            localStorage.removeItem('profileName');
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('roles');
-            localStorage.removeItem('permissions');
-            localStorage.clear();
-            this.userStream.next('');
-            this.logInStream.next(false);
-            this.permissionsStream.next([]);
-            localStorage.clear();
-            this.accessToken = null;
-            this.refreshToken = null;    
-        return true;
-        } catch (error) {
-            console.log('refresh memory error:',error);
-            return false;
-        }
-        
-        
-   }
+   
 
    isAuthenticated(): boolean {
     const token = localStorage.getItem('authToken');
@@ -226,6 +219,9 @@ export class AccountsService {
     return localStorage.getItem('authToken');
   }
 
+  getAppLogo(): string | null {
+    return `${environment.appImageUrl}`+ localStorage.getItem('appLogo');
+  }
 
     
   

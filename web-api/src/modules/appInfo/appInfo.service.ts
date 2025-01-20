@@ -1,8 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { GenericQueryService } from "../../services/generic-query.service";
 import { Tblappinfo, Tbllicencemanager } from "@bugz-mono/shared-database";
 import { AppInfoSummaryDto, GetByIdDto, UpdateAppInfoDto } from "@bugz-mono/shared-dtos";
-import { DataSource, Repository, SelectQueryBuilder } from "typeorm";
+import { DataSource, QueryRunner, Repository, SelectQueryBuilder } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FilterCriteria, LicenceExcelInfoDto, LicenceInfoDto, PropertyFilter } from "@bugz-mono/shared-dtos";
 import { Pagination, SortCriteria } from "@bugz-mono/shared-interfaces";
@@ -26,7 +26,7 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
     )  {
     super(appInfoRepository);
   }
- async getOne(dto: GetByIdDto): Promise<Tblappinfo> {
+  async getOne(dto: GetByIdDto): Promise<Tblappinfo> {
     try {
       return await this.appInfoRepository.createQueryBuilder(this.alias)
       .where(`${this.alias}.id= :appId`, { appId: dto.id })
@@ -35,7 +35,6 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
       this.logger.error('getOne=>', error);
     }
   }
-
   async getAll(filtersJson?: string,paginationJson?: string,sortJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
       try {
         const queryBuilder = this.appInfoRepository.createQueryBuilder(this.alias)
@@ -60,7 +59,6 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
         this.logger.error('getAll=>', error);
       }
   }
-  
   private transformManyRawToDto(rawArray: any[]): AppInfoSummaryDto[] {
     return rawArray.map((raw) => this.transformToDto(raw));
   }
@@ -106,5 +104,62 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
       this.logger.error('getAll=>', error);
     }
   }
+
+  async createAppInfo(dto:UpdateAppInfoDto){
+    const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    try { 
+      const app = await queryRunner.manager.findOne(Tblappinfo, { where: { appName :dto.appName }});
+      if (app) {
+        throw new ConflictException(`App with name '${dto.appName}' already exists`);
+      }
+      await queryRunner.startTransaction();
+      const newApp= queryRunner.manager.create(Tblappinfo, dto);
+       const newlyCreatedApp = await queryRunner.manager.save(newApp);
+      await queryRunner.commitTransaction();
+      return newlyCreatedApp;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      this.logger.error("updateDevice=>",error);
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }  
+  }
+
+  async updateAppInfo(id:number, dto:UpdateAppInfoDto){
+    const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    try { 
+      const app = await queryRunner.manager.findOne(Tblappinfo, { where: { id :id }});
+      if (!app) {
+        throw new NotFoundException('App not found');
+      }
+      app.appName = dto.appName;
+      app.bundleId = dto.bundleId;
+      app.adminUrl = dto.adminUrl;
+      app.androidId = dto.androidId;
+      app.androidSenderId = dto.androidSenderId;
+      app.imageLogo = dto.imageLogo;
+      app.iosCertificate = dto.iosCertificate;
+      app.iosKey = dto.iosKey;
+      app.licenceRenewalType = dto.licenceRenewalType;
+      app.licenceType = dto.licenceType;
+      app.webAppHeaderLogo = dto.webAppHeaderLogo;
+      app.webAppLoginLogo = dto.webAppLoginLogo;
+      app.webAppUrl = dto.webAppUrl;  
+      await queryRunner.startTransaction();
+      await queryRunner.manager.save(app);
+      await queryRunner.commitTransaction();
+      return app;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      this.logger.error("updateDevice=>",error);
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }  
+  }
+
 
 }

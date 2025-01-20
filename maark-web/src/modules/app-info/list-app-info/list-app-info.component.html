@@ -10,7 +10,7 @@
   </mat-card>
 </div>
 <div *ngIf="showContent===true" class="content">
-  <mat-card class="container-parent">
+  <mat-card class="container-parent" style="padding: 0px !important;"  >
     <app-custom-header >
       <div title>
         <h1 color="primary"> 
@@ -183,17 +183,17 @@
 
 <ng-template #cardViewTemplate>
   <div class="row">
-    <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
+    <div class="col-lg-4 col-md-6 col-sm-12" *ngFor="let element of entities">
       <mat-card appearance="outlined">
         <mat-card style="padding: 5px !important;" appearance="outlined">
           <mat-card-content style="background-color:gainsboro;">
             <mat-card-title style="display: flex;align-items: center;justify-content: space-between;">
               <span style="display: flex;align-items: center;"><mat-icon>gps_fixed</mat-icon>&nbsp;{{element?.appName}}</span>
-              <span><mat-icon color="accent">mode_edit</mat-icon></span>
+              <span><mat-icon color="accent" (click)="onActionClick(ACTION_MODE.EDIT,element.id)" >mode_edit</mat-icon></span>
             </mat-card-title>
           </mat-card-content>
           <mat-card-content>
-            <img *ngIf="element?.imageLogo" [src]="'https://api.maark.my/MediaUploads/FileUpload/' + element?.imageLogo" alt="Image" class="mobile-image">
+            <img *ngIf="element?.imageLogo" [src]="appImageUrl + element?.imageLogo" alt="Image" class="mobile-image">
           </mat-card-content>
           <mat-divider></mat-divider>
           <mat-card-content *ngIf="element?.deviceCount" style="display: flex;align-items: center;">

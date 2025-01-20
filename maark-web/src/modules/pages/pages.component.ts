@@ -29,14 +29,6 @@ export class PagesComponent implements OnInit{
     }
   ngOnInit() {
     console.log('pages component initialized'); 
-    this.accountService.userStream.subscribe(res=>{
-      if(res){
-        this.userName=res;
-        this.isLoggedIn=true;
-        console.log('userStream response: ',res);
-      }
-    })
-    this.currentTheme = this.accountService.getTheme();
     this.observer.observe(['(max-width: 780px)']).subscribe((screenSize) => {
       if(screenSize.matches){
         this.isMobile = true;
@@ -47,28 +39,15 @@ export class PagesComponent implements OnInit{
     this.accountService.toggleSideNavStream.subscribe((state) => {
       this.isSidenavOpen = state;
     });
-    this.accountService.init().subscribe();
+    // this.accountService.init().subscribe();
   }
   
-  ngOnDestroy() {
-    this.accountService.toggleSideNavStream.unsubscribe();
-  }
-  
-
   async goToLogin() {
-    return this.router.navigate(['login']);
     if(this.isMobile){
       this.isSidenavOpen=false;
     }
+    return this.router.navigate(['login']);
   }
 
-
-  onThemeChange(theme: string): void {
-    this.accountService.setTheme(theme);
-    this.currentTheme = theme;
-    if(this.isMobile){
-      this.accountService.setToggleSideNav();
-    }
-  }
   
 }

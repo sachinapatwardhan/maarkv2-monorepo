@@ -10,7 +10,7 @@ import { Observable } from 'rxjs';
 export class SharedDialogService {
   constructor(private dialog: MatDialog) {}
 
-  openAlertDialog(type: 'success' | 'error' | 'warning' | 'info',title: string, message: string): Observable<boolean> {
+  openAlertDialog(type: 'success' | 'error' | 'warning' | 'info',title: string, message?: string): Observable<boolean> {
     const dialogRef = this.dialog.open(AlertDialogComponent, {
       data: { title, message },
       width: '400px',
