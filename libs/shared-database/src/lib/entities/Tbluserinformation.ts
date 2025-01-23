@@ -134,20 +134,9 @@ export class Tbluserinformation {
   @OneToMany(() => Tbluserinrole, (userRole) => userRole.user)
   userRoles?: Tbluserinrole[];
 
-  // @ManyToMany(() => Tblrole, (role) => role.users)
-  // @JoinTable({
-  //   name: 'tbluserinrole', // Join table name
-  //   joinColumn: { name: 'userId', referencedColumnName: 'id', },
-  //   inverseJoinColumn: { name: 'roleId', referencedColumnName: 'id', },
-  // })
-  // roles?: Tblrole[];
-
-
   get roleNames(): (string|undefined)[] {
     return this.userRoles?.map((userroles) =>userroles.role?.roleName ) || [];
   }
-  
-
   get vehicleCount():number{
     return this.vehicles?.length ?? 0;
   }

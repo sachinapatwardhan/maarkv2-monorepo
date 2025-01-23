@@ -5,11 +5,9 @@ import { Tbluserinformation } from "./Tbluserinformation";
 @Entity('tbluserinrole')
 export class Tbluserinrole {
   
-  // @Column({ type: 'int', nullable: true })
   @PrimaryColumn()
   userId?: number | null;
 
-  // @Column({ type: 'int', nullable: true })
   @PrimaryColumn()
   roleId?: number | null;
 

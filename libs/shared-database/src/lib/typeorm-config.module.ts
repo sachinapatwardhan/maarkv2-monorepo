@@ -36,7 +36,8 @@ import { Tbluserinrole } from './entities/Tbluserinrole';
           Tblvehicletype,
         ],
         // autoLoadEntities: true,
-        logging: ['query', 'error'],
+        // 'query',
+        logging: [ 'error'],
         logger: 'advanced-console', // Use console for detailed logging
 
       }),

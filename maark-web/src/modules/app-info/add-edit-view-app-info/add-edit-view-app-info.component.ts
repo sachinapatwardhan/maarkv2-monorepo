@@ -1,6 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
-import { AddEditDeviceDto, SingleResponseDto, TelCompanyInfoDto, UpdateAppInfoDto,  } from "@bugz-mono/shared-dtos";
+import { SingleResponseDto, UpdateAppInfoDto,  } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder,  FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -109,7 +109,6 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
       const logoFile =`${environment.appImageUrl}${this.datasource?.imageLogo}`
       console.log(`image: ${logoFile}`);
       this.imageLogoSource =logoFile;
-
     }
     if(this.datasource?.webAppHeaderLogo){
       this.webAppHeaderLogoSource =environment.appImageUrl + this.datasource?.webAppHeaderLogo;
@@ -142,6 +141,7 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
       },
     });
   }
+
   onFileSelected(event: Event, imageType: IMAGE_TYPES): void {
     const fileInput = event.target as HTMLInputElement;
     if (fileInput.files && fileInput.files[0]) {

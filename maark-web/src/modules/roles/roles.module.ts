@@ -1,39 +1,41 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { UserMaterialModule } from './user-material.module';
+import { RoleMaterialModule } from './role-material.module';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
-import { ListUsersComponent } from './list-roles/list-users.component';
-import { UsersRoutingModule } from './users-routing.module';
+import { RolesRoutingModule } from './roles-routing.module';
 import { RouterModule } from '@angular/router';
-import { AddEditViewUserComponent } from './add-edit-view-role/add-edit-view-user.component';
+
 import { SharedModule } from '../../shared/shared.module';
 import { HttpClientModule } from '@angular/common/http';
 import { SharedServicesModule } from '@bugz-mono/shared-services';
-import { UsersComponent } from './users.component';
-import { SearchUsersComponent } from './search-roles/search-users.component';
-
+import { RolesComponent } from './roles.component';
+import { ListRolesComponent } from './list-roles/list-roles.component';
+import { AddEditViewRoleComponent } from './add-edit-view-role/add-edit-view-role.component';
+import { SearchRolesComponent } from './search-roles/search-roles.component';
 
 @NgModule({
   declarations: [
-    UsersComponent,
-    ListUsersComponent,
-    AddEditViewUserComponent,
-    SearchUsersComponent
+    RolesComponent,
+    ListRolesComponent,
+    AddEditViewRoleComponent,
+    SearchRolesComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule, 
     HttpClientModule,
-    UsersRoutingModule,
+    RolesRoutingModule,
     RouterModule,
     SharedModule,
     SharedServicesModule,
-    UserMaterialModule,
+    RoleMaterialModule,
     NgxMatSelectSearchModule,
   ],
-  providers: [],
+  providers: [
+    
+  ],
 
 })
-export class UsersModule { }
+export class RolesModule { }

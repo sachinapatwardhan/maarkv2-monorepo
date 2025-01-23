@@ -5,7 +5,8 @@
   <mat-card-content >
     <p>{{data.message}}</p>
     <mat-card-footer>
-      <button mat-flat-button color="accent" (click)="onClose()" cdkFocusInitial >OK</button>
+      <button mat-flat-button color="accent" (click)="onConfirm()" cdkFocusInitial >OK</button>
+      <button mat-button (click)="onCancel()">Cancel</button>
     </mat-card-footer>  
   </mat-card-content>
 </mat-card-content>  

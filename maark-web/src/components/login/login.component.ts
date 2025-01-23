@@ -8,7 +8,6 @@ import { AuthApiService } from '@bugz-mono/shared-services';
 import { BaseEntityComponent } from '../../shared/base-components/base-entity.component';
 import { AccountsService } from '../../services/account.service';
 import { SnackbarService } from '../../services/snackbar.service';
-import { catchError, EMPTY, throwError } from 'rxjs';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -16,7 +15,7 @@ import { catchError, EMPTY, throwError } from 'rxjs';
 })
 export class LoginComponent extends BaseEntityComponent implements OnInit, OnDestroy {
   returnUrl=''; 
-  apiURL= environment.appName;
+  logoUrl= `${environment.appImageUrl}2022328122424173.jpeg`;
   appVersion= environment.version;
   isLoggedIn = false;
   frmLogin!: FormGroup;

@@ -22,6 +22,7 @@ import { BillingsModule } from '../modules/billings/billings.module';
 import { AppInfoModule } from '../modules/appInfo/appInfo.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { CorsMiddleware } from '../middleware/cors.middleware';
+import { PermissionsModule } from '../modules/permissions/permissions.module';
 
 
 @Module({
@@ -50,6 +51,7 @@ import { CorsMiddleware } from '../middleware/cors.middleware';
     TelCompanyModule,
     UsersModule,
     VehiclesModule,
+    PermissionsModule,
     ServeStaticModule.forRoot(
       {
       rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically

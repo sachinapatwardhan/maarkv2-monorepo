@@ -3,7 +3,7 @@ import { GetByIdDto, LicenceInfoDto, MultiResponseDto, SingleResponseDto, Update
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { AppInfoService } from "./appInfo.service";
 import { FilesInterceptor } from "@nestjs/platform-express";
-import { multerConfig } from "./file-upload.config";
+import { multerConfig } from "../../configs/file-upload.config";
 
 @Controller('app')
 export class AppInfoController {
@@ -87,6 +87,7 @@ export class AppInfoController {
       };
     }
   }
+
   @Post('create')
   @UseInterceptors(FilesInterceptor('files', 5, multerConfig)) // Handle up to 5 files
   async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() appInfoDto: UpdateAppInfoDto, ) : Promise<SingleResponseDto<any>>{

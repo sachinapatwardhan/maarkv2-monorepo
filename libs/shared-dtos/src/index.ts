@@ -9,3 +9,4 @@ export *  from "./vehicles/index";
 export *  from "./alarms/index";
 export *  from "./billings/index";
 export *  from "./app-info/index";
+export *  from "./permissions/index";

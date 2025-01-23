@@ -1,49 +1,194 @@
 
-import { Tblpermission,} from '@bugz-mono/shared-database';
-import { GetByIdDto, SingleResponseDto, } from '@bugz-mono/shared-dtos';
-import { Injectable, Logger } from '@nestjs/common';
+import { Tblpermission, Tblrole, Tblrolepermission, } from '@bugz-mono/shared-database';
+import { FilterCriteria, GetByIdDto, MultiResponseDto, PermissionInfoDto, PropertyFilter, RoleInfoDto, SingleResponseDto, } from '@bugz-mono/shared-dtos';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { GenericQueryService } from '../../services/generic-query.service';
-import { DataSource, Repository } from 'typeorm';
+import { plainToInstance } from 'class-transformer';
+import { DataSource, QueryRunner, Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Pagination } from '@bugz-mono/shared-interfaces';
+import { pick } from '../../services/utilities';
 
 
 @Injectable()
 export class PermissionsService extends GenericQueryService<Tblpermission>{
   private readonly logger = new Logger(PermissionsService.name);
-  permissionRepository: Repository<Tblpermission>;
-
-  constructor(private readonly dataSource: DataSource)  {
-    super(dataSource.getRepository(Tblpermission));
-    this.permissionRepository= dataSource.getRepository(Tblpermission);
-    
+  private alias='tblrole';
+  constructor(
+     private readonly dataSource: DataSource,
+     @InjectRepository(Tblrole) private readonly permissionRepository: Repository<Tblpermission>,
+     )  {
+     super(permissionRepository);
   }
+  
   async getData(){
-    return await { message: 'Hello Permissions API' };
+    return await { message: 'Hello Roles API' };
   }
-
-  async getOne(dto: GetByIdDto): Promise<SingleResponseDto<Tblpermission>> {
+  async getOne(dto: GetByIdDto): Promise<SingleResponseDto<PermissionInfoDto>> {
     try {
-      const entity = await  this.permissionRepository.findOne({ where:{ id: dto.id }});
+      const entity = await this.permissionRepository.createQueryBuilder(this.alias)
+          .where(`${this.alias}.id= :roleID`, { roleID: dto.id })
+          .andWhere(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
+          .leftJoinAndSelect(`${this.alias}.roleUsers`, 'roleUsers')
+          .leftJoinAndSelect(`roleUsers.user`, 'user')
+          .leftJoinAndSelect(`${this.alias}.rolePermissions`, 'rolePermissions')
+          .leftJoinAndSelect(`rolePermissions.permission`, 'permission')
+          .getOne();
+
       if (!entity) {
         return {
           success: false,
-          message: 'Permission not found.',
+          message: 'Role not found.',
         };
       }
+      const role: PermissionInfoDto = await {
+        id: entity.id,
+        code: entity.code,
+        description: entity.description,
+        group: entity.groupName,
+        roleCount: entity?.permissionRoles.length,
+        roles: entity.permissionRoles.map((permissionRole) => pick(permissionRole.role, ['id','roleName'])),
+      };
+      role.users = entity.roleUsers.map(userRole => ({
+        id: userRole.userId, // Adjust keys based on your database schema
+        name: userRole.user.username, // Adjust keys based on your database schema
+      }));
+      role.permissions = entity.rolePermissions.map(rolePermission => ({
+        id: rolePermission.permissionId, // Adjust keys based on your database schema
+        name: rolePermission.permission.code, // Adjust keys based on your database schema
+        tag: rolePermission.permission?.groupName
+      }));
+
       return {
         success: true,
-        message: 'Permission found.',
+        message: 'Role found.',
         data: {
-          result: entity,
+          result: role,
         },
       };  
     } catch (error) {
       return {
         success: false,
-        message: `Error fetching Permission. ${error}`,
+        message: `Error fetching Role. ${error}`,
       };  
     }
   }
-  
-  
+  async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
+      try {
+
+        const queryBuilder = this.roleRepository.createQueryBuilder(this.alias)
+          .andWhere(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
+          .leftJoinAndSelect(`${this.alias}.roleUsers`, 'roleUsers')
+          .leftJoinAndSelect(`roleUsers.user`, 'user')
+          .leftJoinAndSelect(`${this.alias}.rolePermissions`, 'rolePermissions')
+          .leftJoinAndSelect(`rolePermissions.permission`, 'permission');
+          
+        // const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+        // this.applyFilters(queryBuilder,this.alias,filters);
+        const total = await queryBuilder.getCount(); 
+        this.logger.error('found roles:', total);
+        const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:50};
+        this.applyPagination(queryBuilder,pagination);
+        const result= await queryBuilder.getMany();
+
+        const roles = await result.map(entity => {
+          return {
+            id: entity.id,
+            name: entity.roleName,
+            description: entity?.Description,
+            country:entity?.country,
+            userCount: entity.roleUsers?.length,
+            permissionCount: entity.rolePermissions?.length
+          
+          };
+        });
+
+        return {result:roles, total }
+        
+      } catch (error) {
+        this.logger.error('getAll=>', error);
+      }
+  }
+  async getList(): Promise<{result:any[], total:number}> {
+    try {
+
+      const result = await this.roleRepository
+          .createQueryBuilder(this.alias)
+          .orderBy(`${this.alias}.roleName`, 'ASC') 
+          .getMany();
+      const listRoles = result.map(entity => {
+        return {
+          id: entity.id,
+          name: entity.roleName
+        };
+      });
+      return { result: listRoles, total: listRoles.length   }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+  async create(dto: RoleInfoDto): Promise<SingleResponseDto<RoleInfoDto>> {
+    try {
+      const existingUser = await this.dataSource.getRepository(Tblrole).findOne({ where: [{ roleName: dto.name }], });
+      if (existingUser) {
+        return {
+          success: false,
+          message: 'Roelname already in use.',
+        };
+      }
+      const newRole = this.dataSource.getRepository(Tblrole).create(dto);  
+      const role: RoleInfoDto = plainToInstance(RoleInfoDto, newRole);
+      return {
+        success: true,
+        message: 'Role created.',
+        data: {
+          result: role,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: `Error creating role. ${error}`,
+      };
+    }
+  }
+  async update(dto:RoleInfoDto){
+      const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
+      await queryRunner.connect();
+        try { 
+        await queryRunner.startTransaction();
+        const role = await this.roleRepository.createQueryBuilder(this.alias)
+        .where(`${this.alias}.id= :roleId`, { roleId: dto.id })
+        .leftJoinAndSelect(`${this.alias}.rolePermissions`, 'rolePermissions')
+        .leftJoinAndSelect('rolePermissions.permission', "permission")
+        .getOne();
+        if (!role) {
+          throw new NotFoundException('Role not found');
+        }
+        role.roleName=dto.name;
+        role.Description=dto.description;
+        role.country=dto.country;
+        await queryRunner.manager.delete<Tblrolepermission>(Tblrolepermission, {
+          role: { id: role.id },
+        });
+        const rolePermissions = dto.permissions.map((permission) => {
+          const rolePermission = new Tblrolepermission();
+          rolePermission.role = role;
+          rolePermission.permissionId = permission.id;
+          return rolePermission;
+        });
+        await queryRunner.manager.save(Tblrolepermission, rolePermissions);
+        await queryRunner.commitTransaction();
+        return dto;
+      } catch (error) {
+        await queryRunner.rollbackTransaction();
+        this.logger.error("update=>",error);
+        throw error;
+      } finally {
+        await queryRunner.release();
+      }  
+  }
+
 }
  

@@ -13,17 +13,13 @@ export class Tblpermission {
   @Column("varchar", { name: "Description", nullable: true, length: 255 })
   description?: string | null;
 
-  // @OneToMany(() => Tblrolepermission, (rolePermission) => rolePermission.permission)
-  // rolePermissions?: Tblrolepermission[];
+  @OneToMany(() => Tblrolepermission, (rolePermission) => rolePermission.permission)
+  permissionRoles?: Tblrolepermission[];
   
-  @ManyToMany( () => Tblrole, (tblrole) => tblrole.permissions)
-  @JoinTable({
-    name: "tblrolepermission",
-    joinColumns: [{ name: "permissionId", referencedColumnName: "id" }],
-    inverseJoinColumns: [{ name: "roleId", referencedColumnName: "id" }],
-    schema: "maarkdb",
-  })
-  roles?: Tblrole[];
-
+  get groupName(): (string|undefined) {
+    return this.code?.split('.')[0];
+  }
+  
+  
 
 }

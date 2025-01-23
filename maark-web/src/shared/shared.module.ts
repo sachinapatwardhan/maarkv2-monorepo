@@ -18,24 +18,18 @@ import { MatDividerModule } from '@angular/material/divider';
 import { CustomHeaderComponent } from './custom-header/custom-header.component';
 import { SideNavComponent } from './side-nav/side-nav.component';
 import { MatSelectModule } from '@angular/material/select';
+import { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-dialog';
+import { SharedMaterialModule } from './shared-material.module';
 
 @NgModule({
   declarations: [
     CustomHeaderComponent,
-    SideNavComponent
+    SideNavComponent,
+    ConfirmationDialogComponent
   ],
   imports: [
     CommonModule,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatButtonModule,
-    MatIconModule,
-    MatDividerModule,
-    MatCardModule,
-    MatExpansionModule,
-    MatListModule,
-    MatMenuModule,
-    MatSelectModule,
+    SharedMaterialModule
   ],
   exports: [
     CustomHeaderComponent,

@@ -13,7 +13,6 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
 import { MatTableModule } from '@angular/material/table';
 import { MatBadgeModule } from '@angular/material/badge';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -25,6 +24,12 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import { MatSortModule } from '@angular/material/sort';
 import {MatBottomSheetModule} from '@angular/material/bottom-sheet';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatStepperModule} from '@angular/material/stepper';
+import {MatChipsModule} from '@angular/material/chips';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 @NgModule({
   exports: [
@@ -53,10 +58,17 @@ import {MatBottomSheetModule} from '@angular/material/bottom-sheet';
     MatSnackBarModule,
     MatSidenavModule,
     MatSortModule,
-    MatBottomSheetModule
+    MatBottomSheetModule,
+    MatSlideToggleModule,
+    MatTooltipModule,
+    MatRadioModule,
+    MatStepperModule,
+    MatChipsModule,
+    MatAutocompleteModule
+  
   ],
   providers: [
     
   ]
 })
-export class UserMaterialModule { }
+export class SharedMaterialModule { }

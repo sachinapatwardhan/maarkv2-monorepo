@@ -64,6 +64,7 @@ export class RolesController {
       };
     }
   }
+  
   // @UseGuards(JwtAuthGuard)
   @Get('find')
   async find(
@@ -90,10 +91,22 @@ export class RolesController {
       };
     }
   }
+
   // @UseGuards(JwtAuthGuard)
   @Post('create')
   async create(@Body() dto: RoleInfoDto): Promise<SingleResponseDto<RoleInfoDto>> {
     return this.rolesService.create(dto);
   }
 
+  // @UseGuards(JwtAuthGuard)
+  @Post('update')
+  async update(@Body() dto: RoleInfoDto): Promise<SingleResponseDto<RoleInfoDto>> {
+    try {
+      const result = await this.rolesService.update(dto);
+      return { success:true, message: 'Role updated successfully!', data:{result : result} };
+    } catch (error) {
+      return { success: false,  message: `Error updating Role. ${error.message}`,};
+    }
+  }
+  
 }

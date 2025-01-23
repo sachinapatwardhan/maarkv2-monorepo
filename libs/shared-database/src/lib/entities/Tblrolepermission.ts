@@ -1,16 +1,16 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryColumn, PrimaryGeneratedColumn } from "typeorm";
 import { Tblrole } from "./Tblrole";
 import { Tblpermission } from "./Tblpermission";
 
 @Entity('tblrolepermission')
 export class Tblrolepermission {
-  @PrimaryGeneratedColumn()
-  id?: number;
+  // @PrimaryGeneratedColumn()
+  // id?: number;
 
-  @Column({ type: 'int', nullable: true })
+  @PrimaryColumn()
   roleId?: number | null;
 
-  @Column({ type: 'int', nullable: true })
+  @PrimaryColumn()
   permissionId?: number | null;
 
   @ManyToOne(() => Tblrole, (role) => role.id, { onDelete: 'CASCADE' })

@@ -1,0 +1,178 @@
+import { Component,  OnInit,  ViewChild, } from '@angular/core';
+import { SearchUserModel, } from '../../../models/search/search-user.model';
+import { RolesApiService, UsersApiService } from '@bugz-mono/shared-services';
+import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
+import { MatExpansionPanel } from '@angular/material/expansion';
+import { QueryRequestDto, UserInfoDto } from '@bugz-mono/shared-dtos';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { SnackbarService } from '../../../services/snackbar.service';
+import { AccountsService } from '../../../services/account.service';
+import { CommonService } from '../../../services/common.service';
+@Component({
+  selector: 'app-list-roles',
+  templateUrl: './list-roles.component.html',
+  styleUrl: './list-roles.component.scss'
+})
+export class ListRolesComponent extends BaseEntityListComponent<any> implements OnInit  {
+  ACTION_MODE=ACTION_MODE;
+  DISPLAY_MODE = DISPLAY_MODE;
+  
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
+
+  filter: SearchUserModel= new SearchUserModel();
+  filterDescription:string[]=[];
+  queryOptions : QueryRequestDto={};
+  viewRolesFlag=false;
+  
+  constructor(
+    breakpointObserver: BreakpointObserver,
+    private readonly commonServie: CommonService,
+    private readonly rolesService: RolesApiService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private accountService: AccountsService,
+    private snackbarService : SnackbarService
+  ){
+    super(breakpointObserver);
+  }
+  override ngOnInit(): void {
+    
+    super.ngOnInit();
+    this.showContent=true;
+    this.displayedColumns=['id','name','description','country','userCount','permissionCount','action'];
+    this.loadData();
+
+    this.accountService.permissionsStream.subscribe(res=>{
+      if(res){
+        // this.showContent=res.includes('USER.LISTING');
+        // this.addFlag = res.includes('USER.ADD');
+        // this.editFlag = res.includes('USER.EDIT');
+        // this.deleteFlag= res.includes('USER.DELETE');
+        // this.viewRolesFlag = res.includes('ROLE.LISTING');
+        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= this.viewRolesFlag=true;
+      }
+    });
+}
+
+  protected override onBreakpointChange(): void {
+    if (this.isSmallScreen) {
+      this.setDisplayMode(DISPLAY_MODE.CARD_VIEW);
+    } 
+    else
+    {
+      this.setDisplayMode(DISPLAY_MODE.LIST_VIEW);
+      this.loadData();
+    }
+  }
+  
+  async generateDescription(){
+    this.filterDescription=[];
+    if(this.filter.role && this.filter.role.length>0 ){
+      this.filterDescription.push(`role: '${this.filter?.roleNames}'`);
+    }
+    return; 
+  }
+  removeFilter(chip: string): void {
+    const index = this.filterDescription.indexOf(chip);
+    if (index >= 0) {
+      const col = this.filterDescription[index].split(' ')[0];
+      switch(col){
+        case "role:": this.filter.roleNames=""; break;
+        default: return;
+      }
+      this.paginator.firstPage();
+      this.setPagination(1,this.pageSize);
+      this.loadData();
+    }
+  }
+  async onFilterChangeTriggered(updateFilter:SearchUserModel){
+    if(updateFilter.close){
+      this.panel?.toggle();
+    }
+    this.filter= updateFilter;
+    await this.generateDescription();
+    this.paginator.firstPage();
+    this.setPagination(1,this.pageSize);
+    this.loadData();
+  }
+
+
+  async generateQueryOptions(){
+    let searchNameJson='';
+    if(!this.filter){
+      return;
+    }
+    if(this.filter.name && this.filter.name.length>0){
+      searchNameJson =`{"field":"username","operator":"like","value":"${this.filter.name}","combine":"${this.commonServie.combineAndOr(this.filter.andName)}"}`;
+    }
+    let searchEmailJson='';
+    if(this.filter.email && this.filter.email.length>0){
+      searchEmailJson=`{"field":"email","operator":"like","value":"${this.filter.email}","combine":"${this.commonServie.combineAndOr(this.filter.andEmail)}"}`;
+    }
+    let searchProfileNameJson='';
+    if(this.filter.profileName && this.filter.profileName.length>0){
+      searchProfileNameJson=`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonServie.combineAndOr(this.filter.andprofileName)}"}`;
+    }
+    let searchRoleJson='';
+    if(this.filter.role && this.filter.role.length>0){
+      searchRoleJson =`{"field":"roles.id","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
+    }
+    
+    let searchGenderJson='';
+    if(this.filter.gender && this.filter.gender.length>0){
+      searchGenderJson =`{"field":"gender","operator":"like","value":"${this.filter.gender}","combine":"${this.commonServie.combineAndOr(this.filter.andGender)}"}`;
+    }
+    let searchCountryJson='';
+    if(this.filter.country && this.filter.country.length>0){
+      searchCountryJson =`{"field":"country","operator":"like","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
+    }
+  
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
+    this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
+    
+   
+  }
+  
+  async loadData() {
+    await this.generateQueryOptions();
+    // console.log('JSON:',this.queryOptions)
+    this.rolesService.getAll(this.queryOptions).subscribe({
+      next: (res) => {
+        console.log('roles response:',res);
+        if (!res.success) {
+          return this.snackbarService.showMessage("error", res.message,);
+        }
+        this.reapplyDataSource(res);
+      },
+      error: (err) => {
+        this.snackbarService.showMessage("error", err as string);
+      },
+    });
+  }
+
+  reapplyDataSource(res: any): void {
+    // console.log(res.data?.result??[]);
+    this.entities = res.data?.result?? [];
+    this.dataSourceFilteredLength = res.data?.resultCount;
+    this.snackbarService.showMessage("success",`found ${this.dataSourceFilteredLength} Roles`);
+  }
+
+  gridChange(event: PageEvent): void {
+    this.setPagination(event.pageIndex+1,event.pageSize)
+    this.loadData();
+  }
+  
+  onActionClick(mode:ACTION_MODE, id?:number){
+    switch(mode){
+      case ACTION_MODE.ADD: this.router.navigate([`pages/roles/${mode}`]); break;
+      case ACTION_MODE.EDIT: this.router.navigate([`pages/roles/${mode}`, id]); break;
+      case ACTION_MODE.VIEW: this.router.navigate([`pages/roles/${mode}`, id]); break;
+      case ACTION_MODE.DELETE: break;
+    }
+  }
+ 
+}

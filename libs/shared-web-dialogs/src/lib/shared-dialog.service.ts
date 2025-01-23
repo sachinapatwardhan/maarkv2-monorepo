@@ -20,14 +20,13 @@ export class SharedDialogService {
     return dialogRef.afterClosed();
   }
 
-  // openConfirmationDialog(
-  //   title: string,
-  //   message: string
-  // ): Promise<boolean> {
-  //   const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-  //     data: { title, message },
-  //     width: '400px',
-  //   });
-  //   return dialogRef.afterClosed().toPromise();
-  // }
+  openConfirmationDialog(
+    type: 'success' | 'error' | 'warning' | 'info',title: string, message?: string
+  ): Observable<boolean> {
+    const dialogRef = this.dialog.open(AlertDialogComponent, {
+      data: { title, message },
+      width: '400px',
+    });
+    return dialogRef.afterClosed();
+  }
 }

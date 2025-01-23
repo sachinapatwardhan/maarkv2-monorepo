@@ -173,7 +173,7 @@ export class AccountsService {
             queryOptions.filtersJson =`[{"field":"role.RoleName","operator":"eq","value":"${window.localStorage.getItem('roles')}","combine":"and"}]`;      
             queryOptions.joinsJson=`[{"relation":"permissions","alias":"permission","type":"left"}]`;
             // console.log('jsonQuery:', queryOptions);
-            await this.roleService.getRoles(queryOptions).subscribe({
+            await this.roleService.getAll(queryOptions).subscribe({
                 next: (res) => {
                   if (!res.success) {
                     return this.snackbarService.showMessage("error",res.message,);

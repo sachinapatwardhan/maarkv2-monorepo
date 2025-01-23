@@ -1,47 +1,84 @@
-import { Controller, Get, Logger,  Query,  } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto,  } from '@bugz-mono/shared-dtos';
+import { Body, Controller, Get, Logger, Post, Query, UseGuards,  } from '@nestjs/common';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, PermissionInfoDto,  } from '@bugz-mono/shared-dtos';
+import { ConfigService } from '@nestjs/config';
 import { PermissionsService } from './permissions.service';
-import { Tblpermission } from '@bugz-mono/shared-database';
-
-
 
 @Controller('permissions')
 export class PermissionsController {
   private readonly logger = new Logger(PermissionsController.name);
-  constructor(private readonly permissionsService: PermissionsService) {
+
+  constructor(
+    private readonly permissionsService: PermissionsService,
+    private configService : ConfigService,) {
   }
+
+  @Get()
+  async getData() {
+    return this.permissionsService.getData();
+  }
+  
+  // @UseGuards(JwtAuthGuard)
   @Get('getOne')
-  async getOne(@Query() dto: GetByIdDto): Promise<SingleResponseDto<Tblpermission>> {
+  async getOne(@Query() dto: GetByIdDto): Promise<SingleResponseDto<PermissionInfoDto>> {
     return this.permissionsService.getOne(dto);
   }
-  @Get('find')
-  async findAll(
-    @Query('filters') filtersJson?: string,
-    @Query('sort') sortJson?: string,
-    @Query('pagination') paginationJson?: string,
-    @Query('joins') joinsJson?: string,) : Promise<MultiResponseDto<Tblpermission>> {
+  
+  // @UseGuards(JwtAuthGuard)
+  @Get('getAll')
+  async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<PermissionInfoDto>> {
     try {
-      const result = await this.permissionsService.query(filtersJson,sortJson,paginationJson,joinsJson);
+      const {result,total} = await this.permissionsService.getAll(filtersJson, paginationJson,propertyJson);
       return {
         success: true,
         message: 'Permission(s) found.',
         data: {
-          result: result.data,
-          resultCount: result.total,
+          result: result,
+          resultCount: total,
         },
       };  
-    } catch (err) {
-      this.logger.log(err);
+    } catch (error) {
       return {
         success: false,
-        message: `Permission(s) not found. ${err}`,
+        message: 'Error fetching Permission.',
+      };
+    }
+  }
+  
+  @Get('getList')
+  async getList(): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.permissionsService.getList();
+      return {
+        success: true,
+        message: 'Permission(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Apps.',
       };
     }
   }
 
+  // @UseGuards(JwtAuthGuard)
+  @Post('create')
+  async create(@Body() dto: PermissionInfoDto): Promise<SingleResponseDto<PermissionInfoDto>> {
+    return this.permissionsService.create(dto);
+  }
 
+  // @UseGuards(JwtAuthGuard)
+  @Post('update')
+  async update(@Body() dto: PermissionInfoDto): Promise<SingleResponseDto<PermissionInfoDto>> {
+    try {
+      const result = await this.permissionsService.update(dto);
+      return { success:true, message: 'Permission updated successfully!', data:{result : result} };
+    } catch (error) {
+      return { success: false,  message: `Error updating Permission. ${error.message}`,};
+    }
+  }
+  
 }
-
-
-
-

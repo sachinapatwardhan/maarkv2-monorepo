@@ -1,11 +1,10 @@
-import { Body, Controller, Get, Logger, Post, Query, UploadedFile, UseGuards, UseInterceptors,  } from '@nestjs/common';
-import { CreateUserDto,   SingleResponseDto, MultiResponseDto, GetByIdDto, QueryRequestDto, UserInfoDto, UserGeneralInfoDto,  } from '@bugz-mono/shared-dtos';
+import { Body, Controller, Get, Logger, Post, Query, UploadedFiles, UseGuards, UseInterceptors,  } from '@nestjs/common';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, UserInfoDto, UserGeneralInfoDto,  } from '@bugz-mono/shared-dtos';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import path from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import { multerConfig } from '../../configs/file-upload.config';
+import { FilesInterceptor } from '@nestjs/platform-express';
+
 @Controller('users')
 export class UsersController {
   private readonly logger = new Logger(UsersController.name);
@@ -51,37 +50,92 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('create')
-  async create(@Body() dto: CreateUserDto): Promise<SingleResponseDto<UserInfoDto>> {
-    return this.usersService.create(dto);
+  @Post('create-general')
+  @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
+  async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
+    try {
+
+      files.forEach((file) => {
+        if (file.originalname===generalInfoDto.image) {
+          generalInfoDto.image= file.filename;
+        }
+      });
+      const result = await this.usersService.createGeneralInfo(generalInfoDto);
+      return { success:true, message: 'User created successfully!', data:{result : result} };
+
+    } catch (error) {
+      return { success: false,  message: `Error creating User. ${error.message}`,};
+    }
+      
   }
+    
+  @UseGuards(JwtAuthGuard)
+  @Post('update-general')
+  @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
+  async updateApp( @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
+    try {
+
+      files.forEach((file) => {
+        if (file.originalname===generalInfoDto.image) {
+          generalInfoDto.image = file.filename;
+        }
+      });
+      this.logger.error('updated file name:', generalInfoDto.image);
+      this.logger.error('expected userID:', generalInfoDto.id);
+      const result = await this.usersService.updateGeneralInfo(generalInfoDto);
+      return { success:true, message: 'User updated successfully!', data:{result : result} };
+
+    } catch (error) {
+      return { success: false,  message: `Error updating User. ${error.message}`,};
+    }
+      
+  }
+
 
   @UseGuards(JwtAuthGuard)
-  @Post('update-generalinfo')
-  async updateGenealInfo(@Body() updateGenealInfoDto: CreateUserDto, @UploadedFile() file: Express.Multer.File,): Promise<SingleResponseDto<any>>{
+  @Post('update-info')
+  async updateUserInfo( @Body() userInfoDto: UserInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
-        const user = {...updateGenealInfoDto, Image: file.filename, };
-        const updated= this.usersService.updateUserGeneralInfo(updateGenealInfoDto);
-        if(!updated){
-          return {
-            success:false,
-            message:"Error updating general info.",
-          }
-        }
-        return {
-          success:true,
-          message:"General info updated.",
-          data: { result: updated}
-        };
+      const result = await this.usersService.updateUserInfo(userInfoDto);
+      return { success:true, message: 'User updated successfully!', data:{result : result} };
     } catch (error) {
-      return {
-        success: false,
-        message: 'Error updating general info.',
-      };
-    }
+      return { success: false,  message: `Error updating User. ${error.message}`,};
+  }
+      
+  }
+
+  // @UseGuards(JwtAuthGuard)
+  // @Post('create')
+  // async create(@Body() dto: CreateUserDto): Promise<SingleResponseDto<UserInfoDto>> {
+  //   return this.usersService.create(dto);
+  // }
+
+  // @UseGuards(JwtAuthGuard)
+  // @Post('update-generalinfo')
+  // async updateGenealInfo(@Body() updateGenealInfoDto: CreateUserDto, @UploadedFile() file: Express.Multer.File,): Promise<SingleResponseDto<any>>{
+  //   try {
+  //       const user = {...updateGenealInfoDto, Image: file.filename, };
+  //       const updated= this.usersService.updateUserGeneralInfo(updateGenealInfoDto);
+  //       if(!updated){
+  //         return {
+  //           success:false,
+  //           message:"Error updating general info.",
+  //         }
+  //       }
+  //       return {
+  //         success:true,
+  //         message:"General info updated.",
+  //         data: { result: updated}
+  //       };
+  //   } catch (error) {
+  //     return {
+  //       success: false,
+  //       message: 'Error updating general info.',
+  //     };
+  //   }
 
      
-  }
+  // }
 
 }
 

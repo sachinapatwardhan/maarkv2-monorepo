@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { SelectItemDto } from "../common";
 
 export class RoleInfoDto {
     
@@ -7,10 +8,10 @@ export class RoleInfoDto {
     description?: string;
     country?: string;
     
-    users?:[{id?:number; username?:string; email?:string, profileName?:string}];
+    users?:SelectItemDto[];
     userCount?:number;
     
-    permissions?:[{id?:number; code?:string}];
+    permissions?:SelectItemDto[];
     permissionCount?:number;
 
 

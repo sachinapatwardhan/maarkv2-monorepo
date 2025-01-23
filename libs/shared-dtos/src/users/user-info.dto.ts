@@ -1,3 +1,5 @@
+import { SelectItemDto } from "../common";
+
 export class UserInfoDto {
     id?: number;
     username? : string; 
@@ -7,7 +9,7 @@ export class UserInfoDto {
     profileName? : string;
     gender?: string;
     country?:string;
-    roles?:[{id?:number, roleName?:string}];
+    roles?:SelectItemDto[] |undefined;
     roleNames?:string[];
     appId?:string;
     appName?:string;

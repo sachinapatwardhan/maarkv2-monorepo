@@ -80,6 +80,13 @@ export class SideNavComponent implements OnInit  {
     }
     return this.router.navigate(['pages/users/list']);
   }
+  async goToRolesList() {
+    if(this.isMobile){
+      this.accountService.setToggleSideNav();
+    }
+    return this.router.navigate(['pages/roles/list']);
+  }
+
   async goToDevicesList() {
     try {
       if(this.isMobile){

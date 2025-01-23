@@ -13,6 +13,7 @@ import { Tbluserinformation } from "./Tbluserinformation";
 import { MaxLength, MinLength } from "class-validator";
 import { Tblpermission } from "./Tblpermission";
 import { Tbluserinrole } from "./Tbluserinrole";
+import { Tblrolepermission } from "./Tblrolepermission";
 
 
 @Entity("tblrole", { schema: "maarkdb" })
@@ -35,26 +36,14 @@ export class Tblrole {
   @Column("tinyint", { name: "IsDeleted", nullable: true,  width: 1,   default: () => "'0'", })
   isDeleted?: boolean | null;
 
-  // @ManyToMany( () => Tbluserinformation, (tbluserinformation) => tbluserinformation.roles)
-  // @JoinTable({
-  //   name: "tbluserinrole",
-  //   joinColumns: [{ name: "roleId", referencedColumnName: "id" }],
-  //   inverseJoinColumns: [{ name: "userId", referencedColumnName: "id" }],
-  //   schema: "maarkdb",
-  // })
-  // users?: Tbluserinformation[];
-  
+
   @OneToMany(() => Tbluserinrole, (userRole) => userRole.role)
   roleUsers?: Tbluserinrole[];
 
-  @ManyToMany( () => Tblpermission, (tblpermission) => tblpermission.roles)
-  @JoinTable({
-    name: "tblrolepermission",
-    joinColumns: [{ name: "roleId", referencedColumnName: "id" }],
-    inverseJoinColumns: [{ name: "permissionId", referencedColumnName: "id" }],
-    schema: "maarkdb",
-  })
-  permissions?: Tblpermission[];
+  @OneToMany(() => Tblrolepermission, (rolePermission) => rolePermission.role)
+  rolePermissions?: Tblrolepermission[];
+  
+
 
 
 }

@@ -54,5 +54,17 @@ export class UsersApiService {
     
 
   }
+  createGeneralInfo(formData: FormData){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create-general`, formData)
+  }
+  updateGeneralInfo(formData: FormData){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-general`, formData);
+  }
+  getUserRoles(id:number){
+
+  }
+  updateUseRoles(user: UserInfoDto){
+    return this.http.post<SingleResponseDto<UserInfoDto>>(`${this.apiUrl}/update-info`, user);
+  }
 
 }

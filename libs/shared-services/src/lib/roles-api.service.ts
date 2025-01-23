@@ -26,7 +26,7 @@ export class RolesApiService {
     }
   }
 
-  getRoles(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<RoleInfoDto>> {
+  getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<RoleInfoDto>> {
     let params = new HttpParams();
     if (queryOptions?.filtersJson) {
       params = params.append('filters', queryOptions.filtersJson);
@@ -49,4 +49,11 @@ export class RolesApiService {
     return this.http.get(`${this.apiUrl}/getList`,);  
   }
 
+  create(dto:RoleInfoDto):Observable<MultiResponseDto<RoleInfoDto>>{
+    return this.http.post<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/create`, dto);  
+  }
+  update(dto:RoleInfoDto):Observable<MultiResponseDto<RoleInfoDto>>{
+    return this.http.post<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/update`, dto);  
+  }
+  
 }

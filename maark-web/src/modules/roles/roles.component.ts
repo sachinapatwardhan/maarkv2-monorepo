@@ -1,11 +1,11 @@
 import { Component} from '@angular/core';
 
 @Component({
-  selector: 'app-users',
-  templateUrl: './users.component.html',
-  styleUrl: './users.component.scss'
+  selector: 'app-roles',
+  templateUrl: './roles.component.html',
+  styleUrl: './roles.component.scss'
 })
 
-export class UsersComponent {
+export class RolesComponent {
    
 }

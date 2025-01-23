@@ -37,7 +37,10 @@ export class CustomHeaderComponent implements OnInit {
   async goToLogin() {
     return this.router.navigate(['/login']);
   }
-
+  async goToUserEdit() {
+    const id= localStorage.getItem("userId")
+    return this.router.navigate([`/pages/users/edit/${id}`]);
+  }
   async logout(){
     await window.localStorage.clear();
     localStorage.removeItem('userName');

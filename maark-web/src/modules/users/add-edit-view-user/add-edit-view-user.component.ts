@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, model, OnInit, signal } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
-import { CreateUserDto, SelectItemDto, UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
+import { CreateUserDto, SelectItemDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormArray, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -14,6 +14,8 @@ import { SnackbarService } from "../../../services/snackbar.service";
 import { MatTabGroup } from "@angular/material/tabs";
 import { City, Country, ICity, ICountry, IState, State } from "country-state-city";
 import { isContext } from "vm";
+import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
+import { environment } from "@bugz-mono/shared-environments";
 
 @Component({
   selector: 'app-add-edit-view-user',
@@ -22,17 +24,20 @@ import { isContext } from "vm";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddEditViewUserComponent  extends BaseEntityComponent implements OnInit {
-  
-  previewImage: string | ArrayBuffer | null = null;
+  isLoading=false;
+  imageProfileSource?: string | ArrayBuffer | null = null;
+  imageProfileFile?: File | null;
+
   generalInfoForm!: FormGroup;
   generalInfoDatasource?: UserGeneralInfoDto;
-
   userSettingsForm!: FormGroup;
   datasource!: CreateUserDto;
   genders = GENDER;
   userTypes = USER_TYPE;
   platforms = PLATFORM;
   selectedPlatform?:string;
+
+  selectedUser?: UserInfoDto;
   
   countriesDatasource?:ICountry[];
   selectedCountry?:ICountry;
@@ -43,7 +48,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
 
   appsDatasource?:SelectItemDto[]=[];
  
-  selectedRoles?:SelectItemDto[] = [];
+  selectedRoles?:SelectItemDto[]|undefined = [];
   rolesDatasource?:SelectItemDto[]=[];
 
   constructor(
@@ -57,6 +62,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     private readonly rolesService: RolesApiService,
     private readonly appsService: AppInfoApiService,
     private readonly commonService: CommonService,
+    private readonly dialogService: SharedDialogService
   ) {
     super(activatedRoute);
   }
@@ -68,8 +74,24 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     this.initForms();
     if(this.id){
       this.loadGeneralInfo();
+      this.loadUserRoles();
     }
     console.log('countries: ', this.countriesDatasource);
+  }
+  loadUserRoles(){
+    this.usersService.getOne(this.id).subscribe({
+      next: (res) => {
+        if (!res.success) {
+          return this.snackbarService.showMessage("error", res.message);
+        }
+        console.log('user roles info:', res.data?.result)
+        this.selectedUser = res.data?.result;
+        this.selectedRoles = res.data?.result?.roles;
+      },
+      error: (err) => {
+        return this.snackbarService.showMessage('error',"Unable to get roles.");
+      }
+    });
   }
 
   loadGeneralInfo(){
@@ -86,12 +108,11 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         return this.snackbarService.showMessage('error',"Unable to get roles.");
       }
     });
-
   }
   loadApps(){
     this.appsService.getList().subscribe({
       next: (res) => {
-        console.log('apps:', res.data?.result?? [])
+        // console.log('apps:', res.data?.result?? [])
         return this.appsDatasource = res.data?.result?? [];
       },
       error: (err) => {
@@ -105,7 +126,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         if (!res.success) {
           return this.snackbarService.showMessage("error", res.message);
         }
-        console.log('roles:', res.data?.result?? [])
+        // console.log('roles:', res.data?.result?? [])
         return this.rolesDatasource = res.data?.result?? [];
       },
       error: (err) => {
@@ -113,11 +134,9 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       }
     });
   }
-  
   remove(role: SelectItemDto): void {
-    this.selectedRoles = this.selectedRoles?.filter(r => r.id === role.id);
+    this.selectedRoles = this.selectedRoles?.filter(r => r.id !== role.id);
   }
-  
   selectRole(id?: number ): void {
     const selectedRole = this.selectedRoles?.find(role => role.id === id);
     if (!selectedRole) {
@@ -127,21 +146,19 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       }
     }
   }
-
   async initForms(){
     this.generalInfoForm = this.fb.group({
+      id:[''],
       username: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
       profileName: ['', [Validators.required]],
-      phone: ['', [Validators.pattern(/^[0-9]{10}$/)]],
-      gender: [this.genders.Male, Validators.required], 
-      country: [[]],
-      image: [''],
-      roles: this.fb.array([]),
-      idApp: [''],
-      platform: [''],
-      appVersion: [''],
-      lastLogin: [''],
+      phone: ['', [Validators.required]],
+      gender: ['', Validators.required], 
+      country: ['', Validators.required],
+      image: ['', Validators.required],
+      idApp: ['', Validators.required],
+      platform: ['', Validators.required],
+      appVersion: ['', Validators.required],
     });
 
     this.userSettingsForm = this.fb.group({
@@ -161,12 +178,12 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     });
 
   }
-
   getPlatform(){
     return this.generalInfoForm.get('platform')?.value;
   }
   populateGeneralInfoFromDatasource(){
     this.generalInfoForm.patchValue({
+      id: this.generalInfoDatasource?.id,
       username: this.generalInfoDatasource?.username,
       email: this.generalInfoDatasource?.email,
       profileName: this.generalInfoDatasource?.profileName,
@@ -180,6 +197,12 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       appVersion: this.generalInfoDatasource?.appVersion,
       lastLogin: this.generalInfoDatasource?.lastLogin,
     });
+    this.selectedPlatform = this.generalInfoDatasource?.platform;
+    if(this.generalInfoDatasource?.image){
+      const logoFile =`${environment.appImageUrl}${this.generalInfoDatasource?.image}`
+      console.log(`image: ${logoFile}`);
+      this.imageProfileSource =logoFile;
+    }
     if(this.generalInfoDatasource?.country){
       this.selectedCountry = this.countriesDatasource?.find(country => country.name === this.generalInfoDatasource?.country);
       this.statesDatasource = State.getStatesOfCountry(this.selectedCountry?.isoCode);
@@ -221,30 +244,105 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   }
 
   async onFileSelected(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (file) {
+    const fileInput = event.target as HTMLInputElement;
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      const fileName = file.name; 
+      console.log(`Selected file: ${fileName}`);
       const reader = new FileReader();
-      reader.onload = () => {
-        this.previewImage = reader.result;
+      reader.onload = (e) => {
+        this.imageProfileSource = e.target?.result; 
+        this.imageProfileFile= file;
+        this.generalInfoForm.patchValue({
+          image: fileName,
+        });
+        console.log('profile image file:', this.generalInfoForm.value.image);
       };
       reader.readAsDataURL(file);
     }
+    
+    
   }
-  
-  submitGeneralInfo() {
-    if (this.generalInfoForm.valid) {
-      const formValue = this.generalInfoForm.value;
-      // const selectedRoles = formValue.roles
-      // .map((checked: boolean, i: number) => (checked ? this.rolesDatasource[i] : null))
-      // .filter((role: string | null) => role !== null);
-      // const selectedRoles = formValue.roles
-      // .map((checked: boolean, i: number) => (checked ? this.rolesDatasource[i] : null))
-      // .filter((role: { id: number; name: string } | null) => role !== null);
-
-      // console.log('Selected Roles:', selectedRoles);
+  async onGeneralInfoSubmit() {
+      if (!this.generalInfoForm.valid) {
+        return;
+      }
+      const generalInfoDto : UserGeneralInfoDto = {
+        id: this.id,
+        username: this.generalInfoForm.value.username,
+        email: this.generalInfoForm.value.email,
+        profileName: this.generalInfoForm.value.profileName,
+        phone: this.generalInfoForm.value.phone,
+        gender: this.generalInfoForm.value.gender,
+        country: this.generalInfoForm.value.country,
+        image: this.generalInfoForm.value.image,
+        idApp: this.generalInfoForm.value.idApp,
+        platform: this.generalInfoForm.value.platform,
+        appVersion: this.generalInfoForm.value.appVersion,
+      };
+      console.log('general info dto:', generalInfoDto);  
+      const formData = new FormData();
+      if(this.imageProfileFile){
+        formData.append('files', this.imageProfileFile, generalInfoDto.image as string);
+      }
+      (Object.keys(generalInfoDto) as (keyof UserGeneralInfoDto)[]).forEach((key) => {
+        const value = generalInfoDto[key];
+        if (value !== undefined && value !== null) { // Ensure no invalid values are appended
+          formData.append(key as string, value.toString());
+        }
+      });
+      console.log('form data:', formData);  
+      switch(this.mode){
+        case this.ACTION_MODE.ADD:
+          await this.createGeneralInfo(formData); break;
+        case this.ACTION_MODE.EDIT:
+          await this.updateGeneralInfo(formData); break;
+      }  
     }
+  
+  async createGeneralInfo(formData : FormData){
+    this.isLoading = true;
+    this.usersService.createGeneralInfo(formData).subscribe(
+      {
+        next: (res : SingleResponseDto<any>) => {
+          if (!res.success) {
+            this.dialogService.openAlertDialog('warning',"Create User failed",res.message);
+            return;
+          }
+          console.log('create response:', res.data?.result);
+          this.dialogService.openAlertDialog('success',"Success",`created user/customer ${this.generalInfoForm.value.username}`);
+        },
+        error: (err) => {
+          console.log('error creating app.',err);
+          this.snackbarService.showMessage("info",'Unable to create User/Customer.', );
+        },
+        complete: () => {
+          this.isLoading=false;
+        }
+      });
   }
-
+  async updateGeneralInfo(formData : FormData){
+    this.isLoading = true;
+    this.usersService.updateGeneralInfo(formData).subscribe(
+    {
+      next: (res : SingleResponseDto<any>) => {
+        if (!res.success) {
+          this.dialogService.openAlertDialog('warning',"Update User failed",res.message);
+          return;
+        }
+        console.log('update response:', res.data?.result);
+        this.dialogService.openAlertDialog('success',"Success",`updated User ${this.generalInfoForm.value.username}`);
+        // this.location.back();
+      },
+      error: (err) => {
+        console.log('error uploading files',err);
+        this.snackbarService.showMessage("info",'Unable to update User.', );
+      },
+      complete: () => {
+        this.isLoading=false;
+      }
+    });
+  }
   async verify(): Promise<boolean> {
     if (this.mode== ACTION_MODE.ADD) {
       // const userIsUnique = await this.checkForUniqueUserName();
@@ -259,8 +357,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   async cancel() {
     this.location.back();
   }
-  // Getter for selectedPermissions FormArray
-  
   
   // Check if a permission is selected
   isSelected(role: any): boolean {
@@ -268,6 +364,26 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       this.selectedRoles?.findIndex((control) => control.id === role.id) !== -1
     );
   }
+  async updateRoles(){
+    try {
+      this.selectedUser = {
+        ...this.selectedUser, // Spread existing properties
+        roles: [...(this.selectedRoles || [])], // Replace roles with a new array
+      };      
+      this.usersService.updateUseRoles(this.selectedUser).subscribe({
+        next: (res) => {
+        if (!res.success) {
+          return this.snackbarService.showMessage("error", res.message);
+        }
+        return this.snackbarService.showMessage('success',"roles updated.");
+      },
+      error: (err) => {
+        return this.snackbarService.showMessage('error',"Unable to get roles.");
+      }
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
-  
 }
