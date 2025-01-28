@@ -1,5 +1,5 @@
-import { Logger, ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { ClassSerializerInterceptor, Logger, ValidationPipe } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app/app.module';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -22,14 +22,9 @@ async function bootstrap() {
       credentials: true, 
       allowedHeaders: 'Content-Type, Authorization',
     });
-
+    app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
     app.useGlobalPipes(new ValidationPipe({ transform: true }));
     app.setGlobalPrefix('api');
-
-    // app.use(
-    //   '/mediauploads', // URL path to access the static files
-    //   serveStatic(join(__dirname, 'MediaUploads')),
-    // );
     
     // Swagger setup
     const config = new DocumentBuilder()
@@ -45,10 +40,6 @@ async function bootstrap() {
     const port = process.env.API_PORT || 5100;
     await app.listen(port);
 
-    // if (module.hot) {
-    //   module.hot.accept();
-    //   module.hot.dispose(() => app.close());
-    // }
     Logger.log(`🚀 Application is running on: ${port}/api`);  
   } catch (error) {
     Logger.log( `ERROR booting API : ${error}`)

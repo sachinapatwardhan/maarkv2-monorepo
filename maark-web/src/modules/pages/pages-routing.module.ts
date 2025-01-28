@@ -47,6 +47,9 @@ const routes: Routes = [
       { path: 'licences', 
         loadChildren: () => import('../licences/licences.module').then((m) => m.LicencesModule), 
       },
+      { path: 'gps', 
+        loadChildren: () => import('../gpsData/gpsData.module').then((m) => m.GpsDataModule), 
+      },
     ]
   }
 ];

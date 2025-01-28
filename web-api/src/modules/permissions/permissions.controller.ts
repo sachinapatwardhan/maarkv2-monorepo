@@ -59,7 +59,7 @@ export class PermissionsController {
     } catch (error) {
       return {
         success: false,
-        message: 'Error fetching Apps.',
+        message: 'Error fetching Permissions.',
       };
     }
   }
@@ -67,7 +67,18 @@ export class PermissionsController {
   // @UseGuards(JwtAuthGuard)
   @Post('create')
   async create(@Body() dto: PermissionInfoDto): Promise<SingleResponseDto<PermissionInfoDto>> {
-    return this.permissionsService.create(dto);
+    try {
+      const updatePermission = await this.permissionsService.create(dto);
+      if(!updatePermission){
+        return { success: false, message: 'failed creating Permission.' };
+      }
+      return { success: true, message: 'Permission created.', data: { result: updatePermission,}, };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error creating permission.',
+      };
+    }
   }
 
   // @UseGuards(JwtAuthGuard)

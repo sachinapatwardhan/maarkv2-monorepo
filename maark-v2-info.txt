@@ -1,3 +1,39 @@
+sachin.a.patwardhan@gmail.com
+doitnow@1975
+
+
+
+MONITOR
+Samsung model: LS24C330GAWXXL
+
+MOTHERBOARD
+product: H610M S2 DDR4
+
+
+
+
+
+node 16.20.2
+bitwise SSH client 9.42
+FortiClient VPN 7.4.0.1658
+
+SSL VPN 
+name: BUGZ VPN SSLVPN
+gateway: firewall.bugzstudio.com
+port: 18443
+user: sachin 
+pwd: 5@ch1n123##
+
+
+GIT REPO
+http://git.bugzstudio.com:17778/Repository/Index
+uname : sachin
+pwd: S@ch1n##
+
+COMPANY EMAIL/USER
+sachin.a@bugzstudio.com
+sachin@1975
+
 API URL
 http://apiv2.maark.my/api/auth/login
 
@@ -5,8 +41,7 @@ WEB APP URL
 https://adminv2.hc-cargo.com.my/login
 
 
-sachin.a@bugzstudio.com
-sachin@1975
+
 
 
 FTP MAARKV3 FOR ANGULAR FRONT-END APP (np VPN)

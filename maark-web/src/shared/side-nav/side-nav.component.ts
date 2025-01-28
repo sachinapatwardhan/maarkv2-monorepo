@@ -166,4 +166,17 @@ export class SideNavComponent implements OnInit  {
   }
 
   
+  async goToGpsDataList() {
+    try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
+      return this.router.navigate(['pages/gps/list']);  
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
+
+  
 }

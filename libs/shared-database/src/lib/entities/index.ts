@@ -14,4 +14,4 @@ export * from './Tblalarm'
 export * from './Tbldeviceagentretailer'
 export * from './Tblappinfo'
 export * from './Tbllicencemanager'
-
+export * from './Tblgpsdata2'

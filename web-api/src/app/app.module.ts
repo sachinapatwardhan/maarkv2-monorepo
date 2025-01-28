@@ -23,6 +23,7 @@ import { AppInfoModule } from '../modules/appInfo/appInfo.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { CorsMiddleware } from '../middleware/cors.middleware';
 import { PermissionsModule } from '../modules/permissions/permissions.module';
+import { GpsDataModule } from '../modules/gpsData/gpsData.module';
 
 
 @Module({
@@ -52,6 +53,7 @@ import { PermissionsModule } from '../modules/permissions/permissions.module';
     UsersModule,
     VehiclesModule,
     PermissionsModule,
+    GpsDataModule,
     ServeStaticModule.forRoot(
       {
       rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically
