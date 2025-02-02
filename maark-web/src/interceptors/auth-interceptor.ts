@@ -6,43 +6,136 @@ import {
   HttpRequest,
   HttpErrorResponse,
 } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, filter, switchMap, take } from 'rxjs/operators';
 import { AccountsService } from '../services/account.service';
 import { TokensDto } from '@bugz-mono/shared-dtos';
 import { Router } from '@angular/router';
+import { SnackbarService } from '../services/snackbar.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  constructor(private accountsService: AccountsService, private router: Router) {}
+  private isRefreshing = false;
+  private refreshTokenSubject: BehaviorSubject<string | null> = new BehaviorSubject<string | null>(null);
+
+  constructor(
+    private accountsService: AccountsService,
+    private router: Router,
+    private snackbarService: SnackbarService
+  ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.accountsService.getAccessToken();
     let authReq = req;
     if (token) {
-      authReq = req.clone({
-        setHeaders: { Authorization: `Bearer ${token}` },
-      });
+      authReq = this.addTokenToRequest(req, token);
     }
 
     return next.handle(authReq).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (error.status === 401 ) {
-          this.router.navigate(['/login']);
-          // return this.accountsService.refreshTokens().pipe(
-          //   switchMap((tokens: TokensDto) => {
-          //     const newToken = tokens.accessToken;
-          //     this.accountsService.accessToken=tokens.accessToken;
-          //     this.accountsService.refreshToken=tokens.refreshToken;
-          //     const retryReq = req.clone({
-          //       setHeaders: { Authorization: `Bearer ${newToken}` },
-          //     });
-          //     return next.handle(retryReq);
-          //   })
-          // );
+        if (error.status === 401) {
+          return this.handle401Error(authReq, next);
         }
         return throwError(() => error);
       })
     );
   }
+
+  private addTokenToRequest(req: HttpRequest<any>, token?: string) {
+    return req.clone({
+      setHeaders: { Authorization: `Bearer ${token}` }
+    });
+  }
+
+  private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
+    return this.accountsService.refreshTokens().pipe(
+      switchMap((newAccessToken) => {
+        console.log('new access token :',newAccessToken);
+        this.accountsService.storeToken(newAccessToken.accessToken, newAccessToken.refreshToken);
+
+        request = request.clone({
+          setHeaders: {
+            Authorization: `Bearer ${newAccessToken?.accessToken}`,
+          },
+        });
+
+        return next.handle(request);
+      }),
+      catchError((error) => {
+        this.logout();
+        return throwError(() => error);
+      })
+    );
+  }
+
+  private logout() {
+    // this.accountsService.logout();
+    this.router.navigate(['/login']);
+    this.snackbarService.showMessage('error', 'Session Expired', 'Please log in again.');
+  }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// export class AuthInterceptor implements HttpInterceptor {
+//   constructor(
+//     private accountsService: AccountsService, 
+//     private router: Router,
+//     private snackbarService : SnackbarService,
+//   ) {}
+
+//   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+//     const token = this.accountsService.getAccessToken();
+//     let authReq = req;
+//     if (token) {
+//       authReq = req.clone({
+//         setHeaders: { Authorization: `Bearer ${token}` },
+//       });
+//     }
+
+//     return next.handle(authReq).pipe(
+//       catchError((error: HttpErrorResponse) => {
+//         if (error.status === 401 ) {
+//           this.accountsService.refreshTokens().subscribe({
+//             next: (res) => {
+//               const authToken = res?.accessToken;
+//               if(authToken){
+//                 window.localStorage.setItem('authToken', authToken);
+//                 this.accountsService.accessToken= authToken;
+//               }
+//               const refreshToken = res?.refreshToken;
+//               if(refreshToken){
+//                   window.localStorage.setItem('refreshToken', refreshToken);
+//                   this.accountsService.refreshToken= res?.refreshToken;
+//               }
+
+//               const retryReq = req.clone({
+//                 setHeaders: { Authorization: `Bearer ${authToken}` },
+//               });
+//               return next.handle(retryReq);
+//             },
+//             error: (err) => {
+//               this.snackbarService.showMessage('error',"Failure",err.message);
+//             },
+//             complete: () => {
+             
+//             }
+//           });
+//         }
+//         return throwError(() => error);
+//       })
+//     );
+//   }
+// }

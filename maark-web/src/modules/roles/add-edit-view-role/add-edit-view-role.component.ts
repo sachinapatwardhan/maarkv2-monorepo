@@ -4,7 +4,7 @@ import { RoleInfoDto, SelectItemDto, SingleResponseDto, } from "@bugz-mono/share
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
-import { AppInfoApiService, permisionsApiService, RolesApiService, } from "@bugz-mono/shared-services";
+import { AppInfoApiService, PermisionsApiService, RolesApiService, } from "@bugz-mono/shared-services";
 import { Location } from '@angular/common'
 import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
@@ -36,7 +36,7 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
     private fb: FormBuilder,
     private readonly snackbarService: SnackbarService,
     private readonly rolesService: RolesApiService,
-    private readonly permissionsService: permisionsApiService,
+    private readonly permissionsService: PermisionsApiService,
     private readonly commonService: CommonService,
     private readonly dialogService: DialogService,
     private cdr: ChangeDetectorRef
@@ -71,7 +71,7 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
         
       },
       error: (err) => {
-        return this.snackbarService.showMessage('error',"Unable to get permissions.");
+        return this.snackbarService.showMessage('error',`Unable to get permissions.${err}`);
       }
     });
   }

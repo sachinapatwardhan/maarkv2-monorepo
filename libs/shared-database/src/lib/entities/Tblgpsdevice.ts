@@ -88,6 +88,7 @@ export class Tblgpsdevice {
   vehicle?: Tblvehicle;
 
   @OneToMany(() => Tbllicencemanager, (licenceManager) => licenceManager.gpsDevice)
+  @JoinColumn([{ name: "deviceId", referencedColumnName: "deviceId"}])
   licences?: Tbllicencemanager[];
 
   @OneToOne(() => Tbldeviceagentretailer, (tbldeviceagentretailer) => tbldeviceagentretailer.device)

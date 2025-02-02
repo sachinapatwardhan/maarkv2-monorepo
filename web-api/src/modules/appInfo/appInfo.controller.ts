@@ -88,6 +88,7 @@ export class AppInfoController {
     }
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('create')
   @UseInterceptors(FilesInterceptor('files', 5, multerConfig)) // Handle up to 5 files
   async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() appInfoDto: UpdateAppInfoDto, ) : Promise<SingleResponseDto<any>>{
@@ -120,6 +121,7 @@ export class AppInfoController {
       
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('update')
   @UseInterceptors(FilesInterceptor('files', 5, multerConfig)) // Handle up to 5 files
   async updateApp( @UploadedFiles() files: Express.Multer.File[], @Body() appInfoDto: UpdateAppInfoDto, ) : Promise<SingleResponseDto<any>>{

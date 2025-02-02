@@ -6,5 +6,6 @@ export class PermissionInfoDto {
     group?: string;
     roles?:SelectItemDto[];
     roleCount?:number;
+    roleNames?:string;
 }
 

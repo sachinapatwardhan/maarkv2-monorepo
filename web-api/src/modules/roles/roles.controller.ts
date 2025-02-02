@@ -3,6 +3,7 @@ import { SingleResponseDto, MultiResponseDto, GetByIdDto, RoleInfoDto,  } from '
 import { RolesService } from './roles.service';
 import { plainToInstance } from 'class-transformer';
 import { ConfigService } from '@nestjs/config';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('roles')
 export class RolesController {
@@ -18,7 +19,7 @@ export class RolesController {
     return this.rolesService.getData();
   }
   
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('getOne')
   async getOne(@Query() dto: GetByIdDto): Promise<SingleResponseDto<RoleInfoDto>> {
     return this.rolesService.getOne(dto);
@@ -44,7 +45,29 @@ export class RolesController {
       };
     }
   }
-  
+
+  // @UseGuards(JwtAuthGuard)
+  @Get('getRolePermissions')
+  async getRolePermissions(@Query('roleName') roleName?: string, ): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.rolesService.getRolePermissions(roleName);
+      return {
+        success: true,
+        message: 'Role Permission(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Role Permissions.',
+      };
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get('getList')
   async getList(): Promise<MultiResponseDto<any>> {
     try {
@@ -65,7 +88,7 @@ export class RolesController {
     }
   }
   
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('find')
   async find(
     @Query('filters') filtersJson: string,
@@ -92,13 +115,13 @@ export class RolesController {
     }
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('create')
   async create(@Body() dto: RoleInfoDto): Promise<SingleResponseDto<RoleInfoDto>> {
     return this.rolesService.create(dto);
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('update')
   async update(@Body() dto: RoleInfoDto): Promise<SingleResponseDto<RoleInfoDto>> {
     try {

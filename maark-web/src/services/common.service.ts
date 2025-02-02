@@ -74,6 +74,13 @@ export class CommonService {
     };
     return mimeTypes[extension.toLowerCase()] || null;
   }
+
+  getCenter(locations: { lat: number; lng: number }[]): { lat: number; lng: number } {
+    const total = locations.length;
+    const avgLat = locations.reduce((sum, loc) => sum + loc.lat, 0) / total;
+    const avgLng = locations.reduce((sum, loc) => sum + loc.lng, 0) / total;
+    return { lat: avgLat, lng: avgLng };
+  }
   
   
 }

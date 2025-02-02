@@ -9,7 +9,7 @@
   <mat-card class="container-parent" style="padding:0px !important;">
     <app-custom-header >
       <div title>
-        <h1 color="primary">Roles</h1>
+        <h1 color="primary">Permissions</h1>
       </div>
       <div headeractions>
         <div>
@@ -43,14 +43,14 @@
             <mat-expansion-panel-header>
               <mat-panel-title> 
                 <mat-icon color="primary">filter_alt</mat-icon>
-                <mat-panel-description><b>{{dataSourceFilteredLength}} roles found.</b>&nbsp; 
+                <mat-panel-description><b>{{dataSourceFilteredLength}} permissions found.</b>&nbsp; 
                   <span *ngIf="!isSmallScreen">
                     {{filterDescription}}
                   </span>  
                 </mat-panel-description>
               </mat-panel-title>
             </mat-expansion-panel-header>
-            <app-search-roles [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-roles>    
+            <app-search-permissions [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-permissions>    
           </mat-expansion-panel>
         </mat-accordion>
       </mat-card-content>
@@ -84,42 +84,34 @@
         {{ ((pageNo-1) * +pageSize) + i + 1 }}
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="name">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Role</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="name">
-        {{element?.name}}
+    <ng-container matColumnDef="code">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Permission Code</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="code">
+        {{element?.code}}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="description">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Description</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="description"
-        >{{element?.description}}</mat-cell>
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Description</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="description">
+        {{element?.description}}
+      </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="country">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >country</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="country"
-        >{{element?.country}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="userCount">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Users</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="userCount"
-        >{{element?.userCount}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="permissionCount">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Permissions</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="permissionCount"
-        >{{element?.permissionCount}}</mat-cell>
+    <ng-container matColumnDef="roleNames">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">In Roles</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="roleNames">
+        {{element?.roleNames}}
+      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Action">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" class="action-column">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="action-column">
         {{element.action}}
-        <mat-icon  matTooltip="Edit Role" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-        <mat-icon  matTooltip="Delete Role" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+        <mat-icon  matTooltip="Edit Permission" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+        <mat-icon  matTooltip="Delete Permission" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;">
+    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" (click)="onRowClick(row)">
     </mat-row>
   </mat-table>
 </ng-template>
@@ -130,7 +122,7 @@
       <mat-card appearance="outlined">
         <mat-card-header color="primary">
           <div>
-            <mat-card-title>{{element.name}}</mat-card-title>
+            <mat-card-title>{{element.code}}</mat-card-title>
             <mat-card-subtitle>{{element.description}}</mat-card-subtitle>
           </div>
         </mat-card-header>

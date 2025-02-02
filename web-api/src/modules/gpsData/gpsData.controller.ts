@@ -65,6 +65,7 @@ export class GpsDataController {
     }
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('by-device')
   async getDataByDevice(
     @Query('deviceId') deviceId: string,

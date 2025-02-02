@@ -79,14 +79,13 @@ export class RolesService extends GenericQueryService<Tblrole>{
         const queryBuilder = this.roleRepository.createQueryBuilder(this.alias)
           .andWhere(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
           .leftJoinAndSelect(`${this.alias}.roleUsers`, 'roleUsers')
-          .leftJoinAndSelect(`roleUsers.user`, 'user')
+          .innerJoinAndSelect(`roleUsers.user`, 'user')
           .leftJoinAndSelect(`${this.alias}.rolePermissions`, 'rolePermissions')
-          .leftJoinAndSelect(`rolePermissions.permission`, 'permission');
+          .innerJoinAndSelect(`rolePermissions.permission`, 'permission');
           
-        // const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
-        // this.applyFilters(queryBuilder,this.alias,filters);
+        const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+        this.applyFilters(queryBuilder,this.alias,filters);
         const total = await queryBuilder.getCount(); 
-        this.logger.error('found roles:', total);
         const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:50};
         this.applyPagination(queryBuilder,pagination);
         const result= await queryBuilder.getMany();
@@ -98,8 +97,9 @@ export class RolesService extends GenericQueryService<Tblrole>{
             description: entity?.Description,
             country:entity?.country,
             userCount: entity.roleUsers?.length,
-            permissionCount: entity.rolePermissions?.length
-          
+            permissionCount: entity.rolePermissions?.length,
+            permissions: entity.rolePermissions.map((rolePermission) => pick(rolePermission.permission, ['id','code'])),
+            permissionCodes: entity.permissionCodes
           };
         });
 
@@ -109,6 +109,36 @@ export class RolesService extends GenericQueryService<Tblrole>{
         this.logger.error('getAll=>', error);
       }
   }
+  async getRolePermissions(roleName: string): Promise<{result:any[], total:number}> {
+    try {
+
+      const queryBuilder = this.roleRepository.createQueryBuilder(this.alias)
+        .where(`${this.alias}.roleName= :roleName`, { roleName: roleName })  
+        .andWhere(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
+        .leftJoinAndSelect(`${this.alias}.rolePermissions`, 'rolePermissions')
+        .leftJoinAndSelect(`rolePermissions.permission`, 'permission');
+        
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+
+      const roles = await result.map(entity => {
+        return {
+          id: entity.id,
+          name: entity.roleName,
+          description: entity?.Description,
+          permissionCount: entity.rolePermissions?.length,
+          permissions: entity.rolePermissions.map((rolePermission) => pick(rolePermission.permission, ['id','code'])),
+          permissionCodes: entity.permissionCodes
+        };
+      });
+
+      return {result:result, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+
   async getList(): Promise<{result:any[], total:number}> {
     try {
 

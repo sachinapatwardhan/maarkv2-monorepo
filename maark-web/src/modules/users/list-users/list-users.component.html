@@ -1,3 +1,7 @@
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
 <div *ngIf="showContent===false" class="unauthorized">
   <mat-card> 
     <mat-card-content>
@@ -96,7 +100,7 @@
       <mat-cell *matCellDef="let element" data-label="Username">
         <div class="w-100">
         <div class="row">
-          <div class="col-md-12" style="font-size: large;">
+          <div class="col-md-12">
             {{element?.profileName}}
           </div>
           <div class="col-md-12 w-100" style="display: flex;align-items: center;">
@@ -148,7 +152,7 @@
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;">
+    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" (click)="onRowClick(row)">
     </mat-row>
   </mat-table>
 </ng-template>

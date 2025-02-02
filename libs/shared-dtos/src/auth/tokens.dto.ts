@@ -3,9 +3,9 @@ import { IsNotEmpty, IsString } from 'class-validator';
 export class TokensDto {
   @IsNotEmpty()
   @IsString()
-  accessToken!: string;
+  accessToken?: string;
 
   @IsNotEmpty()
   @IsString()
-  refreshToken!: string;
+  refreshToken?: string;
 }

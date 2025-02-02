@@ -21,7 +21,7 @@ import { Tblvehicle } from '@bugz-mono/shared-database';
   styleUrl: './list-customers.component.scss'
 })
 export class ListCustomersComponent extends BaseEntityListComponent<any> implements OnInit  {
-  isLoading= false; 
+
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   showDetails = true;
@@ -169,11 +169,11 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.isLoading = true;
     this.customerService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('customers response:',res);
+        // console.log('customers response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
-        console.log('customers:',res);
+        // console.log('customers:',res);
         return this.reapplyDataSource(res);
       },
       error: (err) => {

@@ -1,7 +1,7 @@
 
 import { Tblcountrymgmt, Tbluserinformation, Tbluserinrole } from '@bugz-mono/shared-database';
 import { CreateUserDto, FilterCriteria, GetByIdDto, LoginRequestDto, SelectItemDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
-import { BadRequestException, Body, ConflictException, Injectable, Logger, NotFoundException,  } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException,  } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { GenericQueryService } from '../../services/generic-query.service';
 import { plainToInstance } from 'class-transformer';
@@ -161,7 +161,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
         .leftJoinAndSelect('userRoles.role', "role")
         .leftJoinAndSelect(`${this.alias}.app`, 'app')
         .getOne();
-
+    this.logger.error('user:', JSON.stringify(user));
     if(!user){
       return null; 
     }
@@ -210,7 +210,41 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     }
   }
 
+  async validateRefreshToken(userId: number, refreshToken: string) {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
 
+    if (!user || !user.refreshToken) throw new UnauthorizedException();
+
+    const isMatch = await bcrypt.compare(refreshToken, user.refreshToken);
+    if (!isMatch) throw new UnauthorizedException();
+    return isMatch;
+  }
+
+  async updateRefreshToken(userId: number, refreshToken: string) {
+    const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    try { 
+      const user = await this.userRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :userId`, { userId: userId })
+      .getOne();
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+      user.refreshToken = await bcrypt.hash(refreshToken, 10);
+      console.log('user now:', JSON.stringify(user));
+      await queryRunner.startTransaction();
+      const newUser= await queryRunner.manager.save<Tbluserinformation>(user);
+      await queryRunner.commitTransaction();
+      this.logger.error('updated updateRefreshToken:', JSON.stringify(newUser));
+      return newUser;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      this.logger.error("updateRefreshToken=>",error);
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }  
+  }
   async createGeneralInfo(dto:UserGeneralInfoDto){
       const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
       await queryRunner.connect();
@@ -295,8 +329,8 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       });
       const userRoles = dto.roles.map((role) => {
         const userInRole = new Tbluserinrole();
-        userInRole.user = user;
-        userInRole.role = role;
+        userInRole.userId = user.id;
+        userInRole.roleId = role.id;
         return userInRole;
       });
       await queryRunner.manager.save(Tbluserinrole, userRoles);

@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, RoleInfoDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, PermissionInfoDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
   providedIn: 'root', 
 })
-export class permisionsApiService {
+export class PermisionsApiService {
   private apiUrl= `${environment.apiUrl}/permissions`;
   constructor(private http: HttpClient) {
   }
-  getOne(id:number) :Observable<SingleResponseDto<RoleInfoDto>>{
+  getOne(id:number) :Observable<SingleResponseDto<PermissionInfoDto>>{
     try {
-      return this.http.get<SingleResponseDto<RoleInfoDto>>(`${this.apiUrl}/getOne`,{params :{id: id}});  
+      return this.http.get<SingleResponseDto<PermissionInfoDto>>(`${this.apiUrl}/getOne`,{params :{id: id}});  
     } catch (error) {
       console.log(error);
       return of( {
@@ -22,7 +22,7 @@ export class permisionsApiService {
       });
     }
   }
-  getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<RoleInfoDto>> {
+  getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<PermissionInfoDto>> {
     let params = new HttpParams();
     if (queryOptions?.filtersJson) {
       params = params.append('filters', queryOptions.filtersJson);
@@ -37,17 +37,17 @@ export class permisionsApiService {
       params = params.append('pagination', queryOptions.paginationJson);
     }
 
-    return this.http.get<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/getAll`, { params});  
+    return this.http.get<MultiResponseDto<PermissionInfoDto>>(`${this.apiUrl}/getAll`, { params});  
 
   }
   getList(): Observable<any> {
     return this.http.get(`${this.apiUrl}/getList`,);  
   }
-  create(dto:RoleInfoDto):Observable<MultiResponseDto<RoleInfoDto>>{
-    return this.http.post<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/create`, dto);  
+  create(dto:PermissionInfoDto):Observable<MultiResponseDto<PermissionInfoDto>>{
+    return this.http.post<MultiResponseDto<PermissionInfoDto>>(`${this.apiUrl}/create`, dto);  
   }
-  update(dto:RoleInfoDto):Observable<MultiResponseDto<RoleInfoDto>>{
-    return this.http.post<MultiResponseDto<RoleInfoDto>>(`${this.apiUrl}/update`, dto);  
+  update(dto:PermissionInfoDto):Observable<MultiResponseDto<PermissionInfoDto>>{
+    return this.http.post<MultiResponseDto<PermissionInfoDto>>(`${this.apiUrl}/update`, dto);  
   }
   
 }

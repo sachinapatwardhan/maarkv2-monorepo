@@ -81,19 +81,16 @@
             
             <mat-divider></mat-divider>
             <mat-card-content>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-              <div 
-                (click)="removePermission(permission)" 
-                *ngFor="let permission of filterPermissionsByTag(header)" 
-                style="flex: 1 1 calc(33.33% - 8px); box-sizing: border-box; text-align: center;">
-                <span style="display: flex; font-size: small; align-items: center;">
-                  <mat-icon color="accent" style="font-size:medium;">cancel</mat-icon>{{ permission.name }}
-                </span>
+              <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                <div 
+                  (click)="removePermission(permission)" 
+                  *ngFor="let permission of filterPermissionsByTag(header)" 
+                  style="flex: 1 1 calc(33.33% - 8px); box-sizing: border-box; text-align: center;">
+                  <span style="display: flex; font-size: small; align-items: center;">
+                    <mat-icon color="accent" style="font-size:medium;">cancel</mat-icon>{{ permission.name }}
+                  </span>
+                </div>
               </div>
-            </div>
-              <!-- <div (click)="removePermission(permission)"  *ngFor="let permission of filterPermissionsByTag(header)">
-                <span style="display: flex; font-size: small;align-items: center;"><mat-icon color="accent" style="font-size: small;">cancel</mat-icon>{{permission.name}}</span> 
-              </div> -->
             </mat-card-content>
           </mat-card>
         </div>

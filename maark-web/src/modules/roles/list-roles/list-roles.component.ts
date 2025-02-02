@@ -139,7 +139,7 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
   
   async loadData() {
     await this.generateQueryOptions();
-    // console.log('JSON:',this.queryOptions)
+    this.isLoading = true;
     this.rolesService.getAll(this.queryOptions).subscribe({
       next: (res) => {
         console.log('roles response:',res);
@@ -151,6 +151,9 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
       error: (err) => {
         this.snackbarService.showMessage("error", err as string);
       },
+      complete: () => {
+       this.isLoading=false;
+      }
     });
   }
 
@@ -166,6 +169,10 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
     this.loadData();
   }
   
+  onRowClick(row:any): void {
+    console.log('selected row:',row);
+    this.router.navigate([`pages/roles/edit`, row.id]);
+  }
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
       case ACTION_MODE.ADD: this.router.navigate([`pages/roles/${mode}`]); break;

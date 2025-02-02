@@ -16,6 +16,7 @@ export class BillingsController {
   async getAllLicences(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<LicenceInfoDto>> {
     try {
       const {result,total} = await this.billingsService.getAllLicences(filtersJson, paginationJson,propertyJson);
+
       return {
         success: true,
         message: 'Licence(s) found.',
@@ -27,7 +28,7 @@ export class BillingsController {
     } catch (error) {
       return {
         success: false,
-        message: 'Error fetching Device.',
+        message: `Error fetching Licences. ${error.message}`,
       };
     }
   }

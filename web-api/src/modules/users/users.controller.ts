@@ -104,38 +104,7 @@ export class UsersController {
       
   }
 
-  // @UseGuards(JwtAuthGuard)
-  // @Post('create')
-  // async create(@Body() dto: CreateUserDto): Promise<SingleResponseDto<UserInfoDto>> {
-  //   return this.usersService.create(dto);
-  // }
-
-  // @UseGuards(JwtAuthGuard)
-  // @Post('update-generalinfo')
-  // async updateGenealInfo(@Body() updateGenealInfoDto: CreateUserDto, @UploadedFile() file: Express.Multer.File,): Promise<SingleResponseDto<any>>{
-  //   try {
-  //       const user = {...updateGenealInfoDto, Image: file.filename, };
-  //       const updated= this.usersService.updateUserGeneralInfo(updateGenealInfoDto);
-  //       if(!updated){
-  //         return {
-  //           success:false,
-  //           message:"Error updating general info.",
-  //         }
-  //       }
-  //       return {
-  //         success:true,
-  //         message:"General info updated.",
-  //         data: { result: updated}
-  //       };
-  //   } catch (error) {
-  //     return {
-  //       success: false,
-  //       message: 'Error updating general info.',
-  //     };
-  //   }
-
-     
-  // }
+  
 
 }
 

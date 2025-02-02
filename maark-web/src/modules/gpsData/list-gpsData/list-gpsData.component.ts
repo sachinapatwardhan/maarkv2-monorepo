@@ -1,4 +1,4 @@
-import { Component,  OnInit,  ViewChild, } from '@angular/core';
+import { AfterViewInit, Component,  OnInit,  ViewChild, } from '@angular/core';
 import { GpsDataApiService, GPSDevicesApiService, } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -16,18 +16,24 @@ import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { MatDialog } from '@angular/material/dialog';
 import { SearchGpsDataModel } from 'maark-web/src/models/search/search-gps-data.model';
 
+
 @Component({
   selector: 'app-list-gpsdata',
   templateUrl: './list-gpsData.component.html',
   styleUrl: './list-gpsData.component.scss'
 })
-export class ListGpsDataComponent extends BaseEntityListComponent<any> implements OnInit  {
-  isLoading= false; 
+export class ListGpsDataComponent extends BaseEntityListComponent<any> implements OnInit,AfterViewInit   {
+  
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
+
   @ViewChild('drawer') drawer!: MatSidenav;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
+
+  @ViewChild('mapContainer', { static: false }) mapContainer!: any;
+  map!: google.maps.Map;
+  polyline!: google.maps.Polyline;
 
   filter: SearchGpsDataModel= new SearchGpsDataModel();
   filterDescription:string[]=[];
@@ -57,6 +63,71 @@ export class ListGpsDataComponent extends BaseEntityListComponent<any> implement
         this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
       }
     });
+    this.displayModeChanged.subscribe((mode: DISPLAY_MODE) => {
+      console.log('display mode to browse');
+      if(mode=== DISPLAY_MODE.BROWSER_VIEW){
+        this.loadData();
+      }
+    });
+  }
+  ngAfterViewInit(): void {
+    this.loadMap();
+  }
+  
+  waypoints? :{lat:any, lng:any}[]=[];
+
+  loadMap(): void {
+    if (!this.mapContainer?.nativeElement) {
+      return;
+    }
+    if(!this.waypoints) return;
+    
+    this.map = new google.maps.Map(this.mapContainer.nativeElement, {
+      center: this.commonServie.getCenter(this.waypoints),
+      zoom: 15,
+    });
+    this.drawRoute();
+    this.fitBoundsToMarkers();
+  }
+
+  drawRoute(): void {
+    if(!this.waypoints) return;
+    if (this.waypoints.length < 2) return;
+    const cnt=this.waypoints.length-1;
+
+    this.polyline = new google.maps.Polyline({
+      path: this.waypoints,
+      geodesic: true,
+      strokeColor: 'blue', // Route color
+      strokeOpacity: 1.0,
+      strokeWeight: 4,
+    });
+    this.polyline.setMap(this.map);
+    
+    new google.maps.Marker({
+      position: { lat: this.waypoints[0].lat, lng: this.waypoints[0].lng },
+      map: this.map,
+      title: 'Start Point',
+      icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png',
+    });
+    new google.maps.Marker({
+      position: { lat: this.waypoints[cnt].lat, lng: this.waypoints[cnt].lng },
+      map: this.map,
+      title: 'End Point',
+      icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+    });
+  }
+
+
+
+  fitBoundsToMarkers(): void {
+    if(!this.waypoints) return;
+    if (this.waypoints.length === 0) return;
+    const bounds = new google.maps.LatLngBounds();
+    this.waypoints.forEach(location => {
+      bounds.extend(new google.maps.LatLng(location.lat, location.lng));
+    });
+    this.map.fitBounds(bounds);
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
@@ -166,11 +237,17 @@ export class ListGpsDataComponent extends BaseEntityListComponent<any> implement
       }
     });
   }
+
   reapplyDataSource(res: any): void {
-    this.snackbarService.showMessage('success',`${res.data?.resultCount} found`,"Successfully Fetched Devices");
+    this.snackbarService.showMessage('success',`${res.data?.resultCount} found`,"Successfully Fetched");
     this.entities = res.data?.result?? [];
     this.dataSourceFilteredLength = res.data?.resultCount;
+    this.waypoints = this.entities.map(({ latitude, longitude }) => ({ lat: parseFloat(latitude),lng: parseFloat(longitude) }));
+    this.loadMap();
   }
+
+  
+
   gridChange(event: PageEvent): void {
     this.setPagination(event.pageIndex+1,event.pageSize)
     this.loadData();

@@ -17,8 +17,7 @@
           Renew Management
         </h1>
       </div>
-      <div actions style="display: flex;align-items: center;">
-        
+      <div headeractions style="display: flex;align-items: center;" *ngIf="!this.isSmallScreen">
         <mat-slide-toggle labelPosition="before" [(ngModel)]="isSearchVisible"><span style="color: white !important;font-size: 12px ;">Search...</span>
         </mat-slide-toggle>&nbsp;&nbsp;
         <button mat-mini-fab *ngIf="addFlag===true">
@@ -39,11 +38,27 @@
             <mat-icon>grid_view</mat-icon>
             <span>Card View</span>
           </button>
-          <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
-            <mat-icon>travel_explore</mat-icon>
-            <span>Browse</span>
-          </button>
         </mat-menu>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag===true">
+          <mat-icon class="image-icon" matTooltip="send email">outgoing_mail</mat-icon>
+          <span>Send Email</span>
+        </button>
+        <button mat-menu-item *ngIf="addFlag===true">
+          <mat-icon class="image-icon" matTooltip="download Excel data" (click)="downloadExcel()">file_download</mat-icon>
+          <span>Download Excel</span>
+        </button>
+        <mat-divider></mat-divider>  
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+          <mat-icon>view_list</mat-icon>
+          <span>List View</span>
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+          <mat-icon>grid_view</mat-icon>
+          <span>Card View</span>
+        </button>
+        <mat-divider></mat-divider>  
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">

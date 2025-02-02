@@ -1,16 +1,20 @@
 import { Injectable } from '@angular/core';
-import { LoginRequestDto, LoginResponseDto, QueryRequestDto,  SingleResponseDto } from '@bugz-mono/shared-dtos';
+import { AuthRefreshTokenDto, LoginRequestDto, LoginResponseDto, QueryRequestDto,  SingleResponseDto, TokensDto } from '@bugz-mono/shared-dtos';
 import { AuthApiService, RolesApiService } from '@bugz-mono/shared-services';
-import { BehaviorSubject, Observable, of, tap } from 'rxjs';
+import { BehaviorSubject, finalize, Observable, of, tap } from 'rxjs';
 import { SnackbarService } from './snackbar.service';
 import { environment } from '@bugz-mono/shared-environments';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 @Injectable({
   providedIn: 'root'
 })
 export class AccountsService {
     accessToken?: string|null=null;
     refreshToken?: string|null = null;
+
+    private isRefreshing = false;
+    private refreshTokenSubject = new BehaviorSubject<any>(null);
 
     logInStream: BehaviorSubject<boolean> = new BehaviorSubject(false);
     username?='';
@@ -29,6 +33,7 @@ export class AccountsService {
     
     constructor( 
         private router: Router,
+        private http: HttpClient,
         private readonly snackbarService: SnackbarService,
         private authService : AuthApiService,
         private roleService : RolesApiService ) {
@@ -54,10 +59,10 @@ export class AccountsService {
         if(appLogo){
             this.currentLogoStream.next(`${environment.appImageUrl}`+appLogo);
         }
-        // const permissions = window.localStorage.getItem('permissions');
-        // if (permissions) {
-        //     this.permissionsStream.next(JSON.parse(permissions));
-        // }
+        const permissions = window.localStorage.getItem('permissions');
+        if (permissions) {
+            this.permissionsStream.next(JSON.parse(permissions));
+        }
         return of(null);
     }
 
@@ -85,18 +90,6 @@ export class AccountsService {
 
     async login(dto:LoginRequestDto): Promise<Observable<SingleResponseDto<LoginResponseDto>>>{
         return await this.authService.login(dto);
-        // return this.authService.login(dto).pipe(
-        //     tap((res) => {
-        //         if (res.success) {
-        //             if(res.data){
-        //                 this.RefreshMemory();
-        //                 this.resetOnLogin(res.data);
-                        
-        //             }
-        //         }
-        //         return res;
-        //     })
-        // );
     }
     RefreshMemory(){
         try {
@@ -113,7 +106,8 @@ export class AccountsService {
             console.log('refresh memory error:',error);
         }
     }
-    resetOnLogin(data:any){
+    
+    async resetOnLogin(data:any){
         console.log('login response:',data);
         if(!data) return;
         const id = data?.result?.id;
@@ -138,58 +132,73 @@ export class AccountsService {
         if(appLogo){
             window.localStorage.setItem('appLogo', appLogo);
         }
-        const authToken = data?.result?.authToken;
-        if(authToken){
-            window.localStorage.setItem('authToken', authToken);
-            this.accessToken= authToken;
+        const accessToken = data?.result?.accessToken;
+        if(accessToken){
+            window.localStorage.setItem('accessToken', accessToken);
+            this.accessToken= accessToken;
             this.refreshToken= data.result?.refreshToken;
         }
-
+        const refreshToken = data?.result?.refreshToken;
+        if(refreshToken){
+            window.localStorage.setItem('refreshToken', refreshToken);
+            this.refreshToken= data.result?.refreshToken;
+        }
         const roles = data?.result?.roleNames;
         if(roles && roles.length>0){
             window.localStorage.setItem('roles', roles[0]);
-            // this.setPermissions();
+            await this.setPermissions();
         }
     }
 
-    refreshTokens(): Observable<any>{
-        const refreshToken = localStorage.getItem('refreshToken')?? '';
-        return this.authService.refreshTokens(refreshToken).pipe(
-            tap((res) => {
-                if(res){
-                    window.localStorage.setItem('authToken', res?.accessToken);
-                    this.accessToken= res?.accessToken;
-                    this.refreshToken= res?.refreshToken;
-                }
-            })
+    // refreshTokens(){
+    //     const refreshToken = localStorage.getItem('refreshToken')?? '';
+    //     const userId = Number(localStorage.getItem('userId')); 
+    //     const dto : AuthRefreshTokenDto ={ id:userId, refreshToken :refreshToken };
+    //     return this.authService.refreshTokens(dto);
+    // }
+    refreshTokens() {
+        const apiUrl= `${environment.apiUrl}/auth`;
+        const dto={
+            id: this.getUserId(),
+            refreshToken: this.getRefreshToken()
+        }
+        return this.http.post<TokensDto>(`${apiUrl}/refresh-token`, dto).pipe(
+          tap((response) => {
+            if (response && response.accessToken && response.refreshToken) {
+              this.storeToken(response.accessToken, response.refreshToken);
+              this.refreshTokenSubject.next(response.accessToken);
+            } 
+            // else {
+            //   this.logout();
+            // }
+          }),
+          finalize(() => (this.isRefreshing = false))
         );
-    }
-    
+      }
     
     async setPermissions(){
         try {
             const queryOptions : QueryRequestDto={};
-            console.log('assigned role:',window.localStorage.getItem('roles'));
-            queryOptions.filtersJson =`[{"field":"role.RoleName","operator":"eq","value":"${window.localStorage.getItem('roles')}","combine":"and"}]`;      
-            queryOptions.joinsJson=`[{"relation":"permissions","alias":"permission","type":"left"}]`;
-            // console.log('jsonQuery:', queryOptions);
-            await this.roleService.getAll(queryOptions).subscribe({
+            const roleName =window.localStorage.getItem('roles');
+            console.log('assigned role:',roleName);
+            queryOptions.filtersJson =`[{"field":"RoleName","operator":"eq","value":"${roleName}","combine":"and"}]`;      
+            this.roleService.getAll(queryOptions).subscribe({
                 next: (res) => {
-                  if (!res.success) {
-                    return this.snackbarService.showMessage("error",res.message,);
-                  }
-                  // console.log('permissions resonse:', res);
-                  if(res.data?.result){
-                    // const strPermissions=res.data?.result[0].permissionCodes.join(',')
-                    // window.localStorage.setItem('permissions',JSON.stringify( res.data?.result[0].permissionCodes));
-                    // this.permissionsStream.next(res.data?.result[0].permissionCodes);
-                  }
+                    if (!res.success) {
+                        return this.snackbarService.showMessage("error", res.message);
+                    }
+                    console.log('permissions resonse:', res);
+                    if (res.data?.result) {
+                        const permissions = res.data?.result[0].permissionCodes;
+                        window.localStorage.setItem('permissions', JSON.stringify(permissions));
+                        this.permissionsStream.next(permissions as string[]);
+                    }
                 },
                 error: (err) => {
-                    console.log('ERR getting role permisions',err);
-                    this.snackbarService.showMessage("error",'Unable to get permissions. Maybe connectivity issues.',);
+                    console.log('ERR getting role permisions', err);
+                    this.snackbarService.showMessage("error", 'Unable to get permissions. Maybe connectivity issues.');
                 }
-              });
+            });
         } catch (error) {
             this.snackbarService.showMessage('error',error as string);
         }
@@ -198,7 +207,7 @@ export class AccountsService {
    
 
    isAuthenticated(): boolean {
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('accessToken');
     if (token) {
         return true;
     }
@@ -215,12 +224,40 @@ export class AccountsService {
     }
   }
 
-  getAccessToken(): string | null {
-    return localStorage.getItem('authToken');
-  }
 
   getAppLogo(): string | null {
     return `${environment.appImageUrl}`+ localStorage.getItem('appLogo');
+  }
+
+  logout() {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    this.userStream.next('');
+  }
+
+   storeToken(accessToken?: string, refreshToken?: string) {
+    if(accessToken)
+        localStorage.setItem('accessToken', accessToken);
+    if(refreshToken)
+    localStorage.setItem('refreshToken', refreshToken);
+  }
+
+   getUserId(): number | null {
+    const userIdString = localStorage.getItem('userId');
+    if (userIdString) {
+      const userId = Number(userIdString);
+      if (!isNaN(userId)) {
+        return userId;
+      }
+    }
+    return null; 
+  }
+   getAccessToken() {
+    return localStorage.getItem('accessToken');
+  }
+
+   getRefreshToken() {
+    return localStorage.getItem('refreshToken');
   }
 
     

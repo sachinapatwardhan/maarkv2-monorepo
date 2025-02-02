@@ -126,8 +126,8 @@ export class Tbluserinformation {
   // @Column("datetime", { name: "modifiedAt", nullable: true })
   // modifiedAt?: Date | null;
 
-  // @Column("varchar", { name: "refreshToken", nullable: true, length: 250 })
-  // refreshToken!: string | null;
+  @Column("varchar", { name: "refreshToken", nullable: true,})
+  refreshToken!: string | null;
 
   
 

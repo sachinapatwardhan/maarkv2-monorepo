@@ -29,7 +29,7 @@ export class SearchDistributorsComponent implements OnInit {
   async loadCountries(){
     this.countryService.getAll().subscribe({
       next: (res) => {
-        console.log('countries response:',res);
+        // console.log('countries response:',res);
         if (!res.success) {
           return this._snackBar.open(res.message, "Error");
         }

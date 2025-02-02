@@ -1,18 +1,18 @@
 import { NgModule } from '@angular/core';
-import { RolesComponent } from './roles.component';
+import { PermissionsComponent } from './permissions.component';
 import { RouterModule, Routes } from '@angular/router';
-import { AddEditViewRoleComponent } from './add-edit-view-role/add-edit-view-role.component';
-import { ListRolesComponent } from './list-roles/list-roles.component';
+import { AddEditViewPermissionComponent } from './add-edit-view-permission/add-edit-view-permission.component';
+import { ListPermissionsComponent } from './list-permissions/list-permissions.component';
 
 
 const routes: Routes = [
   {
-    path: '', component: RolesComponent,
+    path: '', component: PermissionsComponent,
     children: [
-      { path: 'list', component: ListRolesComponent },
-      { path: 'add', component: AddEditViewRoleComponent },
-      { path: 'edit/:id', component: AddEditViewRoleComponent, },
-      { path: 'view/:id', component: AddEditViewRoleComponent,  },
+      { path: 'list', component: ListPermissionsComponent },
+      { path: 'add', component: AddEditViewPermissionComponent },
+      { path: 'edit/:id', component: AddEditViewPermissionComponent, },
+      { path: 'view/:id', component: AddEditViewPermissionComponent,  },
     ]
   }
 ];
@@ -22,4 +22,4 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 
-export class RolesRoutingModule { }
+export class PermissionsRoutingModule { }

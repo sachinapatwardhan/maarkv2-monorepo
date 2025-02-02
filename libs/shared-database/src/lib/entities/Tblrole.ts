@@ -14,6 +14,7 @@ import { MaxLength, MinLength } from "class-validator";
 import { Tblpermission } from "./Tblpermission";
 import { Tbluserinrole } from "./Tbluserinrole";
 import { Tblrolepermission } from "./Tblrolepermission";
+import { Expose } from "class-transformer";
 
 
 @Entity("tblrole", { schema: "maarkdb" })
@@ -43,7 +44,10 @@ export class Tblrole {
   @OneToMany(() => Tblrolepermission, (rolePermission) => rolePermission.role)
   rolePermissions?: Tblrolepermission[];
   
-
+ @Expose()
+  get permissionCodes(): (string|undefined)[] {
+    return this.rolePermissions?.map((rolePermissions) =>rolePermissions?.permission?.code ) || [];
+  }
 
 
 }

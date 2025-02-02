@@ -17,16 +17,40 @@
           Alarm
         </h1>
       </div>
-      <div headeractions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon" matTooltip="export to Excel" (click)="downloadExcel()">file_download</mat-icon>
           </button>&nbsp;
-          <button mat-mini-fab *ngIf="!isSmallScreen">
-            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)" matTooltip="List View">view_list</mat-icon>
-            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)" matTooltip="Card View">grid_view</mat-icon>
-          </button>&nbsp;
+          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode">
+            <mat-icon>display_settings</mat-icon>
+          </button>
+          <mat-menu #menuDisplayMode="matMenu">
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+              <mat-icon>view_list</mat-icon>
+              <span>List View</span>
+            </button>
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+              <mat-icon>grid_view</mat-icon>
+              <span>Card View</span>
+            </button>
+          </mat-menu>
         </div>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag===true">
+            <mat-icon class="image-icon" matTooltip="export to Excel" (click)="downloadExcel()">file_download</mat-icon>
+            <span>Download Excel</span>
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+          <mat-icon>view_list</mat-icon>
+          <span>List View</span>
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+          <mat-icon>grid_view</mat-icon>
+          <span>Card View</span>
+        </button>
+        <mat-divider></mat-divider>  
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">

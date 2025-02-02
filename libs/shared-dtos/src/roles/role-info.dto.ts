@@ -14,6 +14,7 @@ export class RoleInfoDto {
     permissions?:SelectItemDto[];
     permissionCount?:number;
 
+    permissionCodes?:string[];
 
 }
 

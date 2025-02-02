@@ -1,4 +1,4 @@
-import { Directive,  OnInit } from '@angular/core';
+import { Directive,  EventEmitter,  OnInit, Output } from '@angular/core';
 import { DISPLAY_MODE } from '../common.enum';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subject, takeUntil } from 'rxjs';
@@ -6,11 +6,12 @@ import { FilterCriteria } from '@bugz-mono/shared-dtos';
 
 @Directive()
 export abstract class BaseEntityListComponent<T> implements OnInit {
+    @Output() displayModeChanged = new EventEmitter<DISPLAY_MODE>(); 
     protected breakpointObserver: BreakpointObserver; 
     private destroy$ = new Subject<void>();
     isSmallScreen = false;
     isWideScreen = false;
-  
+    isLoading= false; 
     filterParams!: FilterCriteria[];
 
     entities!: T[];
@@ -93,6 +94,7 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
           this.SHOW_BROWSER_MODE=true;
           break;  
       }
+      this.displayModeChanged.emit(this.displayMode);
     }
 
     getFilterJsonString(): string {

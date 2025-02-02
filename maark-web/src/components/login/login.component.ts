@@ -35,6 +35,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
 
   ngOnInit(): void {
     this.initLoginForm();
+    console.log('login redirect url:',this.activatedRoute.snapshot.queryParams['returnUrl']);
     this.returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'] || '/';
   }
   ngOnDestroy(): void {
@@ -63,26 +64,21 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
           if (!res.success) {
             return this.snackbarService.showMessage('warning', res.message);
           }
-          // this.accountsService.RefreshMemory();
+          this.accountsService.RefreshMemory();
           this.accountsService.resetOnLogin(res.data);
+          console.log('return url:', this.returnUrl);
+          if(this.returnUrl.length>1){
+            this.router.navigateByUrl(this.returnUrl);
+          }
+          else{
+            this.goToHome();  
+          }
         },
         complete: () => {
-          this.router.navigate(['pages/home']);
+          
          }
       });
-      // this.accountsService.login(dto).subscribe({
-      //   next: (res : SingleResponseDto<LoginResponseDto>) => {
-      //     if (!res.success) {
-      //       return this.snackbarService.showMessage('warning',res.message,);
-      //     }
-      //     this.accountsService.RefreshMemory();
-      //     this.accountsService.resetOnLogin(res.data);
-      //     return this.router.navigate(['pages/home']);
-      //   },
-      //   error: (err) => {
-      //     this.snackbarService.showMessage("info",'Unable to get users.',err.message );
-      //   }
-      // });  
+      
     } catch (error) {
       this.snackbarService.showMessage("error",error as string, );
     }

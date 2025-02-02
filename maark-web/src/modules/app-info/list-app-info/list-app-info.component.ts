@@ -23,7 +23,6 @@ import { environment } from '@bugz-mono/shared-environments';
 })
 export class ListAppInfoComponent extends BaseEntityListComponent<AppInfoSummaryDto> implements OnInit  {
   appImageUrl = environment.appImageUrl;
-  isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   @ViewChild('drawer') drawer!: MatSidenav;
@@ -170,7 +169,7 @@ export class ListAppInfoComponent extends BaseEntityListComponent<AppInfoSummary
     this.isLoading = true;
     this.appInfoService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('Apps response:',res);
+        // console.log('Apps response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }

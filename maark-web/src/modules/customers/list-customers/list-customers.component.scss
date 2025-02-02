@@ -1,16 +1,5 @@
 @use '@angular/material' as mat;
 
-// .card-content {
-//   display: flex;
-//   flex-direction: column;
-//   height: 100%; /* Ensure the height matches the card content's height */
-// }
-
-// .drawer-container {
-//   display: flex;
-//   flex: 1; /* Make it grow to fill the available space */
-//   height: 100%; /* Fill the full height of the parent */
-// }
 
 .drawer-content {
   flex: 1; /* Allow main content to grow */

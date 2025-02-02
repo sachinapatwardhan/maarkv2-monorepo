@@ -23,7 +23,6 @@ import { start } from 'repl';
   styleUrl: './list-alarms.component.scss'
 })
 export class ListAlarmsComponent extends BaseEntityListComponent<any> implements OnInit  {
-  isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   showDetails = true;

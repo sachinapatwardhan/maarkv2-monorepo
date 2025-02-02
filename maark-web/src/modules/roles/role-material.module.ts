@@ -29,9 +29,44 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatStepperModule} from '@angular/material/stepper';
 import {MatChipsModule} from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 @NgModule({
+  imports: [
+    MatBadgeModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatCardModule,
+    MatCheckboxModule,
+    MatChipsModule,
+    MatDatepickerModule,
+    MatDialogModule,
+    MatDividerModule,
+    MatGridListModule,
+    MatIconModule,
+    MatInputModule,
+    MatListModule,
+    MatSelectModule,
+    MatTableModule,
+    MatTabsModule,
+    MatToolbarModule,
+    MatFormFieldModule,
+    MatMenuModule,
+    MatGridListModule,
+    MatPaginatorModule,
+    MatExpansionModule,
+    MatSnackBarModule,
+    MatSidenavModule,
+    MatSortModule,
+    MatBottomSheetModule,
+    MatSlideToggleModule,
+    MatTooltipModule,
+    MatRadioModule,
+    MatStepperModule,
+    MatChipsModule,
+    MatProgressSpinnerModule
+  ],
   exports: [
     MatBadgeModule,
     MatButtonModule,
@@ -64,11 +99,10 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     MatRadioModule,
     MatStepperModule,
     MatChipsModule,
-    MatAutocompleteModule
-  
+    MatProgressSpinnerModule
   ],
   providers: [
-    
+  
   ]
 })
 export class RoleMaterialModule { }

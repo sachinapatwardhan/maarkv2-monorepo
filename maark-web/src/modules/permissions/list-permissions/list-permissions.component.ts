@@ -1,6 +1,6 @@
 import { Component,  OnInit,  ViewChild, } from '@angular/core';
 import { SearchUserModel, } from '../../../models/search/search-user.model';
-import { RolesApiService, UsersApiService } from '@bugz-mono/shared-services';
+import { PermisionsApiService, RolesApiService, UsersApiService } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,29 +11,30 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { SnackbarService } from '../../../services/snackbar.service';
 import { AccountsService } from '../../../services/account.service';
 import { CommonService } from '../../../services/common.service';
+import { SearchPermissionModel } from '../../../models/search/search-permission.model';
 @Component({
-  selector: 'app-list-roles',
-  templateUrl: './list-roles.component.html',
-  styleUrl: './list-roles.component.scss'
+  selector: 'app-list-permissions',
+  templateUrl: './list-permissions.component.html',
+  styleUrl: './list-permissions.component.scss'
 })
-export class ListRolesComponent extends BaseEntityListComponent<any> implements OnInit  {
+export class ListPermissionsComponent extends BaseEntityListComponent<any> implements OnInit  {
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
 
-  filter: SearchUserModel= new SearchUserModel();
+  filter: SearchPermissionModel= new SearchPermissionModel();
   filterDescription:string[]=[];
   queryOptions : QueryRequestDto={};
   viewRolesFlag=false;
   
   constructor(
-    breakpointObserver: BreakpointObserver,
-    private readonly commonServie: CommonService,
-    private readonly rolesService: RolesApiService,
     private router: Router,
     private route: ActivatedRoute,
+    breakpointObserver: BreakpointObserver,
+    private readonly commonServie: CommonService,
+    private readonly permissionsService: PermisionsApiService,
     private accountService: AccountsService,
     private snackbarService : SnackbarService
   ){
@@ -43,7 +44,7 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
     
     super.ngOnInit();
     this.showContent=true;
-    this.displayedColumns=['id','name','description','country','userCount','permissionCount','action'];
+    this.displayedColumns=['id','code','description','roleNames','action'];
     this.loadData();
 
     this.accountService.permissionsStream.subscribe(res=>{
@@ -71,8 +72,8 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
   
   async generateDescription(){
     this.filterDescription=[];
-    if(this.filter.role && this.filter.role.length>0 ){
-      this.filterDescription.push(`role: '${this.filter?.roleNames}'`);
+    if(this.filter.name && this.filter.name.length>0 ){
+      this.filterDescription.push(`permission: '${this.filter?.name}'`);
     }
     return; 
   }
@@ -81,7 +82,7 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
     if (index >= 0) {
       const col = this.filterDescription[index].split(' ')[0];
       switch(col){
-        case "role:": this.filter.roleNames=""; break;
+        case "code:": this.filter.name=""; break;
         default: return;
       }
       this.paginator.firstPage();
@@ -89,7 +90,7 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
       this.loadData();
     }
   }
-  async onFilterChangeTriggered(updateFilter:SearchUserModel){
+  async onFilterChangeTriggered(updateFilter:SearchPermissionModel){
     if(updateFilter.close){
       this.panel?.toggle();
     }
@@ -107,40 +108,16 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
       return;
     }
     if(this.filter.name && this.filter.name.length>0){
-      searchNameJson =`{"field":"username","operator":"like","value":"${this.filter.name}","combine":"${this.commonServie.combineAndOr(this.filter.andName)}"}`;
+      searchNameJson =`{"field":"code","operator":"like","value":"${this.filter.name}","combine":"${this.commonServie.combineAndOr(this.filter.andName)}"}`;
     }
-    let searchEmailJson='';
-    if(this.filter.email && this.filter.email.length>0){
-      searchEmailJson=`{"field":"email","operator":"like","value":"${this.filter.email}","combine":"${this.commonServie.combineAndOr(this.filter.andEmail)}"}`;
-    }
-    let searchProfileNameJson='';
-    if(this.filter.profileName && this.filter.profileName.length>0){
-      searchProfileNameJson=`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonServie.combineAndOr(this.filter.andprofileName)}"}`;
-    }
-    let searchRoleJson='';
-    if(this.filter.role && this.filter.role.length>0){
-      searchRoleJson =`{"field":"roles.id","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
-    }
-    
-    let searchGenderJson='';
-    if(this.filter.gender && this.filter.gender.length>0){
-      searchGenderJson =`{"field":"gender","operator":"like","value":"${this.filter.gender}","combine":"${this.commonServie.combineAndOr(this.filter.andGender)}"}`;
-    }
-    let searchCountryJson='';
-    if(this.filter.country && this.filter.country.length>0){
-      searchCountryJson =`{"field":"country","operator":"like","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
-    }
-  
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchNameJson)}]`;
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    
-   
   }
   
   async loadData() {
     await this.generateQueryOptions();
-    // console.log('JSON:',this.queryOptions)
-    this.rolesService.getAll(this.queryOptions).subscribe({
+    this.isLoading = true;
+    this.permissionsService.getAll(this.queryOptions).subscribe({
       next: (res) => {
         console.log('roles response:',res);
         if (!res.success) {
@@ -151,7 +128,15 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
       error: (err) => {
         this.snackbarService.showMessage("error", err as string);
       },
+      complete: () => {
+        this.isLoading=false;
+       }
     });
+  }
+
+  onRowClick(row:any): void {
+    console.log('selected row:',row);
+    this.router.navigate([`pages/permissions/edit`, row.id]);
   }
 
   reapplyDataSource(res: any): void {
@@ -168,9 +153,9 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
   
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
-      case ACTION_MODE.ADD: this.router.navigate([`pages/roles/${mode}`]); break;
-      case ACTION_MODE.EDIT: this.router.navigate([`pages/roles/${mode}`, id]); break;
-      case ACTION_MODE.VIEW: this.router.navigate([`pages/roles/${mode}`, id]); break;
+      case ACTION_MODE.ADD: this.router.navigate([`pages/permissions/${mode}`]); break;
+      case ACTION_MODE.EDIT: this.router.navigate([`pages/permissions/${mode}`, id]); break;
+      case ACTION_MODE.VIEW: this.router.navigate([`pages/permissions/${mode}`, id]); break;
       case ACTION_MODE.DELETE: break;
     }
   }

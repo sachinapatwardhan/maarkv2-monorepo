@@ -1,6 +1,7 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tblappinfo } from "./Tblappinfo";
+import { Expose } from "class-transformer";
 
 @Index("DeviceIdIdx", ["deviceId"], {})
 @Entity("tbllicencemanager", { schema: "maarkdb" })
@@ -14,14 +15,11 @@ export class Tbllicencemanager {
   @Column("varchar", { name: "LicenceNo", nullable: true, length: 200 })
   licenceNo?: string | null;
 
-  @Column("varchar", { name: "DeviceId", nullable: true, length: 200 })
+  @Column("varchar", { name: "DeviceId", nullable: true})
   deviceId?: string | null;
 
-  @Column("int", { name: "idDevice", nullable: true })
-  idDevice?: number | null;
-
   @ManyToOne(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.licences)
-  @JoinColumn({ name: "idDevice", referencedColumnName: "id" })
+  @JoinColumn([{ name: "DeviceId", referencedColumnName: "deviceId"}])
   gpsDevice?: Tblgpsdevice;
 
   @Column("datetime", { name: "ExpiryDate", nullable: true })
@@ -49,6 +47,7 @@ export class Tbllicencemanager {
   @Column("varchar", { name: "LicenceType", nullable: true, length: 100 })
   licenceType?: string | null;
 
+  @Expose()
   get daysToExpire(): string {
     const today = new Date();
     if(this.expiryDate){
@@ -57,6 +56,8 @@ export class Tbllicencemanager {
     }
     return "undefined";
   }
+
+  @Expose()
   get licenceStatus(): string {
     const today = new Date();
     if(this.expiryDate){

@@ -177,6 +177,17 @@ export class SideNavComponent implements OnInit  {
       return;
     }
   }
-
+  
+  async goToPermissionsList() {
+    try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
+      return this.router.navigate(['pages/permissions/list']);  
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
   
 }

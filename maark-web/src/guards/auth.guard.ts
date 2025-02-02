@@ -14,13 +14,12 @@ export class AuthGuard implements CanActivate {
     next: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): Observable<boolean> | Promise<boolean> | boolean {
-    // Check if the token exists and is valid
     if (this.accountService.isAuthenticated()) {
-      return true; // Allow access to the route
+      return true; 
     } else {
-      // If not authenticated, redirect to login page
-      this.router.navigate(['/login', { queryParams: { returnUrl: state.url } }]);
+      this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
       return false;
     }
   }
+
 }

@@ -26,7 +26,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
 
-  isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   showDetails = true;

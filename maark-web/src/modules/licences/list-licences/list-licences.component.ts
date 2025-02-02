@@ -22,7 +22,6 @@ import { RenewLicencesDialogComponent } from '../renew-licences-dialog/renew-lic
   styleUrl: './list-licences.component.scss'
 })
 export class ListLicencesComponent extends BaseEntityListComponent<any> implements OnInit  {
-  isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   @ViewChild('drawer') drawer!: MatSidenav;

@@ -1,5 +1,5 @@
 import { LoginRequestDto, LoginResponseDto, SingleResponseDto } from '@bugz-mono/shared-dtos';
-import { Injectable, Logger, } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException, } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { Tbluserinformation } from '@bugz-mono/shared-database';
@@ -15,19 +15,19 @@ export class AuthService {
 
     }
   
-  async generateTokens(user: Tbluserinformation) {
-      const jwtExpiration = this.configService.get<string>('JWT_EXPIRATION', '1h');
+  async generateTokens(userId: number, userName:string) {
+      const jwtExpiration = this.configService.get<string>('JWT_EXPIRATION', '15m');
       if (!jwtExpiration || (!isNaN(Number(jwtExpiration)) && Number(jwtExpiration) <= 0)) {
           throw new Error(`Invalid JWT_EXPIRATION value: ${jwtExpiration}`);
       }
-      const refreshExpiration = this.configService.get<string>('JWT_EXPIRATION', '1h');
+      const refreshExpiration = this.configService.get<string>('JWT_EXPIRATION', '7d');
       if (!refreshExpiration || (!isNaN(Number(refreshExpiration)) && Number(refreshExpiration) <= 0)) {
         throw new Error(`Invalid JWT_REFRESH_EXPIRATION value: ${jwtExpiration}`);
       }
 
-      const payload = { sub: user.id, username: user.username };
+      const payload = { sub: userId, username: userName};
       this.logger.error('expiration:', this.configService.get<string>('JWT_EXPIRATION'))
-      const authToken = this.jwtService.sign(payload, {
+      const accessToken = this.jwtService.sign(payload, {
         secret: this.configService.get<string>('JWT_SECRET'), 
         expiresIn: jwtExpiration,
       });
@@ -37,7 +37,7 @@ export class AuthService {
         expiresIn: refreshExpiration
       });
       
-      return { authToken, refreshToken };  
+      return { accessToken, refreshToken };  
   }
 
   async validateToken(token: string) {
@@ -53,9 +53,13 @@ export class AuthService {
           message: 'Login Fail. Invalid Username/email or Password'
         };
       }
-      const { authToken, refreshToken } = await this.generateTokens(user);
-      return { success:true, message: 'Login Success', 
-        data: { result: {
+      const { accessToken, refreshToken } = await this.generateTokens(user.id , user.username);
+      await this.userService.updateRefreshToken(user.id, refreshToken);
+      return { 
+        success:true, 
+        message: 'Login Success', 
+        data: { 
+          result: {
           id: user.id,
           email: user.email,
           idApp:user.idApp,
@@ -63,19 +67,28 @@ export class AuthService {
           username: user.username,
           profileName: user.profileName,
           roleNames: user.roleNames,
-          authToken: authToken,
+          accessToken: accessToken,
           refreshToken: refreshToken
-        } } 
+          } 
+        } 
       };
-
-      
     } catch (error) {
       return {
         success:false,
         message: `Login Failed. ${error}`,
       };
     }
-    
+  }
+  async refreshToken(userId: number,  refreshToken: string) {
+    const found= await this.userService.getOne({id:userId});
+    if(found.success){
+      const isMatch = await this.userService.validateRefreshToken(userId,refreshToken);
+      if(isMatch){
+        const tokens  = await this.generateTokens(found.data?.result.id, found.data?.result.username);
+        await this.userService.updateRefreshToken(userId, tokens.refreshToken);
+        return tokens;
+      }
+    }
   }
 
   async validateUser(dto: LoginRequestDto): Promise<any> {
@@ -85,6 +98,8 @@ export class AuthService {
     }
     return null;
   }
+
+  
  
 
 }

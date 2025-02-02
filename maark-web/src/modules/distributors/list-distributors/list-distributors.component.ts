@@ -23,7 +23,6 @@ import { SearchDistributorModel } from 'maark-web/src/models/search/search-distr
   styleUrl: './list-distributors.component.scss'
 })
 export class ListDistributorsComponent extends BaseEntityListComponent<any> implements OnInit  {
-  isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   showDetails = true;

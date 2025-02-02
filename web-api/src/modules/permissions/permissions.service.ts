@@ -67,11 +67,9 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
         group: entity.groupName,
         roleCount: entity?.permissionRoles.length,
         roles: entity.permissionRoles.map((permissionRole) => pick(permissionRole.role, ['id','roleName'])),
+        // roleNames:entity.roleNames
       };
-      // permission.roles = entity.permissionRoles.map(permissionRole => ({
-      //   id: permissionRole.roleId, 
-      //   name: permissionRole.role?.roleName, 
-      // }));
+      
       
       return {
         success: true,
@@ -90,31 +88,32 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
 
   async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
       try {
-
         const queryBuilder = this.permissionRepository.createQueryBuilder(this.alias)
           .leftJoinAndSelect(`${this.alias}.permissionRoles`, 'permissionRoles')
           .leftJoinAndSelect(`permissionRoles.role`, 'role')
-          
+          .orderBy(`${this.alias}.code`, 'ASC');
+        
         const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
         this.applyFilters(queryBuilder,this.alias,filters);
         const total = await queryBuilder.getCount(); 
-        this.logger.error('found roles:', total);
+        this.logger.error('found permissions:', total);
         const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:50};
         this.applyPagination(queryBuilder,pagination);
         const result= await queryBuilder.getMany();
 
-        const roles = await result.map(entity => {
-          return {
-            id: entity.id,
-            code: entity.code,
-            description: entity.description,
-            group: entity.groupName,
-            roleCount: entity?.permissionRoles.length,
-            roles: entity.permissionRoles.map((permissionRole) => pick(permissionRole.role, ['id','roleName'])),
-          };
-        });
+        // const permissions = await result.map(entity => {
+        //   return {
+        //     id: entity.id,
+        //     code: entity.code,
+        //     description: entity.description,
+        //     group: entity.groupName,
+        //     roleCount: entity?.permissionRoles.length,
+        //     roles: entity.permissionRoles.map((permissionRole) => pick(permissionRole.role, ['id','roleName'])),
+        //     roleNames:entity.roleNames,
+        //   };
+        // });
 
-        return {result:roles, total }
+        return {result:result, total }
         
       } catch (error) {
         this.logger.error('getAll=>', error);
@@ -125,8 +124,8 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
 
       const result = await this.permissionRepository
           .createQueryBuilder(this.alias)
-          .orderBy(`${this.alias}.code`, 'ASC') 
           .getMany();
+          // .orderBy(`${this.alias}.code`, 'ASC') 
       const listPermissions = result.map(entity => {
         return {
           id: entity.id,

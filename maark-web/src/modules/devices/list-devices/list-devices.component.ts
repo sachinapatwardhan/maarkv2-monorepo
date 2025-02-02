@@ -21,7 +21,6 @@ import { ExcelImportDialogComponent } from '../excel-import-dialog/excel-import-
   styleUrl: './list-devices.component.scss'
 })
 export class ListDevicesComponent extends BaseEntityListComponent<any> implements OnInit  {
-  isLoading= false; 
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
   @ViewChild('drawer') drawer!: MatSidenav;

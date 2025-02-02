@@ -1,9 +1,8 @@
-import { Body,Controller,Get,Logger,Post, UseGuards,Request } from '@nestjs/common';
+import { Body,Controller,Get,Logger,Post, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginRequestDto,  LoginResponseDto,  SingleResponseDto } from '@bugz-mono/shared-dtos';
+import { AuthRefreshTokenDto, LoginRequestDto,  LoginResponseDto,  SingleResponseDto } from '@bugz-mono/shared-dtos';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-
-  
+import { Request } from 'express';
   @Controller('auth')
   export class AuthController {
     private readonly logger = new Logger(AuthController.name);
@@ -20,23 +19,16 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
       return await this.authService.login(dto);
     }
    
-    // @Post('refreshTokens')
-    // async refreshTokens( @Req() req: Request, @Body() dto: AuthRefreshTokensDto,): Promise<SingleResponseDto<{accessToken: string;}>> {
-    //   const jwtToken = extractJwtFromAuthHeader(req.get('Authorization'));
-    //   const accessToken = await this.authService.refreshTokens({ jwtToken: jwtToken, dto: dto, });
-  
-    //   return {
-    //     success: true,
-    //     message: 'Tokens refreshed.',
-    //     data: {
-    //       accessToken: accessToken,
-    //     },
-    //   };
-    // }
+
+  @Post('refresh-token')
+  async refreshToken(@Body() dto: AuthRefreshTokenDto) {
+    console.log('');
+    return this.authService.refreshToken(dto.id, dto.refreshToken);
+  }
     
     @UseGuards(JwtAuthGuard)
     @Get('profile')
-    getProfile(@Request() req) {
+    getProfile(@Req() req) {
         return req.user;
     }
 

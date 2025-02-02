@@ -26,7 +26,7 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager>{
     super(licenceRepository);
   }
 
-  async getAllLicences(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
+  async getAllLicences(filtersJson?: string, paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
       try {
 
         const queryBuilder = this.licenceRepository.createQueryBuilder(this.alias)
@@ -145,8 +145,8 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager>{
       this.autoFitColumns(worksheet, licences);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'GPS Devices');
-      const directoryPath = join(__dirname, 'downloads');
-      const filePath = join(directoryPath, generateRandomFileName('xlsx'));
+       const directoryPath = join(__dirname, 'downloads');
+       const filePath = join(directoryPath, generateRandomFileName('xlsx'));
       const fs = require('fs');
       if (!fs.existsSync(directoryPath)) {
         fs.mkdirSync(directoryPath);

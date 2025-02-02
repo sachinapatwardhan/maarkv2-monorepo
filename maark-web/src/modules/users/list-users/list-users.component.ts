@@ -44,7 +44,6 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     super.ngOnInit();
     this.showContent=true;
     this.displayedColumns=['id','username','email','phone','profileName','roleNames','gender','country','action'];
-    // "id","username","email","profileName","gender","country","roleNames"
     this.loadData();
     this.accountService.permissionsStream.subscribe(res=>{
       if(res){
@@ -99,7 +98,10 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     this.setPagination(1,this.pageSize);
     this.loadData();
   }
-
+  onRowClick(row:any): void {
+    console.log('selected row:',row);
+    this.router.navigate([`pages/users/edit`, row.id]);
+  }
 
   async generateQueryOptions(){
     let searchNameJson='';

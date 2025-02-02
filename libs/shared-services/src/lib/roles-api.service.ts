@@ -26,6 +26,7 @@ export class RolesApiService {
     }
   }
 
+  
   getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<RoleInfoDto>> {
     let params = new HttpParams();
     if (queryOptions?.filtersJson) {
