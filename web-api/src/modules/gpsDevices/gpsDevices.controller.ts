@@ -49,12 +49,12 @@ export class GpsDevicesController {
   async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('sort') sortJson?: string,): Promise<MultiResponseDto<any>> {
     try {
 
-      const {devices,total} = await this.devicesService.getAll(filtersJson, paginationJson,sortJson);
+      const {result,total} = await this.devicesService.getAll(filtersJson, paginationJson,sortJson);
       return {
         success: true,
         message: 'Device(s) found.',
         data: {
-          result: devices,
+          result: result,
           resultCount: total,
         },
       };  

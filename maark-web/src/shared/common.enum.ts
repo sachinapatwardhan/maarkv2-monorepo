@@ -47,10 +47,21 @@ export enum ACTION_MODE {
     PLATFORM_SIM='Platform + Sim',
     PLATFORM='Platform',
   }
+
   export enum LICENCE_RENEWAL_TYPE{
     YEARLY='Yearly',
     MONTHLY='Monthly',
   }
+
+  export enum ASSIGN_DEVICE_TYPE {
+    NONE='',
+    AGENT='agent',
+    DISTRIBUTOR='distributor',
+    RETAILER='retailer',
+    LICENCE='licence'
+
+  }
+
   
 
 

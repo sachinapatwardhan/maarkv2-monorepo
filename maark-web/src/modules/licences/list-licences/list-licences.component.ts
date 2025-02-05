@@ -95,6 +95,7 @@ export class ListLicencesComponent extends BaseEntityListComponent<any> implemen
     if(this.filter.distributor && this.filter.distributor.length>0){
       searchDistributorsJson =`{"field":"distributor.id","operator":"in","value":"${this.filter.distributor}","combine":"and"}`;
     }
+    
     this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchUserJson,searchDistributorsJson)}]`;
 
     // this.queryOptions.sortJson ='[{"field":"expiryDate","order":"DESC"}]';

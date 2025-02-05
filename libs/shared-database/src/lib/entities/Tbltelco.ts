@@ -22,6 +22,12 @@ export class Tbltelco {
   @Column("varchar", { name: "ModifiedBy", nullable: true, length: 45 })
   modifiedBy?: string | null;
 
+  @Column("varchar", { name: "ApiKey", nullable: true, length: 250 })
+  apiKey?: string | null;
+
+  @Column("varchar", { name: "SubscriptionPackage", nullable: true, length: 45 })
+  subscriptionPackage?: string | null;
+
   @OneToMany(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.telCo)
   tblgpsdevices?: Tblgpsdevice[];
 

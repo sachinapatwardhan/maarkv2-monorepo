@@ -13,14 +13,14 @@
         </button>
       </mat-card-content>
       <mat-accordion>
-        <mat-expansion-panel [expanded]="step() === 0" (opened)="setStep(0)">
+        <mat-expansion-panel [expanded]="step() === 0" (opened)="setStep(0)" *ngIf="hasPermission('HC_CARGO.PARENT_MENU')">
           <mat-expansion-panel-header class="w-100" >
             <mat-panel-title>
               HC CARGO
             </mat-panel-title>
           </mat-expansion-panel-header>
           <div style="display: flex; flex-direction: column; gap: 5px;">
-            <button mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToCustomersList()" *ngIf="hasPermission('CUSTOMER.MENU')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Customers</span><mat-icon >person</mat-icon> 
             </button>
             <button mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
@@ -85,7 +85,7 @@
             <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Service Type</span><mat-icon matListItemIcon>miscellaneous_services</mat-icon> 
             </button>
-            <button disabled="true" mat-raised-button (click)="goToDevicesList()" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToTelCompanyList()" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Telephone Company</span>  <mat-icon matListItemIcon>ring_volume</mat-icon> 
             </button>
             <button mat-raised-button (click)="goToAppInfoList()" class="w-100" style="display: flex;justify-content: space-between;">
@@ -167,20 +167,20 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
           <div style="display: flex; flex-direction: column; gap: 5px;">
-            <button disabled="true" mat-raised-button (click)="goToUsersList()" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToAssignDevices('agent')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Assign Device</span>  <mat-icon matListItemIcon>assignment</mat-icon> 
             </button>
-            <button disabled="true" mat-raised-button (click)="goToCustomersList()" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToAssignDevices('licence')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Assign Licence</span><mat-icon >assignment</mat-icon> 
             </button>
-            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToAssignDevices('retailer')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Assign Retailer</span><mat-icon matListItemIcon>assignment</mat-icon> 
             </button>
-            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
-              <span>Assign Agent Retailer</span><mat-icon matListItemIcon>assignment</mat-icon> 
-            </button>
-            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToAssignDevices('distributor')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Assign Distributor</span><mat-icon matListItemIcon>assignment</mat-icon> 
+            </button>
+            <button mat-raised-button (click)="goToAssignDevices('agent-retailer')" class="w-100" style="display: flex;justify-content: space-between;">
+              <span>Assign Agent Retailer</span><mat-icon matListItemIcon>assignment</mat-icon> 
             </button>
             <mat-divider></mat-divider>
             <button disabled="true" mat-raised-button (click)="goToVehiclesList()" class="w-100" style="display: flex;justify-content: space-between;">

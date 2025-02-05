@@ -44,10 +44,10 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   initLoginForm(): void {
     // another user: tthtrd@yahoo.com pwd: tth0123353821
     this.frmLogin = this.formBuilder.group({
-      username: ['tthtrd@yahoo.com', [Validators.required]],
-      password: ['tth0123353821', [Validators.required]],
-      // username: ['sachin.a.patwardhan@gmail.com', [Validators.required]],
-      // password: ['L2w3Rz', [Validators.required]],
+      // username: ['tthtrd@yahoo.com', [Validators.required]],
+      // password: ['tth0123353821', [Validators.required]],
+      username: ['sachin.a.patwardhan@gmail.com', [Validators.required]],
+      password: ['L2w3Rz', [Validators.required]],
       shouldRemember: [true, [Validators.required]],
       reset: false,
     });

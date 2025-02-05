@@ -121,7 +121,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     }
     let searchRoleJson='';
     if(this.filter.role && this.filter.role.length>0){
-      searchRoleJson =`{"field":"roles.id","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
+      searchRoleJson =`{"field":"userRoles.roleId","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
     }
     
     let searchGenderJson='';
@@ -136,7 +136,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
     // this.queryOptions.sortJson ='[{"field":"username","order":"ASC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    this.queryOptions.joinsJson=`[{"relation":"tblroles","alias":"role","type":"left"}]`;
+    // this.queryOptions.joinsJson=`[{"relation":"tblroles","alias":"role","type":"left"}]`;
    
   }
   

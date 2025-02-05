@@ -18,17 +18,24 @@ CREATE TABLE IF NOT EXISTS `tblrolepermission` (
   KEY `permission_id` (`permissionId`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8;
 
--- CREATE TABLE FOR DELETED USERS HAVING NO APP
-CREATE TABLE user_without_app AS 
-select a.*
-from tbluserinformation A 
-left join tbluserinrole B on a.id=B.userID
-left join tblrole C on B.roleid=C.id
-where B.roleid=3 and (a.idApp is null OR A.idApp=0);
+ALTER TABLE `maarkdb`.`tbltelco` 
+ADD COLUMN `apikey` VARCHAR(250) NULL DEFAULT NULL AFTER `ModifiedBy`,
+ADD COLUMN `SubscriptionPackage` VARCHAR(50) NULL DEFAULT NULL AFTER `apikey`;
 
--- DELETE USERS WITHOUT APP FROM USERINTROLE AND USERINFORMATION
-DELETE FROM tbluserinrole WHERE userId in (select id from user_without_app);
-DELETE FROM tbluserinformation WHERE ID in (select id from user_without_app);
+
+
+
+-- -- CREATE TABLE FOR DELETED USERS HAVING NO APP
+-- CREATE TABLE user_without_app AS 
+-- select a.*
+-- from tbluserinformation A 
+-- left join tbluserinrole B on a.id=B.userID
+-- left join tblrole C on B.roleid=C.id
+-- where B.roleid=3 and (a.idApp is null OR A.idApp=0);
+
+-- -- DELETE USERS WITHOUT APP FROM USERINTROLE AND USERINFORMATION
+-- DELETE FROM tbluserinrole WHERE userId in (select id from user_without_app);
+-- DELETE FROM tbluserinformation WHERE ID in (select id from user_without_app);
 
 
 

@@ -44,7 +44,7 @@ export class AccountsService {
     }
 
     init(){
-        this.currentTheme='indigo-pink';
+        this.currentTheme='deeppurple-amber';
         this.currentThemeStream?.next(this.currentTheme);
         this.accessToken = window.localStorage.getItem('accessToken');
         this.refreshToken = window.localStorage.getItem('refreshToken');
@@ -149,13 +149,6 @@ export class AccountsService {
             await this.setPermissions();
         }
     }
-
-    // refreshTokens(){
-    //     const refreshToken = localStorage.getItem('refreshToken')?? '';
-    //     const userId = Number(localStorage.getItem('userId')); 
-    //     const dto : AuthRefreshTokenDto ={ id:userId, refreshToken :refreshToken };
-    //     return this.authService.refreshTokens(dto);
-    // }
     refreshTokens() {
         const apiUrl= `${environment.apiUrl}/auth`;
         const dto={

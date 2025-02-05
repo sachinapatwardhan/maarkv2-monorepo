@@ -1,0 +1,17 @@
+.responsive-image {
+    padding: 1px;
+    width: 100%; /* Let the browser adjust the width based on aspect ratio */
+    object-fit: contain; /* Maintain aspect ratio, showing the full image */
+    border-radius: 5px; /* Optional: Rounded corners */
+  }
+
+  .search-option {
+    padding: 0;
+    background-color: #f9f9f9;
+  }
+  
+  .search-option input {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+  }

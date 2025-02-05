@@ -60,7 +60,7 @@ import { GpsDataModule } from '../modules/gpsData/gpsData.module';
       serveRoot: '/uploads', // accessible at /uploads
       },
       {
-        rootPath: path.join(__dirname, 'MediaUploads'), // serve the 'uploads' folder statically
+        rootPath: path.join(__dirname, 'MediaUploads'), // serve the 'MediaUploads' folder statically
         serveRoot: '/MediaUploads', 
         serveStaticOptions: {
           index: false, // Disable default index.html

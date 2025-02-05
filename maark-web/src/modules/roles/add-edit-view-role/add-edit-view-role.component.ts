@@ -254,7 +254,8 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
             this.snackbarService.showMessage('warning',"Update Role failed",res.message);
             return;
           }
-          console.log('create response:', res.data?.result);
+          // console.log('create response:', res.data?.result);
+          this.LoadData();
           this.snackbarService.showMessage('success',"Success",`updated role ${this.roleForm.value.name}`);
         },
         error: (err) => {

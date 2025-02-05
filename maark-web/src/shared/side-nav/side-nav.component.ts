@@ -20,15 +20,12 @@ export class SideNavComponent implements OnInit  {
   setStep(index: number) {
     this.step.set(index);
   }
-
   nextStep() {
     this.step.update(i => i + 1);
   }
-
   prevStep() {
     this.step.update(i => i - 1);
   }
-
   constructor(
     private observer: BreakpointObserver, 
     private router: Router,
@@ -54,7 +51,9 @@ export class SideNavComponent implements OnInit  {
       this.imageLogo=img;
     });
     this.accountService.init().subscribe();
-    
+  }
+ hasPermission(code:string):boolean{
+    return this.accountService.hasPermission(code);
   }
   async goToHome() {
     if(this.isMobile){
@@ -86,6 +85,7 @@ export class SideNavComponent implements OnInit  {
     }
     return this.router.navigate(['pages/roles/list']);
   }
+
 
   async goToDevicesList() {
     try {
@@ -189,5 +189,31 @@ export class SideNavComponent implements OnInit  {
       return;
     }
   }
+  async goToAssignDevices(type:string){
+    try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
+      const routePath=`pages/assign-device/${type}`;
+      return this.router.navigate([routePath]);  
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
+  
+  async goToTelCompanyList(){
+    try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
+      const routePath=`pages/telco/list`;
+      return this.router.navigate([routePath]);  
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
+
   
 }

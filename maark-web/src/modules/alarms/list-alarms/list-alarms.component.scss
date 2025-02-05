@@ -1,17 +1,5 @@
 @use '@angular/material' as mat;
 
-// .card-content {
-//   display: flex;
-//   flex-direction: column;
-//   height: 100%; /* Ensure the height matches the card content's height */
-// }
-
-// .drawer-container {
-//   display: flex;
-//   flex: 1; /* Make it grow to fill the available space */
-//   height: 100%; /* Fill the full height of the parent */
-// }
-
 .drawer-content {
   flex: 1; /* Allow main content to grow */
   padding: 0px; /* Optional padding for content */
@@ -91,7 +79,12 @@
   background-color: rgba(0, 0, 0, 0.1);
   cursor: pointer;
 }
-
+.V{
+  color: orangered !important;
+}
+.A{
+  color: blue !important;
+}
 /* Hover Info Styling */
 .hover-info {
   position: absolute;
@@ -135,4 +128,32 @@
     width: 384px;
     max-width: 384px;
     margin:auto;
+  }
+  .card-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px; /* Space between cards */
+    padding: 8px;
+  }
+  .card {
+    width: 100%; /* Default full width */
+    max-width: 350px; /* Prevents excessive stretching */
+    flex: 1 1 calc(33.333% - 16px); /* 3 cards per row on large screens */
+  }
+  .card-listitem {
+    padding: 0px !important;
+    max-height: 36px;
+    background: white;
+  }
+  @media (max-width: 768px) {
+    .card {
+      flex: 1 1 calc(50% - 8px);
+    }
+  }
+  /* ✅ Mobile: 1 card per row */
+  @media (max-width: 480px) {
+    .card {
+      flex: 1 1 100%;
+    }
   }

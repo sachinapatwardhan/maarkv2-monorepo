@@ -9,7 +9,7 @@ import { environment } from '@bugz-mono/shared-environments'
 })
 export class TelCompanyApiService {
 
-  private apiUrl= `${environment.apiUrl}/telcompany`;
+  private apiUrl= `${environment.apiUrl}/telco`;
   
   constructor(private http: HttpClient) {
   }
@@ -25,10 +25,32 @@ export class TelCompanyApiService {
       });
     }
   }
+getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<TelCompanyInfoDto>> {
+    let params = new HttpParams();
+    if (queryOptions?.filtersJson) {
+      params = params.append('filters', queryOptions.filtersJson);
+    }
+    if (queryOptions?.joinsJson) {
+      params = params.append('joins', queryOptions.joinsJson);
+    }
+    if (queryOptions?.sortJson) {
+      params = params.append('sort', queryOptions.sortJson);
+    }
+    if (queryOptions?.paginationJson) {
+      params = params.append('pagination', queryOptions.paginationJson);
+    }
 
-  getAll(): Observable<MultiResponseDto<TelCompanyInfoDto>> {
-    return this.http.get<MultiResponseDto<TelCompanyInfoDto>>(`${this.apiUrl}/getAll`);  
+    return this.http.get<MultiResponseDto<TelCompanyInfoDto>>(`${this.apiUrl}/getAll`, { params});  
 
+  }
+  getList(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/getList`,);  
+  }
+  create(dto:TelCompanyInfoDto):Observable<MultiResponseDto<TelCompanyInfoDto>>{
+    return this.http.post<MultiResponseDto<TelCompanyInfoDto>>(`${this.apiUrl}/create`, dto);  
+  }
+  update(dto:TelCompanyInfoDto):Observable<MultiResponseDto<TelCompanyInfoDto>>{
+    return this.http.post<MultiResponseDto<TelCompanyInfoDto>>(`${this.apiUrl}/update`, dto);  
   }
 
 }

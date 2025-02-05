@@ -25,7 +25,7 @@ export class RolesController {
     return this.rolesService.getOne(dto);
   }
   
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('getAll')
   async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<any>> {
     try {
@@ -46,7 +46,7 @@ export class RolesController {
     }
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('getRolePermissions')
   async getRolePermissions(@Query('roleName') roleName?: string, ): Promise<MultiResponseDto<any>> {
     try {
@@ -74,7 +74,7 @@ export class RolesController {
       const {result,total} = await this.rolesService.getList();
       return {
         success: true,
-        message: 'Roles(s) found.' + this.configService.get<string>('JWT_EXPIRATION','900'),
+        message: 'Roles(s) found.',
         data: {
           result: result,
           resultCount: total,
@@ -83,7 +83,7 @@ export class RolesController {
     } catch (error) {
       return {
         success: false,
-        message: 'Error fetching Apps.',
+        message: 'Error fetching Roles.',
       };
     }
   }

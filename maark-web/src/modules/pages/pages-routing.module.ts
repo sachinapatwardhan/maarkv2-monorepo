@@ -54,6 +54,12 @@ const routes: Routes = [
       { path: 'gps', 
         loadChildren: () => import('../gpsData/gpsData.module').then((m) => m.GpsDataModule), canActivate: [AuthGuard]
       },
+      { path: 'assign-device', 
+        loadChildren: () => import('../assign-device/assign-device.module').then((m) => m.AssignDeviceModule), canActivate: [AuthGuard]
+      },
+      { path: 'telco', 
+        loadChildren: () => import('../telCompanies/telcompany.module').then((m) => m.TelCompanyModule), canActivate: [AuthGuard]
+      },
     ]
   }
 ];

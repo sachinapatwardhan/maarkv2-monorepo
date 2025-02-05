@@ -16,6 +16,7 @@ import { Tblvehicle } from "./Tblvehicle";
 import { Tbllicencemanager } from "./Tbllicencemanager";
 import { Tbldeviceagentretailer } from "./Tbldeviceagentretailer";
 import { Tblappinfo } from "./Tblappinfo";
+import { Tbluserinformation } from "./Tbluserinformation";
 
 @Index("DeviceId", ["deviceId"], {})
 @Entity("tblgpsdevice")
@@ -46,9 +47,15 @@ export class Tblgpsdevice {
 
   @Column("varchar", { name: "SimNum", nullable: true, length: 45 })
   simNum?: string | null;
+  
 
   @Column("int", { name: "idSalesAgent", nullable: true })
   idSalesAgent?: number | null;
+
+  @ManyToOne(() => Tbluserinformation,(tbluserinformation) => tbluserinformation.agentGpsDevice)
+  @JoinColumn([{ name: "idSalesAgent", referencedColumnName: "id" }])
+  salesAgent?: Tbluserinformation;
+
 
   @Column("tinyint", { name: "IsActive", nullable: true, default: () => "'0'" })
   isActive?: number | null;
@@ -56,8 +63,11 @@ export class Tblgpsdevice {
   @Column("datetime", { name: "ExpiryDate", nullable: true })
   expiryDate?: Date | null;
 
+  @Column("varchar", { name: "AppName", nullable: true,  })
+  appName?: string | null;
+
   @ManyToOne(() => Tblappinfo, (tblappinfo) => tblappinfo.devices)
-  @JoinColumn([{ name: "appName", referencedColumnName: "appName"}])
+  @JoinColumn([{ name: "AppName", referencedColumnName: "appName"}])
   app?: Tblappinfo;
 
   @Column("datetime", { name: "ActivationDate", nullable: true })
@@ -93,6 +103,9 @@ export class Tblgpsdevice {
 
   @OneToOne(() => Tbldeviceagentretailer, (tbldeviceagentretailer) => tbldeviceagentretailer.device)
   agentRetailerDistributor?: Tbldeviceagentretailer;
+
+ 
+
   
 }
 

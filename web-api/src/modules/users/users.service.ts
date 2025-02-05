@@ -110,7 +110,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       };  
     }
   }
-  async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
+  async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:SelectItemDto[], total:number}> {
     try {
       const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
       .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
@@ -152,6 +152,31 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       this.logger.error('getAll=>', error);
     }
   }
+  
+  async getAllSalesAgents(): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
+      .where(`role.id= :roleId`, { roleId: 13})
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect('userRoles.role', "role")
+      .orderBy(`${this.alias}.email`, "ASC") ;
+
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      const salesAgents = result.map(entity => {
+        return {
+          id: entity.id,
+          name: entity.email,
+          tag: entity.phone
+        };
+      });
+      return {result:salesAgents, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+
   async validateUser(dto: LoginRequestDto): Promise<any> {
     this.logger.error('validate user:');
     const user = await this.userRepository.createQueryBuilder(this.alias)

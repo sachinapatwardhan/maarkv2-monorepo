@@ -135,3 +135,32 @@
     max-width: 384px;
     margin:auto;
   }
+
+  .card-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px; /* Space between cards */
+    padding: 8px;
+  }
+  .card {
+    width: 100%; /* Default full width */
+    max-width: 350px; /* Prevents excessive stretching */
+    flex: 1 1 calc(33.333% - 16px); /* 3 cards per row on large screens */
+  }
+  .card-listitem {
+    padding: 0px !important;
+    max-height: 36px;
+    background: white;
+  }
+  @media (max-width: 768px) {
+    .card {
+      flex: 1 1 calc(50% - 8px);
+    }
+  }
+  /* ✅ Mobile: 1 card per row */
+  @media (max-width: 480px) {
+    .card {
+      flex: 1 1 100%;
+    }
+  }

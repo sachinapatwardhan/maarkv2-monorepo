@@ -70,7 +70,7 @@
                     </mat-chip>
                   </mat-chip-set>
                 </div> 
-                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Devices found.</span>
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> found.</span>
               </mat-panel-title>
             </mat-expansion-panel-header>
             <app-search-alarms class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-alarms>    
@@ -131,13 +131,11 @@
     </ng-container>
     <ng-container matColumnDef="gpsPositioning">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >gpsPositioning</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="gpsPositioning"
-        >{{element?.gpsPositioning}}</mat-cell>
+      <mat-cell *matCellDef="let element" data-label="gpsPositioning">{{element?.gpsPositioning}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="status">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Status</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="status"
-        >{{element?.status}}</mat-cell>
+      <mat-cell *matCellDef="let element" data-label="status">{{element?.status}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="createdDate">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Date Time</mat-header-cell>
@@ -161,9 +159,65 @@
 </ng-template>
 
 <ng-template #cardViewTemplate>
-  <div class="row mt-2">
-    <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
-      <!-- <app-customer-detail [datasource]="element" (onDataSave)="onDataSaveTriggered($event)"></app-customer-detail> -->
-    </div>
+  <div class="card-container">
+    <mat-card *ngFor="let element of entities" class="card">
+      <mat-card-header appearance="outlined" [class]="element.gpsPositioning">
+        {{ element?.datetime | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      </mat-card-header>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        SIM Info.
+        <div class="row w-100">
+          <div class="col-md-12 col-lg-12">
+            <span>Serial.&nbsp;{{element?.simSerialNum}}</span>&nbsp;
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span *ngIf="element?.simPhoneNum">Phone:&nbsp;{{element?.simPhoneNum}}</span>&nbsp;<span *ngIf="element?.simStatus">({{element?.simStatus}})</span>
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-divider></mat-divider>
+      <!-- <mat-card-content appearance="outlined">
+        User
+      
+        <div class="row w-100">
+          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
+            <mat-icon style="color: gainsboro;">alternate_email</mat-icon>&nbsp;{{element?.email}}
+          </div>
+          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
+            <mat-icon style="color: gainsboro;">call</mat-icon>&nbsp;{{element?.phone}}
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        licence Info.
+        <div class="row w-100 ">
+          <div class="col-md-12 col-lg-12" style="display: flex;justify-content: space-between;">
+            <span [class]="element.licenceStatus">expiery:&nbsp;{{ element?.expiryDate | date: 'dd-MM-yyyy' }}</span>
+            <span [class]="element.licenceStatus" *ngIf="element?.daysLeft">{{element?.daysLeft}}</span>
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span>{{element?.licenceType}}</span>&nbsp;
+            <span *ngIf="element?.licenceRenewalType">( {{element?.licenceRenewalType}} )</span>
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        Recent activity
+        <div class="row w-100">
+          <div class="col-md-12 col-lg-12" style="display: flex;">
+            <span>Last Login:&nbsp;</span>
+            <span>{{element?.lastLoginDate | date: 'dd-MM-yyyy hh:mm a' }}</span>
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span>Last GPS:</span>
+            <span>{{element?.lastGpsDate | date: 'dd-MM-yyyy hh:mm a' }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-divider></mat-divider> -->
+    </mat-card>
   </div>
 </ng-template>

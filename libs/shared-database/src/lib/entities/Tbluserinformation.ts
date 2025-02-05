@@ -14,6 +14,7 @@ import { Tblvehicle } from "./Tblvehicle";
 import { Tbldeviceagentretailer } from "./Tbldeviceagentretailer";
 import { Tblappinfo } from "./Tblappinfo";
 import { Tbluserinrole } from "./Tbluserinrole";
+import { Tblgpsdevice } from "./Tblgpsdevice";
 
 
 @Entity("tbluserinformation", { schema: "maarkdb" })
@@ -156,5 +157,9 @@ export class Tbluserinformation {
 
   @OneToMany(() => Tbldeviceagentretailer, (tbldeviceagentretailer) => tbldeviceagentretailer.retailer)
   retailerDevices?: Tbldeviceagentretailer[];
+
+  @OneToMany(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.salesAgent)
+  agentGpsDevice?: Tblgpsdevice[];
+
   
 }

@@ -1,8 +1,10 @@
 export class SearchUserModel{ 
     name?: string = ''; 
     andName? = true; 
+
     email?: string=''; 
     andEmail? = true; 
+    
     profileName?: string=''; 
     andprofileName? = true; 
 

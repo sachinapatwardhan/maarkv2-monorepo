@@ -1,0 +1,43 @@
+ 
+  mat-mini-fab{
+    background-color:var(--mat-toolbar-container-background-color);
+  }
+
+
+mat-toolbar{
+    position:fixed;
+    top:0;
+    z-index: 2;
+}
+
+mat-sidenav-container {
+    height:100%;
+}
+// Move the content down so that it won't be hidden by the toolbar
+mat-sidenav {
+    padding-top: 0rem;
+    transition: width 0.3s ease;
+    width: 320px !important;
+    @media screen and (min-width: 600px) {
+      padding-top: .5rem;
+    }
+
+    .entry{
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding:0.75rem;
+    }
+
+  }
+
+// Move the content down so that it won't be hidden by the toolbar
+mat-sidenav-content{
+    padding-top: 0rem !important;
+    @media screen and (min-width: 600px) {
+        padding-top: 0rem;
+    }
+}
+.expanded {
+    width: 310px !important;
+}

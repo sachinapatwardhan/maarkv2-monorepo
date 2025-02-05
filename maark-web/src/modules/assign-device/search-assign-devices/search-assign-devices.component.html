@@ -1,0 +1,67 @@
+<mat-card appearance="outlined">
+  <mat-card-content >
+    <div class="row">
+      <div class="col-lg-3 col-md-8 col-sm-12">
+        <mat-button-toggle-group [(ngModel)]="filter.assignStatus" (ngModelChange)="onModelChange()" class="w-100">
+          <mat-button-toggle value="">All</mat-button-toggle>
+          <mat-button-toggle class="expiring-soon-btn" value="unassigned">Unassigned</mat-button-toggle>
+          <mat-button-toggle class="active-btn" value="assigned">Assigned</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+      <div class="col-lg-3 col-md-4 col-sm-12">
+        <mat-form-field appearance="fill" style="width: 100%;">
+          <mat-label>Search by App</mat-label>
+          <mat-select [(ngModel)]="filter.appName" multiple (ngModelChange)="onModelChange()">
+            @for (item of appNames; track item) {
+              <mat-option [value]="item.name">{{item.name}}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-3 col-md-4 col-sm-12">
+        <mat-form-field appearance="fill" style="width: 100%;">
+          <mat-label>Search by Type</mat-label>
+          <mat-select [(ngModel)]="filter.deviceType" multiple (ngModelChange)="onModelChange()">
+            @for (item of types; track item) {
+              <mat-option [value]="item.type">{{item.type}}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-3 col-md-4 col-sm-12">
+        <mat-form-field appearance="fill" class="w-100">
+            <mat-label>Search by Tel. Company</mat-label>
+            <mat-select [(ngModel)]="filter.telCompany" multiple (ngModelChange)="onModelChange()">
+              @for (item of telCompanies; track item) {
+                <mat-option [value]="item.id">{{item.name}}</mat-option>
+              }
+            </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-3 col-md-4 col-sm-12">
+         <mat-form-field appearance="fill" style="width: 100%;">
+          <mat-label>Search by Device</mat-label>
+          <input matInput  placeholder="Enter a name" [(ngModel)]="filter.deviceId" (ngModelChange)="onModelChange()">
+        </mat-form-field>
+      </div>
+      <div class="col-lg-3 col-md-4 col-sm-12">
+         <mat-form-field appearance="fill" style="width: 100%;">
+          <mat-label>Search by IMEI</mat-label>
+          <input matInput  placeholder="Enter a name" [(ngModel)]="filter.IMEI" (ngModelChange)="onModelChange()">
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-12 col-md-12 col-sm-12">
+        <button mat-mini-fab matTooltip="clear filters" (click)="clearFilters()">
+          <mat-icon>refresh</mat-icon>
+        </button>&nbsp;
+        <button mat-mini-fab (click)="triggerSearch()" matTooltip="close filters">
+          <mat-icon>expand_less</mat-icon>
+        </button>
+      </div> 
+    </div>
+  </mat-card-content>
+</mat-card>
+
+

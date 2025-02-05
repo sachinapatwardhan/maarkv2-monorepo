@@ -75,13 +75,13 @@ export class RolesService extends GenericQueryService<Tblrole>{
   }
   async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:any[], total:number}> {
       try {
-
+        const start = Date.now();
         const queryBuilder = this.roleRepository.createQueryBuilder(this.alias)
-          .andWhere(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
+          .where(`${this.alias}.isDeleted= :isDeleted`, { isDeleted: 0 })
           .leftJoinAndSelect(`${this.alias}.roleUsers`, 'roleUsers')
-          .innerJoinAndSelect(`roleUsers.user`, 'user')
+          .leftJoinAndSelect(`roleUsers.user`, 'user')
           .leftJoinAndSelect(`${this.alias}.rolePermissions`, 'rolePermissions')
-          .innerJoinAndSelect(`rolePermissions.permission`, 'permission');
+          .leftJoinAndSelect(`rolePermissions.permission`, 'permission');
           
         const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
         this.applyFilters(queryBuilder,this.alias,filters);
@@ -90,6 +90,8 @@ export class RolesService extends GenericQueryService<Tblrole>{
         this.applyPagination(queryBuilder,pagination);
         const result= await queryBuilder.getMany();
 
+        const duration = Date.now() - start;
+        console.log(`[MySQL Query] Fetch Roles - Time: ${duration}ms`);
         const roles = await result.map(entity => {
           return {
             id: entity.id,
@@ -158,6 +160,7 @@ export class RolesService extends GenericQueryService<Tblrole>{
       this.logger.error('getAll=>', error);
     }
   }
+  
   async create(dto: RoleInfoDto): Promise<SingleResponseDto<RoleInfoDto>> {
     try {
       const existingUser = await this.dataSource.getRepository(Tblrole).findOne({ where: [{ roleName: dto.name }], });

@@ -45,13 +45,19 @@
         <mat-accordion>
           <mat-expansion-panel #panelSearch>
             <mat-expansion-panel-header>
-              <mat-panel-title> 
-                <mat-icon color="primary">filter_alt</mat-icon>
-                <mat-panel-description><b>{{dataSourceFilteredLength}} users found.</b>&nbsp; 
-                  <span *ngIf="!isSmallScreen">
-                    {{filterDescription}}
-                  </span>  
-                </mat-panel-description>
+              <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;"> 
+                <div style="display: flex; align-items: center;">
+                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
+                      {{ chip }}
+                      <button matChipRemove>
+                        <mat-icon>cancel</mat-icon>
+                      </button>
+                    </mat-chip>
+                  </mat-chip-set>
+                </div> 
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Users found.</span>
               </mat-panel-title>
             </mat-expansion-panel-header>
             <app-search-users [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-users>    

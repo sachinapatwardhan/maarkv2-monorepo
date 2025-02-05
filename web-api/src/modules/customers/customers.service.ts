@@ -16,6 +16,7 @@ import { pick } from 'web-api/src/services/utilities';
 export class CustomersService extends GenericQueryService<Tbluserinformation>{
   private readonly logger = new Logger(CustomersService.name);
   private alias='tbluserinformation';
+  
   private async delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }

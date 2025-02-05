@@ -46,26 +46,31 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       this.logger.error("getOne=>",error);
     }
   }
-  async getAll(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{devices:any[], total:number}> {
+  async getAll(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{result:any[], total:number}> {
     try {
-      const queryBuilder = await this.deviceRepository.createQueryBuilder(this.alias);
+      const queryBuilder = await this.deviceRepository.createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
+      .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
+      .leftJoinAndSelect(`${this.alias}.country`, "country")
+      .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail");
+
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
 
       const total = await queryBuilder.getCount(); 
       
-      const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:10};
+      const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:20};
       this.applyPagination(queryBuilder,pagination);
 
       const joins: JoinCriteria[] = joinsJson ? JSON.parse(joinsJson) : [];
       this.applyJoins(queryBuilder, joins);
       const result= await queryBuilder.getMany();
 
-      const devices = await this.deviceRepository.find({
-        where: { id: In(result.map((entity) => entity.id)) },
-        relations: ['telCo','country','simDetail'],
-      });
-      return {devices, total }
+      // const devices = await this.deviceRepository.find({
+      //   where: { id: In(result.map((entity) => entity.id)) },
+      //   relations: ['telCo','country','simDetail'],
+      // });
+      return {result, total }
       
     } catch (error) {
       this.logger.error('getAll=>', error);

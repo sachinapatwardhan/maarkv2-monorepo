@@ -50,6 +50,27 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('get-sales-agents')
+  async getAllSalesAgents(): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.usersService.getAllSalesAgents();
+      return {
+        success: true,
+        message: 'Sales Agent(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Users.',
+      };
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('create-general')
   @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
   async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{

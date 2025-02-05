@@ -69,6 +69,14 @@ export class GenericQueryService<T> {
                 whereExpression = `${fullField} IN (:...${paramKey})`;
                 whereParams = { [paramKey]: paramArray };
                 break; 
+              case 'isnull':
+                whereExpression = `${fullField} IS NULL`;
+                whereParams = {}; // No parameters needed for NULL check
+                break;
+              case 'isnotnull':
+                whereExpression = `${fullField} IS NOT NULL`;
+                whereParams = {}; // No parameters needed for NOT NULL check
+                break;
               default:
                 throw new Error(`Unsupported filter operator: ${filter.operator}`);
             }
