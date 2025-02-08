@@ -3,6 +3,8 @@ import { AppInfoApiService, CountryApiService,  } from '@bugz-mono/shared-servic
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CountryInfoDto, } from '@bugz-mono/shared-dtos';
 import { SearchCustomerModel } from '../../../models/search/search-customer.model';
+import { BaseSearchComponent } from 'maark-web/src/shared/base-components/base-search.component';
+import { AccountsService } from 'maark-web/src/services/account.service';
 
 @Component({
   selector: 'app-search-customers',
@@ -10,7 +12,7 @@ import { SearchCustomerModel } from '../../../models/search/search-customer.mode
   styleUrls: ['./search-customers.component.scss'],
 })
 
-export class SearchCustomersComponent implements OnInit {
+export class SearchCustomersComponent extends BaseSearchComponent implements OnInit {
   private _snackBar = inject(MatSnackBar);
   @Input() filter: SearchCustomerModel= new SearchCustomerModel();
   @Output() onFilterChange = new EventEmitter<SearchCustomerModel>(); 
@@ -21,7 +23,9 @@ export class SearchCustomersComponent implements OnInit {
   constructor(
     private readonly countryService: CountryApiService,
     private readonly appService: AppInfoApiService,
+    accountService: AccountsService
   ){
+    super(accountService);
     this.filter= new SearchCustomerModel();
   }
 

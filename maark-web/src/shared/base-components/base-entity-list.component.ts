@@ -3,10 +3,14 @@ import { DISPLAY_MODE } from '../common.enum';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subject, takeUntil } from 'rxjs';
 import { FilterCriteria } from '@bugz-mono/shared-dtos';
+import { AccountsService } from '../../services/account.service';
 
 @Directive()
 export abstract class BaseEntityListComponent<T> implements OnInit {
     @Output() displayModeChanged = new EventEmitter<DISPLAY_MODE>(); 
+    backColor?:string|null='';
+    foreColor?:string|null='';
+
     protected breakpointObserver: BreakpointObserver; 
     private destroy$ = new Subject<void>();
     isSmallScreen = false;
@@ -40,10 +44,13 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
     
     constructor(
       breakpointObserver: BreakpointObserver,
+      protected accountService: AccountsService
 
    ) {
       this.breakpointObserver = breakpointObserver;
       this.observeBreakpoints();
+      this.backColor= this.accountService.getBackColor();
+      this.foreColor= this.accountService.getForeColor();
     }
 
     private observeBreakpoints(): void {
@@ -61,6 +68,7 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
     }
 
     ngOnInit(): void {
+      
       console.log('base list component....init');
     }
 

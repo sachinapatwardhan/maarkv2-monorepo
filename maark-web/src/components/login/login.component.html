@@ -4,6 +4,19 @@
   </video>
   <div class="login-form">
     <mat-card style="text-align: center;">
+      <div>
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-select [(ngModel)]="selectedApp" [ngModelOptions]="{standalone: true}" (selectionChange)="onAppSelectionChange($event)">
+              <mat-option *ngFor="let item of appLoginSelection" [value]="item" appearance="fill">
+                {{ item.url }}
+                <!-- <div class="row mb-2">
+                  <div class="col-md-12">{{ item.url }}</div> 
+                  <div class="col-md-12 mt-0" style="font-size: small;">{{ item.id }}</div> 
+                </div> -->
+              </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
       <div color="accent">	  
            <img class="logosize" [src]="logoUrl">
       </div>
@@ -34,9 +47,7 @@
                   required
                   [type]="hide ? 'password' : 'text'"
                 />
-                <mat-icon matSuffix class="black-icon" (click)="showPassword()"
-                  >remove_red_eye</mat-icon
-                >
+                <mat-icon matSuffix class="black-icon" (click)="showPassword()">remove_red_eye</mat-icon>
                 <mat-error *ngIf="frmLogin.hasError('required', 'password')">
                   Password is required.
                 </mat-error>
@@ -44,12 +55,12 @@
     
             </div>
             <div>
-              <button mat-flat-button color="accent" [disabled]="!frmLogin.valid">Login Now</button>
+              <button mat-flat-button [ngStyle]="{ 'background-color': backColor, 'color': foreColor}" [disabled]="!frmLogin.valid">Login Now</button>
             </div>
             <div>
               <div class="footerlinks martop">
                 <div>
-                  <mat-checkbox class="example-margin" color="accent" formControlName="shouldRemember">
+                  <mat-checkbox [ngStyle]="{'color': backColor}" formControlName="shouldRemember">
                     Remember Me!
                   </mat-checkbox>
                 </div>
@@ -64,8 +75,8 @@
         </form>
       </mat-card-content>
       <mat-card-footer>
-        <mat-card-actions align="end">
-          Version: {{appVersion}}
+        <mat-card-actions align="end" style="font-size: smaller;padding: 5px;">
+          <span  [ngStyle]="{ 'background-color': backColor, 'color': foreColor, 'font-size': 'smaller','padding':'5px'}">ver: {{appVersion}}</span> 
         </mat-card-actions>
       </mat-card-footer>
     </mat-card> 
@@ -76,7 +87,7 @@
 <!-- <div id="content" >
   <div id="login"  layout="column" ms-scroll="">
     <div id="login-form-wrapper" layout="column" layout-align="center center" class="layout-align-center-center layout-column">
-      <mat-card style="text-align: center;" class="container">
+      <mat-card style="text-align: center; " class="container">
         <div class="titletop w-100" color="accent">	  
           <div>				
             <img class="logosize" src="logo-2.png">						  

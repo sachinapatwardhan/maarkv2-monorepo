@@ -21,6 +21,7 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
   async getData(){
     return await { message: 'Hello Roles API' };
   }
+  
   async populateTable(){
     const arrNames: string[] =['CUSTOMERS','VEHICLES','TRACKERS','GPS','ALARM','CANBUS','DRIVING-BEHAVIOUR','HAND-SHAKE','VEHICLE-TYPE','LANGUAGE','MOBILE-LANGUAGE-RESOURCE',
       'SERVICE-TYPE','TELEPHONE-COMPANY','APP-INFO','APP-SETTINGS','ATTRIBUTES','USERS','ROLES','PERMISSIONS','ASSIGN-DEVICE','ASSIGN-LICENCE','ASSIGN-RETAILER',

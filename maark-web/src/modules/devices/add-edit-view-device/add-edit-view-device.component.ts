@@ -12,6 +12,7 @@ import { SnackbarService } from "../../../services/snackbar.service";
 import { MatSelectChange } from "@angular/material/select";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { Tblgpsdevice } from "@bugz-mono/shared-database";
+import { AccountsService } from "../../../services/account.service";
 @Component({
   selector: 'app-add-edit-view-device',
   templateUrl:'./add-edit-view-device.component.html',
@@ -39,10 +40,12 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
     private readonly countryService: CountryApiService,
     private readonly simDetailService : SimDetailsApiService,
     private readonly commonService: CommonService,
-    private readonly dialogService: SharedDialogService
-  ) {
-    super(activatedRoute);
-  }
+    private readonly dialogService: SharedDialogService,
+    accountService : AccountsService 
+      ) {
+        super(activatedRoute,accountService);
+      }
+    
 
   ngOnInit(): void {
     this.initForms();

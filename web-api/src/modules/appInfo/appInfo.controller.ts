@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Logger, Post, Query, Res, UploadedFiles, UseGuards, UseInterceptors, } from "@nestjs/common";
-import { GetByIdDto, LicenceInfoDto, MultiResponseDto, SingleResponseDto, UpdateAppInfoDto } from "@bugz-mono/shared-dtos";
+import { AppLoginSelectDto, GetByIdDto, LicenceInfoDto, MultiResponseDto, SingleResponseDto, UpdateAppInfoDto, UrlAppInfoDto } from "@bugz-mono/shared-dtos";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { AppInfoService } from "./appInfo.service";
 import { FilesInterceptor } from "@nestjs/platform-express";
@@ -48,7 +48,7 @@ export class AppInfoController {
     @Query('filters') filtersJson?: string, 
     @Query('pagination') paginationJson?: string,
     @Query('sort') sortJson?: string,
-    @Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<LicenceInfoDto>> {
+    @Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<any>> {
     try {
       const {result,total} = await this.appInfoService.getAll(filtersJson, paginationJson,sortJson,propertyJson);
       return {
@@ -64,6 +64,32 @@ export class AppInfoController {
         success: false,
         message: 'Error fetching Apps.',
       };
+    }
+  }
+  @Get('login-select')
+  async getLoginSelect(
+    ): Promise<MultiResponseDto<any>> {
+    try {
+      const result = await this.appInfoService.getLoginSelect();
+      return {
+        success: true,
+        message: 'found Apps.',
+        result: result,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Apps.',
+      };
+    }
+  }
+
+  @Get('getUrl')
+  async getByUrl(@Query() url: string): Promise<SingleResponseDto<UrlAppInfoDto>>{
+    try {
+      return await this.appInfoService.getByUrl(url);
+    } catch (error) {
+      
     }
   }
 
@@ -153,6 +179,7 @@ export class AppInfoController {
     }
       
   }
+
 
 
 }

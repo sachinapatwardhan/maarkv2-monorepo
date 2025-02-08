@@ -27,7 +27,7 @@ export class TelCompanyService extends GenericQueryService<Tbltelco>{
   async getData(){
     return await { message: 'Hello from TelCompany API' };
   }
-  async getOne(dto:GetByIdDto): Promise<Tblgpsdevice> {
+  async getOne(dto:GetByIdDto): Promise<Tbltelco> {
     try {
       return await this.telCompanyRepository.createQueryBuilder(this.alias)
       .where(`${this.alias}.id= :telCoId`, { telCoId: dto.id })
@@ -107,7 +107,9 @@ export class TelCompanyService extends GenericQueryService<Tbltelco>{
       }
       company.name= data.name;
       company.apiKey=data.apiKey;
+      company.type= data.type;
       company.subscriptionPackage= data.subscriptionPackage;
+      company.subscriptionTitle = data.subscriptionTitle;
       await queryRunner.manager.save(company);
       await queryRunner.commitTransaction();
       return company;

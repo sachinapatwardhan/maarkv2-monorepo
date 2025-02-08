@@ -12,6 +12,7 @@ import { SnackbarService } from "../../../services/snackbar.service";
 import { MatSelectChange } from "@angular/material/select";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { Tblgpsdevice } from "@bugz-mono/shared-database";
+import { AccountsService } from "maark-web/src/services/account.service";
 @Component({
   selector: 'app-add-edit-view-vehicle',
   templateUrl:'./add-edit-view-vehicle.component.html',
@@ -39,9 +40,10 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
     private readonly countryService: CountryApiService,
     private readonly simDetailService : SimDetailsApiService,
     private readonly commonService: CommonService,
-    private readonly dialogService: SharedDialogService
+    private readonly dialogService: SharedDialogService,
+    accountService: AccountsService
   ) {
-    super(activatedRoute);
+    super(activatedRoute,accountService);
   }
 
   ngOnInit(): void {

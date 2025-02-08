@@ -9,4 +9,6 @@ export class LoginResponseDto {
   refreshToken?: string;
   idApp?:number;
   appLogo?:string;
+  backColor?:string;
+  foreColor?:string;
 }

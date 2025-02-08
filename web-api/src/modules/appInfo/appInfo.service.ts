@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { GenericQueryService } from "../../services/generic-query.service";
 import { Tblappinfo, Tbllicencemanager } from "@bugz-mono/shared-database";
-import { AppInfoSummaryDto, GetByIdDto, UpdateAppInfoDto } from "@bugz-mono/shared-dtos";
+import { AppInfoSummaryDto, AppLoginSelectDto, GetByIdDto, SingleResponseDto, UpdateAppInfoDto, UrlAppInfoDto } from "@bugz-mono/shared-dtos";
 import { DataSource, QueryRunner, Repository, SelectQueryBuilder } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FilterCriteria, LicenceExcelInfoDto, LicenceInfoDto, PropertyFilter } from "@bugz-mono/shared-dtos";
@@ -9,6 +9,7 @@ import { Pagination, SortCriteria } from "@bugz-mono/shared-interfaces";
 import * as XLSX from 'xlsx';
 import { join } from 'path';
 import { generateRandomFileName } from "../../services/utilities";
+import { plainToInstance } from "class-transformer";
 
 @Injectable()
 export class AppInfoService extends GenericQueryService<Tblappinfo>{
@@ -31,6 +32,34 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
       return await this.appInfoRepository.createQueryBuilder(this.alias)
       .where(`${this.alias}.id= :appId`, { appId: dto.id })
       .getOne();
+    } catch (error) {
+      this.logger.error('getOne=>', error);
+    }
+  }
+  async getByUrl(url: string):Promise<SingleResponseDto<UrlAppInfoDto>>{
+    try {
+      const adminOnly= url.includes("admin");
+      if(adminOnly){
+        const adminApp= await this.appInfoRepository.createQueryBuilder(this.alias)
+          .where(`${this.alias}.adminUrl= :adminUrl`, { adminUrl: url })
+          .getOne();
+        const dto: UrlAppInfoDto={
+          id: adminApp.id,
+            appName: adminApp.appName,
+            webAppLoginLogo: adminApp.webAppLoginLogo,
+            adminOnly: adminOnly
+        };
+        return {
+          success:true,
+          message: 'Found ADMIN',
+          data: {
+            result : dto
+          }
+        };
+        
+      }
+      
+      
     } catch (error) {
       this.logger.error('getOne=>', error);
     }
@@ -59,9 +88,53 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
         this.logger.error('getAll=>', error);
       }
   }
+
+  getLoginSelect(){
+    const alias1 = `${this.alias}1`;
+    const alias2 = `${this.alias}2`;
+    const qb1 = this.appInfoRepository.createQueryBuilder(alias1)
+    .select([
+      `${alias1}.id as id`, 
+      `${alias1}.appname`, 
+      `${alias1}.imagelogo`, 
+      `${alias1}.adminUrl as url`, 
+      '1 as admin',
+      `${alias1}.backColor  as backColor`,
+      `${alias1}.foreColor as foreColor`
+    ]);
+    const qb2 = this.appInfoRepository.createQueryBuilder(alias2)
+    .select([
+      `${alias2}.id as id`, 
+      `${alias2}.appname`, 
+      `${alias2}.imagelogo`, 
+      `${alias2}.webAppUrl as url`, 
+      '0 as admin',
+      `${alias2}.backColor as backColor`,
+      `${alias2}.foreColor as foreColor`
+    ]);
+    const rawQuery = `(${qb1.getQuery()}) UNION (${qb2.getQuery()}) ORDER BY 4`;
+    const result = this.appInfoRepository.query(rawQuery);
+    // return this.transformAppLoginSelectResultToDto(result);
+    return  plainToInstance(AppLoginSelectDto, result);
+ 
+  }
+
+  private transformAppLoginSelectResultToDto(rawArray): AppLoginSelectDto[] {
+    return rawArray.map((raw) => ({
+      id: raw.tblappinfo_Id,
+      appName: raw.appname,
+      imageLogo: raw.imagelogo,
+      url: raw.url,
+      admin: raw.admin,
+      backColor: raw.tblappinfo1_BackColor,
+      foreColor: raw.tblappinfo1_ForeColor
+    }));
+  }
+
   private transformManyRawToDto(rawArray: any[]): AppInfoSummaryDto[] {
     return rawArray.map((raw) => this.transformToDto(raw));
   }
+
   private transformToDto(raw: any): AppInfoSummaryDto {
     return {
       id: raw.tblappinfo_Id,

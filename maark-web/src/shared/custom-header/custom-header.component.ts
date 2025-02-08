@@ -12,6 +12,8 @@ export class CustomHeaderComponent implements OnInit {
   @Input() headerText = 'Default Header';
   showSideNav=true;
   isLoggedIn=false;
+  backColor?:string|null='';
+  foreColor?:string|null='';
 
   constructor( 
     private accountService: AccountsService, 
@@ -28,6 +30,8 @@ export class CustomHeaderComponent implements OnInit {
       }
       
     })
+    this.backColor= this.accountService.getBackColor();
+    this.foreColor= this.accountService.getForeColor();
   }
 
   toggleSidenav(): void {

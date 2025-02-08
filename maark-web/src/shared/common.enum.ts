@@ -59,8 +59,19 @@ export enum ACTION_MODE {
     DISTRIBUTOR='distributor',
     RETAILER='retailer',
     LICENCE='licence'
-
   }
+  export enum TEL_COMPANY_TYPE{
+    DIGI='DIGI',
+    FLEXIROAM='FLEXIROAM',
+    IDEA='IDEA',
+    MAXIS='MAXIS',
+    MYEVO='MYEVO',
+    SINTEL='SINTEL',
+    TELKOMSEL='TELKOMSEL',
+    VODAFONE='VODAFONE',
+    XPAX='XPAX',
+  }
+  
 
   
 

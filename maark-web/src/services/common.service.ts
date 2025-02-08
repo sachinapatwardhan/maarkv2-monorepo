@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SelectItemDto } from '@bugz-mono/shared-dtos';
 import { Country, State, City } from 'country-state-city';
 
 @Injectable({
@@ -6,6 +7,13 @@ import { Country, State, City } from 'country-state-city';
 })
 export class CommonService {
 
+  getTelCompanyTypes() : SelectItemDto[] {
+    return [
+      { id:1, name: "DIGI"},     { id:2, name: "FLEXIROAM"},  { id:3, name: "IDEA"},
+      { id:4, name: "MAXIS"},    { id:5, name: "MYEVO"},      { id:6, name: "SINTEL"},
+      { id:7, name: "TELKOMSEL"},{ id:8 , name: "VODAFONE"},  { id:9 , name: "XPAX"},
+    ];
+  }
   getCountries() {
     const rawCountries =Country.getAllCountries();
     const countries = rawCountries.map((country) => ({

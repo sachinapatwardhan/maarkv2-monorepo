@@ -16,6 +16,7 @@ import { City, Country, ICity, ICountry, IState, State } from "country-state-cit
 import { isContext } from "vm";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { environment } from "@bugz-mono/shared-environments";
+import { AccountsService } from "../../../services/account.service";
 
 @Component({
   selector: 'app-add-edit-view-user',
@@ -62,9 +63,10 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     private readonly rolesService: RolesApiService,
     private readonly appsService: AppInfoApiService,
     private readonly commonService: CommonService,
-    private readonly dialogService: SharedDialogService
+    private readonly dialogService: SharedDialogService,
+    accountService: AccountsService,
   ) {
-    super(activatedRoute);
+    super(activatedRoute,accountService);
   }
 
   ngOnInit(): void {

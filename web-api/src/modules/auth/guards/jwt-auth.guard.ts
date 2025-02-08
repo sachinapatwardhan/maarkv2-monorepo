@@ -17,7 +17,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     canActivate(context: ExecutionContext) {
       const req: Request = context.switchToHttp().getRequest();
       const jwtToken = this.extractJwtFromAuthHeader(req.headers['authorization']);
-      this.logger.log('token:', jwtToken);
       if (!jwtToken) {
           throw new Error('Authorization header not found');
         }

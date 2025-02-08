@@ -34,10 +34,10 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
     private readonly rolesService: RolesApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     

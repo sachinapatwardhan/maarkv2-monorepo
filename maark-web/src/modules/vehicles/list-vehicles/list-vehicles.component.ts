@@ -40,11 +40,11 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     private readonly vehicleService: VehiclesApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService,
     private dialogService: SharedDialogService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

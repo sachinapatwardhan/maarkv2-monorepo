@@ -38,12 +38,12 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     private readonly devicesService: GPSDevicesApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService,
     private dialogService: SharedDialogService,
     private dialog: MatDialog
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

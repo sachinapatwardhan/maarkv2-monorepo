@@ -8,12 +8,10 @@ import { environment } from '@bugz-mono/shared-environments'
   providedIn: 'root', 
 })
 export class TelCompanyApiService {
-
   private apiUrl= `${environment.apiUrl}/telco`;
-  
+ 
   constructor(private http: HttpClient) {
   }
- 
   getOne(id:number) :Observable<SingleResponseDto<TelCompanyInfoDto>>{
     try {
       return this.http.get<SingleResponseDto<TelCompanyInfoDto>>(`${this.apiUrl}/getOne`,{params :{id: id}});  
@@ -25,7 +23,7 @@ export class TelCompanyApiService {
       });
     }
   }
-getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<TelCompanyInfoDto>> {
+  getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<TelCompanyInfoDto>> {
     let params = new HttpParams();
     if (queryOptions?.filtersJson) {
       params = params.append('filters', queryOptions.filtersJson);
@@ -51,6 +49,10 @@ getAll(queryOptions?: QueryRequestDto): Observable<MultiResponseDto<TelCompanyIn
   }
   update(dto:TelCompanyInfoDto):Observable<MultiResponseDto<TelCompanyInfoDto>>{
     return this.http.post<MultiResponseDto<TelCompanyInfoDto>>(`${this.apiUrl}/update`, dto);  
+  }
+  getFlexiroamSubscriptions(apikey:string): Observable<any>{
+    let params = new HttpParams().append('apikey',apikey );
+    return this.http.get(`${this.apiUrl}/flexiroam-subscriptions`, { params});  
   }
 
 }

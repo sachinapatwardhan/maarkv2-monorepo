@@ -9,6 +9,9 @@ export class Tbltelco {
 
   @Column("varchar", { name: "Name", nullable: true, length: 45 })
   name?: string | null;
+  
+  @Column("tinyint", { name: "Type",nullable: true,})
+  type?: number | null;
 
   @Column("datetime", { name: "CreatedDate", nullable: true })
   createdDate?: Date | null;
@@ -27,6 +30,9 @@ export class Tbltelco {
 
   @Column("varchar", { name: "SubscriptionPackage", nullable: true, length: 45 })
   subscriptionPackage?: string | null;
+
+  @Column("varchar", { name: "SubscriptionTitle", nullable: true, length: 200 })
+  subscriptionTitle?: string | null;
 
   @OneToMany(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.telCo)
   tblgpsdevices?: Tblgpsdevice[];

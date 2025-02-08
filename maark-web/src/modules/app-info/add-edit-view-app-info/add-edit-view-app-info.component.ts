@@ -11,6 +11,7 @@ import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { environment } from "@bugz-mono/shared-environments";
+import { AccountsService } from "../../../services/account.service";
 
 @Component({
   selector: 'app-add-edit-view-app-info',
@@ -56,11 +57,11 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
     private readonly snackbarService: SnackbarService,
     private readonly appInfoService: AppInfoApiService,
     private readonly commonService: CommonService,
-    private readonly dialogService: SharedDialogService
-  ) {
-    super(activatedRoute);
-  }
-  
+    private readonly dialogService: SharedDialogService,
+    accountService : AccountsService 
+        ) {
+          super(activatedRoute,accountService);
+        }
   ngOnInit(): void {
     this.initForms();
     if(this.id){

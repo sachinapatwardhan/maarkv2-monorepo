@@ -1,14 +1,14 @@
-<mat-toolbar color="primary">
-  <button mat-mini-fab (click)="toggleSidenav()">
+<mat-toolbar [ngStyle]="{ 'background-color': backColor, 'color': foreColor}">
+  <button mat-icon-button (click)="toggleSidenav()" [ngStyle]="{ 'background-color': backColor, 'color': foreColor }">
     <mat-icon >menu</mat-icon>
   </button>
-  <div style="padding-left:15px;">
+  <div [ngStyle]="{'background-color': backColor, 'color': foreColor}">
     <ng-content select="[title]"></ng-content> 
   </div>
   
   <span class="example-spacer"></span>
   <ng-content select="[headeractions]"></ng-content> &nbsp;
-  <button mat-mini-fab [matMenuTriggerFor]="menu">
+  <button mat-icon-button [matMenuTriggerFor]="menu" [ngStyle]="{'background-color': backColor, 'color': foreColor}">
     <mat-icon>more_vert</mat-icon>
   </button>
   

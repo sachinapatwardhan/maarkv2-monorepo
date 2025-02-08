@@ -10,6 +10,7 @@ import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { MatSelectChange } from "@angular/material/select";
 import { DialogService } from "../../../services/dialog.service";
+import { AccountsService } from "../../../services/account.service";
 
 @Component({
   selector: 'app-add-edit-view-permission',
@@ -35,10 +36,11 @@ export class AddEditViewPermissionComponent  extends BaseEntityComponent impleme
     private readonly permissionsService: PermisionsApiService,
     private readonly commonService: CommonService,
     private readonly dialogService: DialogService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    accountService: AccountsService
  
   ) {
-    super(activatedRoute);
+    super(activatedRoute,accountService);
   }
 
   ngOnInit(): void {

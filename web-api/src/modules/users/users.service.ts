@@ -178,7 +178,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
   }
 
   async validateUser(dto: LoginRequestDto): Promise<any> {
-    this.logger.error('validate user:');
     const user = await this.userRepository.createQueryBuilder(this.alias)
         .where(`${this.alias}.username = :username`, { username: dto.username })
         .orWhere(`${this.alias}.email = :email`, { email: dto.username })
@@ -186,7 +185,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
         .leftJoinAndSelect('userRoles.role', "role")
         .leftJoinAndSelect(`${this.alias}.app`, 'app')
         .getOne();
-    this.logger.error('user:', JSON.stringify(user));
+    
     if(!user){
       return null; 
     }
@@ -256,11 +255,9 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
         throw new NotFoundException('User not found');
       }
       user.refreshToken = await bcrypt.hash(refreshToken, 10);
-      console.log('user now:', JSON.stringify(user));
       await queryRunner.startTransaction();
       const newUser= await queryRunner.manager.save<Tbluserinformation>(user);
       await queryRunner.commitTransaction();
-      this.logger.error('updated updateRefreshToken:', JSON.stringify(newUser));
       return newUser;
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -318,7 +315,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.startTransaction();
       const newUser= await queryRunner.manager.save<Tbluserinformation>(user);
       await queryRunner.commitTransaction();
-      this.logger.error('updated user:', JSON.stringify(newUser));
       return newUser;
     } catch (error) {
       await queryRunner.rollbackTransaction();

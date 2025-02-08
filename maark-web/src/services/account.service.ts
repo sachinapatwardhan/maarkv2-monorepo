@@ -6,9 +6,11 @@ import { SnackbarService } from './snackbar.service';
 import { environment } from '@bugz-mono/shared-environments';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+
 @Injectable({
   providedIn: 'root'
 })
+
 export class AccountsService {
     accessToken?: string|null=null;
     refreshToken?: string|null = null;
@@ -132,6 +134,14 @@ export class AccountsService {
         if(appLogo){
             window.localStorage.setItem('appLogo', appLogo);
         }
+        const backColor = data?.result?.backColor;
+        if(backColor){
+            window.localStorage.setItem('backColor', backColor);
+        }
+        const foreColor = data?.result?.foreColor;
+        if(foreColor){
+            window.localStorage.setItem('foreColor', foreColor);
+        }
         const accessToken = data?.result?.accessToken;
         if(accessToken){
             window.localStorage.setItem('accessToken', accessToken);
@@ -167,7 +177,7 @@ export class AccountsService {
           }),
           finalize(() => (this.isRefreshing = false))
         );
-      }
+    }
     
     async setPermissions(){
         try {
@@ -228,14 +238,14 @@ export class AccountsService {
     this.userStream.next('');
   }
 
-   storeToken(accessToken?: string, refreshToken?: string) {
+  storeToken(accessToken?: string, refreshToken?: string) {
     if(accessToken)
         localStorage.setItem('accessToken', accessToken);
     if(refreshToken)
     localStorage.setItem('refreshToken', refreshToken);
   }
 
-   getUserId(): number | null {
+  getUserId(): number | null {
     const userIdString = localStorage.getItem('userId');
     if (userIdString) {
       const userId = Number(userIdString);
@@ -245,14 +255,24 @@ export class AccountsService {
     }
     return null; 
   }
-   getAccessToken() {
+  getAccessToken() {
     return localStorage.getItem('accessToken');
   }
-
-   getRefreshToken() {
+  getRefreshToken() {
     return localStorage.getItem('refreshToken');
   }
-
+  getBackColor() {
+    return localStorage.getItem('backColor');
+  }
+  getForeColor() {
+    return localStorage.getItem('foreColor');
+  }
+  setBackColor(backColor:string) {
+    window.localStorage.setItem('backColor', backColor);
+  }
+  setForeColor(foreColor:string) {
+    return localStorage.setItem('foreColor', foreColor);
+  }
     
   
 }

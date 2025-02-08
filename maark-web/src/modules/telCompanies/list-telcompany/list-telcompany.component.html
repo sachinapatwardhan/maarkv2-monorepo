@@ -11,7 +11,7 @@
       <div title>
         <h1 color="primary">Telephone Companies</h1>
       </div>
-      <div headeractions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
           <button mat-mini-fab *ngIf="addFlag===true">
             <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
@@ -28,12 +28,23 @@
               <mat-icon>grid_view</mat-icon>
               <span>Card View</span>
             </button>
-            <!-- <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
-              <mat-icon>travel_explore</mat-icon>
-              <span>Browse</span>
-            </button> -->
           </mat-menu>
         </div>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag===true" (click)="onActionClick(ACTION_MODE.ADD)">
+          <mat-icon class="image-icon">add</mat-icon>
+          <span>Add New</span>
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+          <mat-icon>view_list</mat-icon>
+          <span>List View</span>
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+          <mat-icon>grid_view</mat-icon>
+          <span>Card View</span>
+        </button>
+        <mat-divider></mat-divider>  
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">
@@ -90,24 +101,39 @@
         {{element?.name}}
       </mat-cell>
     </ng-container>
+    <ng-container matColumnDef="type">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Type</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="type">
+        {{element?.type}}
+      </mat-cell>
+    </ng-container>
     <ng-container matColumnDef="apiKey">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header">API Key</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="apiKey">
-        {{element?.apiKey}}
+        <div class="row">
+          <div class="col-md-12">{{element?.apiKey}}</div>
+        </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="subscriptionPackage">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header">Subscription Package</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="subscriptionPackage">
-        {{element?.subscriptionPackage}}
+        <div class="row">
+          <div class="col-md-12">
+            {{element?.subscriptionTitle}}
+          </div>
+          <div class="col-md-12">
+            {{element?.subscriptionPackage}}
+          </div>
+        </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" class="action-column">Action</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="Action" class="action-column">
         {{element.action}}
-        <mat-icon  matTooltip="Edit Permission" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-        <mat-icon  matTooltip="Delete Permission" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+        <mat-icon  matTooltip="Edit company" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+        <mat-icon  matTooltip="Delete company" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
@@ -122,14 +148,24 @@
       <mat-card appearance="outlined">
         <mat-card-header color="primary">
           <div>
-            <mat-card-title>{{element.code}}</mat-card-title>
-            <mat-card-subtitle>{{element.description}}</mat-card-subtitle>
+            <mat-card-title>{{element.name}}</mat-card-title>
           </div>
         </mat-card-header>
-        
+        <mat-divider></mat-divider>
+        <mat-card-content>
+          <p>
+            <mat-card-subtitle>API Key</mat-card-subtitle>
+            {{element?.apiKey}}
+          </p>
+          <p>
+            <mat-card-subtitle>Package Subscription</mat-card-subtitle>
+            {{element?.subscriptionPackage}}
+          </p>
+        </mat-card-content>
         <mat-card-actions align="end">
-          <mat-icon mat-mini-fab  matTooltip="Edit Role" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-          <mat-icon mat-mini-fab color="warn" matTooltip="Delete Role" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+          <mat-divider></mat-divider>
+          <mat-icon mat-mini-fab  matTooltip="Edit company" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+          <mat-icon mat-mini-fab color="warn" matTooltip="Delete company" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
         </mat-card-actions>
       </mat-card>
     </div>

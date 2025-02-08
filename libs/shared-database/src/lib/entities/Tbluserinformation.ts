@@ -15,6 +15,7 @@ import { Tbldeviceagentretailer } from "./Tbldeviceagentretailer";
 import { Tblappinfo } from "./Tblappinfo";
 import { Tbluserinrole } from "./Tbluserinrole";
 import { Tblgpsdevice } from "./Tblgpsdevice";
+import { Expose } from "class-transformer";
 
 
 @Entity("tbluserinformation", { schema: "maarkdb" })
@@ -130,14 +131,17 @@ export class Tbluserinformation {
   @Column("varchar", { name: "refreshToken", nullable: true,})
   refreshToken!: string | null;
 
-  
+
 
   @OneToMany(() => Tbluserinrole, (userRole) => userRole.user)
   userRoles?: Tbluserinrole[];
 
+  @Expose()
   get roleNames(): (string|undefined)[] {
     return this.userRoles?.map((userroles) =>userroles.role?.roleName ) || [];
   }
+
+  @Expose()
   get vehicleCount():number{
     return this.vehicles?.length ?? 0;
   }

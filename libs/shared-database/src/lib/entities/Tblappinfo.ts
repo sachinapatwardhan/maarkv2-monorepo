@@ -48,11 +48,13 @@ export class Tblappinfo {
   @Column("varchar", { name: "WebAppHeaderLogo", nullable: true, length: 100 })
   webAppHeaderLogo?: string | null;
 
-  @Column("varchar", {
-    name: "LicenceRenewalType",
-    nullable: true,
-    length: 100,
-  })
+  @Column("varchar", { name: "BackColor", nullable: true,})
+  backColor?: string | null;
+  
+  @Column("varchar", { name: "ForeColor", nullable: true,})
+  foreColor?: string | null;
+
+  @Column("varchar", { name: "LicenceRenewalType",   nullable: true,   length: 100, })
   licenceRenewalType?: string | null;
 
   @Column("varchar", { name: "LicenceType", nullable: true, length: 100 })

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component,  OnInit, } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
-import { SingleResponseDto, TelCompanyInfoDto, } from "@bugz-mono/shared-dtos";
+import { SelectItemDto, SingleResponseDto, TelCompanyInfoDto, } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -10,6 +10,8 @@ import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { MatSelectChange } from "@angular/material/select";
 import { DialogService } from "../../../services/dialog.service";
+import { TEL_COMPANY_TYPE } from "maark-web/src/shared/common.enum";
+import { AccountsService } from "../../../services/account.service";
 
 @Component({
   selector: 'app-add-edit-view-telcompany',
@@ -19,6 +21,10 @@ import { DialogService } from "../../../services/dialog.service";
 })
 
 export class AddEditViewTelCompanyComponent  extends BaseEntityComponent implements OnInit {
+  telCompanyTypes?: SelectItemDto[]=[];
+  flexiroamSubscriptions?:any[]=[];
+  selectedFlexiroamSubscription?:any;
+
   isLoading=false;
   telCompanyForm!: FormGroup;
   datasource!: TelCompanyInfoDto;
@@ -35,23 +41,30 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
     private readonly telCompanyService: TelCompanyApiService,
     private readonly commonService: CommonService,
     private readonly dialogService: DialogService,
-    private cdr: ChangeDetectorRef
- 
+    private cdr: ChangeDetectorRef,
+    accountService: AccountsService
   ) {
-    super(activatedRoute);
+    super(activatedRoute,accountService);
   }
 
+
+
   ngOnInit(): void {
+    this.telCompanyTypes= this.commonService.getTelCompanyTypes();
     this.initForms();
     if(this.id){
       this.LoadData();
     }
+    this.telCompanyForm.get('apiKey')?.valueChanges.subscribe(value => {
+      this.LoadFlexiroamSubscriptions();
+    });
   }
   
   async LoadData(){
     if(!this.id){
       return;
     }
+    this.isLoading=true;
     this.telCompanyService.getOne(this.id).subscribe({
       next: (res) => {
         if (!res.success) {
@@ -60,33 +73,48 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
         console.log('response :', res);
         this.datasource =res.data?.result as TelCompanyInfoDto;
         this.populateInfoFromDatasource();
+
       },
       error: (err) => {
         console.log(err);
         this.snackbarService.showMessage('error',"Error",err.message);
       },
       complete: () => {
+        this.isLoading=false;
         this.snackbarService.showMessage("success",'TelCompany fetch completed.', );
       },
     });
   }
-  
-  
+   
   async initForms(){
     this.telCompanyForm = this.fb.group({
       id:[''],
       name: ['', [Validators.required, Validators.minLength(3)]],
+      type:['0', [Validators.required]],
       apiKey: [''],
       subscriptionPackage: [''],
+      subscriptionTitle: [''],
     });
   }
   async populateInfoFromDatasource(){
     this.telCompanyForm.patchValue({
       id: this.datasource?.id,
       name: this.datasource?.name,
+      type: this.datasource.type,
       apiKey: this.datasource?.apiKey,
-      subscriptionPackage:this.datasource?.subscriptionPackage
+      subscriptionPackage:this.datasource?.subscriptionPackage,
+      subscriptionTitle:this.datasource?.subscriptionTitle,
     });
+    if(this.datasource?.type===2 && this.datasource?.apiKey){
+      this.LoadFlexiroamSubscriptions().then(res=>{
+        console.log('loading then: ', res);
+        this.selectedFlexiroamSubscription= this.flexiroamSubscriptions?.find(plan => plan.id === this.datasource?.subscriptionPackage);
+        console.log('selected subscription:', this.selectedFlexiroamSubscription);
+      });
+      
+      this.cdr.markForCheck(); 
+      
+    }
   }
 
   async onSubmit() {
@@ -105,21 +133,22 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
             id: this.id,
             name: this.telCompanyForm.value.name,
             apiKey: this.telCompanyForm.value.apiKey,
-            subscriptionPackage:this.telCompanyForm.value.subscriptionPackage
+            type: this.telCompanyForm.value.type,
+            subscriptionPackage:this.telCompanyForm.value.subscriptionPackage,
+            subscriptionTitle:this.telCompanyForm.value.subscriptionTitle,
           };
           switch(this.mode){
             case this.ACTION_MODE.ADD:
-              this.createPermission(telCompanyInfoDto); break;
+              this.createTelCompany(telCompanyInfoDto); this.isLoading=false; break;
             case this.ACTION_MODE.EDIT:
-              this.updatePermission(telCompanyInfoDto); break;
+              this.updateTelCompany(telCompanyInfoDto);  this.isLoading=false; break;
           }
           this.cdr.detectChanges();
         }
       });
         
-    }
-  
-  async createPermission(dto : TelCompanyInfoDto){
+  }
+  async createTelCompany(dto : TelCompanyInfoDto){
     this.isLoading = true;
     this.telCompanyService.create(dto).subscribe(
       {
@@ -140,8 +169,7 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
         }
       });
   }
-
-  async updatePermission(dto : TelCompanyInfoDto){
+  async updateTelCompany(dto : TelCompanyInfoDto){
     this.isLoading = true;
     this.telCompanyService.update(dto).subscribe(
       {
@@ -150,10 +178,12 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
             this.snackbarService.showMessage('warning',"Update TelCompany failed",res.message);
             return;
           }
-          console.log('create response:', res.data?.result);
+          console.log('updated response:', res.data?.result);
+          this.isLoading=false;
           this.snackbarService.showMessage('success',"Success",`updated TelCompany ${this.telCompanyForm.value.name}`);
         },
         error: (err) => {
+          this.isLoading=false;
           console.log('error creating role.',err);
           this.snackbarService.showMessage("info",'Unable to update TelCompany.', );
         },
@@ -162,7 +192,47 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
         }
       });
   }
-  
+  onTypeChange(event: MatSelectChange): void {
+    console.log('Selected Value:', event.value);
+    this.flexiroamSubscriptions=[];
+    //flexiroam
+    if(event.value===2){
+      this.LoadFlexiroamSubscriptions();
+    }
+    // Perform any additional logic here
+  }
+  onSubscriptionChange(event: MatSelectChange): void {
+    console.log('on subscription change: ', event);
+    this.selectedFlexiroamSubscription = event.value;
+    this.telCompanyForm.patchValue({
+      subscriptionPackage : this.selectedFlexiroamSubscription?.id,
+      subscriptionTitle:  this.selectedFlexiroamSubscription?.title,
+    });
+    this.cdr.markForCheck(); 
+
+  }
+  async LoadFlexiroamSubscriptions(){
+    const apiKey=this.telCompanyForm.value.apiKey;
+    const type = this.telCompanyForm.value.type;
+    this.flexiroamSubscriptions=[];
+    if(!apiKey) return;
+    if(type!==2) return;
+    this.telCompanyService.getFlexiroamSubscriptions(apiKey).subscribe({
+      next: (res) => {
+        console.log('response :', res);
+        this.flexiroamSubscriptions=res.data ;
+        this.selectedFlexiroamSubscription= this.flexiroamSubscriptions?.find(plan => plan.id === this.datasource?.subscriptionPackage);
+      },
+      error: (err) => {
+        console.log(err);
+        this.snackbarService.showMessage('error',"Error",err.message);
+      },
+      complete: () => {
+        this.snackbarService.showMessage("success",'Flexiroam Subscriptions fetch completed.', );
+        this.cdr.markForCheck(); 
+      },
+    });
+  }
   async cancel() {
     this.location.back();
   }

@@ -10,6 +10,7 @@ import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { DataSource } from "typeorm";
+import { AccountsService } from "../../../services/account.service";
 @Component({
   selector: 'app-alarm-detail',
   templateUrl:'./alarm-detail.component.html',
@@ -39,10 +40,11 @@ export class AlarmDetailComponent  extends BaseEntityComponent implements OnInit
     private readonly snackbarService: SnackbarService,
     private readonly customersService: CustomersApiService,
     private readonly commonService: CommonService,
-    private readonly dialogService: SharedDialogService
-  ) {
-    super(activatedRoute);
-  }
+    private readonly dialogService: SharedDialogService,
+  accountService : AccountsService 
+        ) {
+          super(activatedRoute,accountService);
+        }
 
   ngOnInit(): void {
     this.initForms();

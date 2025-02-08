@@ -46,12 +46,12 @@ export class ListGpsDataComponent extends BaseEntityListComponent<any> implement
     private router: Router,
     private route: ActivatedRoute,
     private gpsDataService: GpsDataApiService,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService,
     private dialogService: SharedDialogService,
     private dialog: MatDialog
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

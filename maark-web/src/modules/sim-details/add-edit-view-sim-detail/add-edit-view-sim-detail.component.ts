@@ -11,6 +11,7 @@ import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { Tblsimdetails } from "@bugz-mono/shared-database";
 import { SingleResponseDto, TelCompanyInfoDto } from "@bugz-mono/shared-dtos";
+import { AccountsService } from "../../../services/account.service";
 
 
 @Component({
@@ -36,8 +37,9 @@ export class AddEditViewSimDetailComponent  extends BaseEntityComponent implemen
     private readonly devicesService: GPSDevicesApiService,
     private readonly telCompanyService: TelCompanyApiService,
     private readonly commonService: CommonService,
+    accountService: AccountsService
   ) {
-    super(activatedRoute);
+    super(activatedRoute,accountService);
   }
 
   ngOnInit(): void {

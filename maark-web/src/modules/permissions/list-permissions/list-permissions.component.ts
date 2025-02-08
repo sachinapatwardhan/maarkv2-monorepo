@@ -35,10 +35,10 @@ export class ListPermissionsComponent extends BaseEntityListComponent<any> imple
     breakpointObserver: BreakpointObserver,
     private readonly commonServie: CommonService,
     private readonly permissionsService: PermisionsApiService,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver, accountService);
   }
   override ngOnInit(): void {
     

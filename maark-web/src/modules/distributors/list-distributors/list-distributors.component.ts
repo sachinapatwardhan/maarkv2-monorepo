@@ -41,11 +41,11 @@ export class ListDistributorsComponent extends BaseEntityListComponent<any> impl
     private readonly distributorService: DistributorsApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService,
     private dialogService: SharedDialogService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

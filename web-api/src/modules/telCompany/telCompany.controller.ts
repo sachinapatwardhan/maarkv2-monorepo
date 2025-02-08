@@ -4,11 +4,15 @@ import { Body, Controller, Get,  Logger, Post, Query, Res,  UseGuards,  } from '
 import { SingleResponseDto, MultiResponseDto, GetByIdDto,  TelCompanyInfoDto,  } from '@bugz-mono/shared-dtos';
 import { TelCompanyService } from './telCompany.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FlexiroamService } from './flexiroam.service';
 
 @Controller('telco')
 export class TelCompanyController {
   private readonly logger = new Logger(TelCompanyController.name);
-  constructor(private readonly telCompanyService: TelCompanyService) {
+  constructor(
+    private readonly telCompanyService: TelCompanyService,
+    private readonly flexiroamService :FlexiroamService,
+  ) {
   }
 
   @UseGuards(JwtAuthGuard)
@@ -126,6 +130,13 @@ export class TelCompanyController {
       };
     }
   }
+
+  @Get('flexiroam-subscriptions')
+  async getFlexiroamSubscriptions(@Query('apikey') apikey?: string,) {
+    return this.flexiroamService.getSubscriptions(apikey);
+  }
+  
+
 
 
 }

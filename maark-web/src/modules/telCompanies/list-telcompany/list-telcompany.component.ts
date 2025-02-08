@@ -34,10 +34,10 @@ export class ListTelCompanyComponent extends BaseEntityListComponent<any> implem
     breakpointObserver: BreakpointObserver,
     private readonly commonService: CommonService,
     private readonly telCompanyService: TelCompanyApiService,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     

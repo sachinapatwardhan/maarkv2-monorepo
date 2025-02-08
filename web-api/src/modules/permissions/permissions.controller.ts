@@ -2,6 +2,7 @@ import { Body, Controller, Get, Logger, Post, Query, UseGuards,  } from '@nestjs
 import { SingleResponseDto, MultiResponseDto, GetByIdDto, PermissionInfoDto,  } from '@bugz-mono/shared-dtos';
 import { ConfigService } from '@nestjs/config';
 import { PermissionsService } from './permissions.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('permissions')
 export class PermissionsController {
@@ -12,18 +13,18 @@ export class PermissionsController {
     private configService : ConfigService,) {
   }
 
-  @Get()
-  async getData() {
-    return this.permissionsService.getData();
+  @Get('generate')
+  async GeeneratePermissions() {
+    return this.permissionsService.populateTable();
   }
   
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('getOne')
   async getOne(@Query() dto: GetByIdDto): Promise<SingleResponseDto<PermissionInfoDto>> {
     return this.permissionsService.getOne(dto);
   }
   
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('getAll')
   async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('propertyJson') propertyJson?: string,): Promise<MultiResponseDto<PermissionInfoDto>> {
     try {
@@ -64,7 +65,7 @@ export class PermissionsController {
     }
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('create')
   async create(@Body() dto: PermissionInfoDto): Promise<SingleResponseDto<PermissionInfoDto>> {
     try {

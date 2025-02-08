@@ -37,10 +37,10 @@ export class ListSimDetailsComponent extends BaseEntityListComponent<any> implem
     private readonly simDetailsService: SimDetailsApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver, accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

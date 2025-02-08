@@ -41,11 +41,11 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
     private readonly alarmService: AlarmsApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService,
     private dialogService: SharedDialogService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

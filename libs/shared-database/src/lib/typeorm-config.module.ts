@@ -38,8 +38,8 @@ import { Tbluserinrole } from './entities/Tbluserinrole';
         
         ],
         // autoLoadEntities: true,
-        // 
-        logging: [ 'query','error'],
+        // 'query',
+        logging: [ 'error'],
         logger: 'advanced-console', // Use console for detailed logging
 
       }),

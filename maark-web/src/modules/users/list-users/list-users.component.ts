@@ -34,10 +34,10 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     private readonly usersService: UsersApiService,
     private router: Router,
     private route: ActivatedRoute,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService
   ){
-    super(breakpointObserver);
+    super(breakpointObserver,accountService);
   }
   override ngOnInit(): void {
     

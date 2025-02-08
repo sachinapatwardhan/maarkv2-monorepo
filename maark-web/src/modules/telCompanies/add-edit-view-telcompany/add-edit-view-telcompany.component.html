@@ -1,4 +1,8 @@
 <mat-card class="container-parent">
+  <div *ngIf="isLoading" class="overlay" >
+    <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+    <p *ngIf="isLoading"></p> 
+  </div>
   <app-custom-header>
     <div title>
       <div class="heading">{{ mode.toUpperCase()}} Tel. Company </div>
@@ -14,7 +18,7 @@
       <form [formGroup]="telCompanyForm">
         <div class="row">
           <!-- name -->
-          <div class="col-lg-4 col-md-4 col-sm-12">
+          <div class="col-lg-12 col-md-12 col-sm-12">
             <mat-form-field appearance="fill" class="w-100">
               <mat-label>Company Name</mat-label>
               <input matInput formControlName="name" placeholder="Enter name"/>
@@ -29,17 +33,55 @@
         </div>
         <div class="row">
           <!-- apikey -->
-          <div class="col-lg-6 col-md-6 col-sm-12">
+          <div class="col-lg-8 col-md-8 col-sm-12">
             <mat-form-field appearance="fill" class="w-100">
               <mat-label>API Key</mat-label>
               <input matInput formControlName="apiKey" placeholder="Enter key" [readonly]="mode==ACTION_MODE.VIEW"/>
             </mat-form-field>
           </div>
+          <!-- type -->
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <mat-form-field appearance="fill" class="w-100">
+              <mat-label>Type</mat-label>
+              <mat-select formControlName="type" (selectionChange)="onTypeChange($event)">
+                <mat-option *ngFor="let item of telCompanyTypes" [value]="item.id">
+                  {{ item.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="telCompanyForm.get('type')?.hasError('required')">
+                Tel. Company Type is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row" *ngIf="(flexiroamSubscriptions || []).length > 0">
+          <!-- Select Package -->
+          <div class="col-lg-12col-md-12 col-sm-12">
+            <mat-form-field appearance="fill" class="w-100">
+              <mat-label>Subscription Package</mat-label>
+              <mat-select [(ngModel)]="selectedFlexiroamSubscription" [ngModelOptions]="{standalone: true}" (selectionChange)="onSubscriptionChange($event)">
+                  <mat-option *ngFor="let item of flexiroamSubscriptions" [value]="item" appearance="fill">
+                    <div class="row mb-2">
+                      <div class="col-md-12">{{ item.title }}</div> 
+                      <div class="col-md-12 mt-0" style="font-size: small;">{{ item.id }}</div> 
+                    </div>
+                  </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row">
           <!-- subscriptionPackage -->
           <div class="col-lg-6 col-md-6 col-sm-12">
             <mat-form-field appearance="fill" class="w-100">
               <mat-label>Subscription Package</mat-label>
-              <input matInput formControlName="subscriptionPackage" placeholder="Enter subscription Package" [readonly]="mode==ACTION_MODE.VIEW"/>
+              <input matInput formControlName="subscriptionPackage" placeholder="Enter subscription Package" [readonly]="(flexiroamSubscriptions || []).length>0"/>
+            </mat-form-field>
+          </div>
+          <div class="col-lg-6 col-md-6 col-sm-12">
+            <mat-form-field appearance="fill" class="w-100">
+              <mat-label>Subscription Title</mat-label>
+              <input matInput formControlName="subscriptionTitle" placeholder="Enter subscription Package" [readonly]="(flexiroamSubscriptions || []).length>0"/>
             </mat-form-field>
           </div>
         </div>

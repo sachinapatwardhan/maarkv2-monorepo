@@ -52,12 +52,12 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
     private readonly commonServie: CommonService,
     private readonly devicesService: GPSDevicesApiService,
     private readonly usersService: UsersApiService,
-    private accountService: AccountsService,
+    accountService: AccountsService,
     private snackbarService : SnackbarService,
     private dialogService: SharedDialogService,
     private dialog: MatDialog
   ){
-    super(breakpointObserver);
+    super(breakpointObserver, accountService);
   }
   override ngOnInit(): void {
     super.ngOnInit();

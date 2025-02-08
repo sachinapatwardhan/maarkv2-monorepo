@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { Tbluserinformation } from '@bugz-mono/shared-database';
 import { ConfigService } from '@nestjs/config';
+import { provideExperimentalZonelessChangeDetection } from '@angular/core';
 
 @Injectable()
 export class AuthService {
@@ -26,7 +27,6 @@ export class AuthService {
       }
 
       const payload = { sub: userId, username: userName};
-      this.logger.error('expiration:', this.configService.get<string>('JWT_EXPIRATION'))
       const accessToken = this.jwtService.sign(payload, {
         secret: this.configService.get<string>('JWT_SECRET'), 
         expiresIn: jwtExpiration,
@@ -53,6 +53,23 @@ export class AuthService {
           message: 'Login Fail. Invalid Username/email or Password'
         };
       }
+      if(user.idApp!== dto.appId) {
+        return {
+          success:false,
+          message: 'Invalid source Url'
+        };
+      }
+      this.logger.log('roleNames: ', user.roleNames);
+      if(dto.adminOnly==1){
+        this.logger.log('roleNames: ', user.roleNames);
+        const hasAdminRole = user.roleNames?.includes("Admin") ?? false;
+        if(!hasAdminRole){
+          return {
+            success:false,
+            message: 'Login restricted to Admins only.'
+          };
+        }
+      }
       const { accessToken, refreshToken } = await this.generateTokens(user.id , user.username);
       await this.userService.updateRefreshToken(user.id, refreshToken);
       return { 
@@ -68,7 +85,9 @@ export class AuthService {
           profileName: user.profileName,
           roleNames: user.roleNames,
           accessToken: accessToken,
-          refreshToken: refreshToken
+          refreshToken: refreshToken,
+          backColor: user.app?.backColor,
+          foreColor:user.app?.foreColor,
           } 
         } 
       };
