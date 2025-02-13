@@ -83,7 +83,7 @@ export class VehicleDetailComponent  extends BaseEntityComponent implements OnIn
       imei: this.datasource?.device?.imei
     });
     this.id= this.datasource?.id;
-    console.log('patched form:', this.frmVehicleInfo);
+    
   }
   async addNewVehicle(){
     this.datasource= null;
@@ -116,13 +116,10 @@ export class VehicleDetailComponent  extends BaseEntityComponent implements OnIn
     this.devicesService.createDevice(dto).subscribe(
     {
       next: (res : SingleResponseDto<any>) => {
-        console.log('response:',res);
         if (!res.success) {
           this.dialogService.openAlertDialog('warning',"Create Vehicle failed",res.message as string);
           return;
         }
-        console.log('create response:', res.data?.result);
-        this.onDataSave.emit(this.datasource);
       },
       error: (err) => {
         this.dialogService.openAlertDialog('warning',"Create Vehicle failed",err.message);
@@ -138,7 +135,6 @@ export class VehicleDetailComponent  extends BaseEntityComponent implements OnIn
           this.dialogService.openAlertDialog('warning',"Update Vehicle failed",res.message as string);
           return;
         }
-        console.log('update response:', res.data?.result);
         this.dialogService.openAlertDialog('success',"Success",`updated vehicle ${this.frmVehicleInfo.value.name}`);
         this.onDataSave.emit(this.datasource);
       },

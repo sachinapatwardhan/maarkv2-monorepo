@@ -49,15 +49,17 @@ export class ListDistributorsComponent extends BaseEntityListComponent<any> impl
   }
   override ngOnInit(): void {
     super.ngOnInit();
+    this.showContent= this.hasPermission('APP-INFO.LISTING');
+    this.addFlag= this.hasPermission('APP-INFO.CREATE');
+    this.editFlag= this.hasPermission('APP-INFO.UPDATE');
+    this.deleteFlag= this.hasPermission('APP-INFO.DELETE');
     
     this.showContent=true;
     this.displayedColumns=['id','profileName','email','phone','country','distributorDevices.length','lastLogin','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+
+    
+
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {

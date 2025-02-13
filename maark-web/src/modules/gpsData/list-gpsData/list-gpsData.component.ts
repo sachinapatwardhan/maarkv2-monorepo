@@ -55,14 +55,16 @@ export class ListGpsDataComponent extends BaseEntityListComponent<any> implement
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('GPS.LISTING');
+    this.addFlag= this.hasPermission('GPS.CREATE');
+    this.editFlag= this.hasPermission('GPS.UPDATE');
+    this.deleteFlag= this.hasPermission('GPS.DELETE');
+
+    
     this.displayedColumns=['id','datetime','latitude','speed','engine','odoMeter','ad1','ad2','status','isRelayToStopTheCar','isWiringForAntiTamper','isSOS'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+    
     this.displayModeChanged.subscribe((mode: DISPLAY_MODE) => {
       console.log('display mode to browse');
       if(mode=== DISPLAY_MODE.BROWSER_VIEW){

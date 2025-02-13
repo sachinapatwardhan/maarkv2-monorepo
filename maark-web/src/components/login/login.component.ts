@@ -44,11 +44,11 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
     this.initAppLoginSelect();
     this.initAppInfo();
     this.initLoginForm();
-    console.log('login redirect url:',this.activatedRoute.snapshot.queryParams['returnUrl']);
+    // console.log('login redirect url:',this.activatedRoute.snapshot.queryParams['returnUrl']);
     this.returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'] || '/';
   }
   ngOnDestroy(): void {
-    console.log('destroyed');
+    // console.log('destroyed');
   }
   initAppLoginSelect(){
   
@@ -81,7 +81,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   }
   initAppInfo(){
     const domainName = window.location.hostname;
-    console.log('Current domain name:', domainName);
+    // console.log('Current domain name:', domainName);
     this.appInfoService.getByUrl(domainName).subscribe({
       next: (res: SingleResponseDto<LoginResponseDto>) => {
         if (!res.success) {
@@ -96,10 +96,12 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   initLoginForm(): void {
     // another user: tthtrd@yahoo.com pwd: tth0123353821
     this.frmLogin = this.formBuilder.group({
-      username: ['tthtrd@yahoo.com', [Validators.required]],
-      password: ['tth0123353821', [Validators.required]],
-      // username: ['sachin.a.patwardhan@gmail.com', [Validators.required]],
-      // password: ['L2w3Rz', [Validators.required]],
+      // username: ['', [Validators.required]],
+      // password: ['', [Validators.required]],
+      // username: ['tthtrd@yahoo.com', [Validators.required]],
+      // password: ['tth0123353821', [Validators.required]],
+      username: ['sachin.a.patwardhan@gmail.com', [Validators.required]],
+      password: ['L2w3Rz', [Validators.required]],
       shouldRemember: [true, [Validators.required]],
       appId: ['', [Validators.required]],
       adminOnly: ['', [Validators.required]],
@@ -117,7 +119,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
         appId: this.selectedApp?.id,
         adminOnly: this.selectedApp?.admin
       };
-      console.log('login request :',dto);
+      // console.log('login request :',dto);
       this.authService.login(dto).subscribe({
         next: (res: SingleResponseDto<LoginResponseDto>) => {
           if (!res.success) {
@@ -149,7 +151,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   async onAppSelectionChange(event: MatSelectChange): Promise<void> {
       console.log('on subscription change: ', event);
       this.selectedApp = event.value;
-      this.logoUrl= `${environment.appImageUrl}${this.selectedApp?.imagelogo}`;
+      this.logoUrl= `${environment.appImageUrl}${this.selectedApp?.WebAppLoginLogo}`;
       if(this.selectedApp?.backColor){
         this.accountService.setBackColor(this.selectedApp?.backColor);
       }

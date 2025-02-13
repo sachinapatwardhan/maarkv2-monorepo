@@ -77,6 +77,9 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
       this.destroy$.complete();
     }
 
+    hasPermission(code:string):boolean{
+      return this.accountService.hasPermission(code);
+    }
 
     setPagination(no:number,size:number){
       this.pageNo=no;

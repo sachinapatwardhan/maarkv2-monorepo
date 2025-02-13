@@ -19,6 +19,7 @@ export class LicenceInfoDto {
     emailAgent?:string;
     emailRetailer?:string;
     emailDistributor?:string;
+    appId?:number;
 }
 
 

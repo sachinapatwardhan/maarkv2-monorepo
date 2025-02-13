@@ -8,23 +8,23 @@
 
 export class SearchDeviceModel { 
     deviceId?: string = ''; 
-    anddeviceId? = false;
+    anddeviceId? = true;
 
     IMEI?: string=''; 
-    andIMEI? = false; 
+    andIMEI? = true; 
 
     deviceType?: any=''; 
-    andDeviceType? = false; 
+    andDeviceType? = true; 
 
     deviceStatus?:string='';
-    andDeviceStatus?:boolean;
+    andDeviceStatus? = true; 
     
     telCompany?:[];
-    andTelCompany?=false;
+    andTelCompany?=true;
     telCompanyNames?:string;
 
     country?=[];  
-    andCountry?=false;
+    andCountry?=true;
     countryNames?:string;
      
     close?: boolean=false; 

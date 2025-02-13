@@ -47,17 +47,18 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
   ){
     super(breakpointObserver,accountService);
   }
+
   override ngOnInit(): void {
     super.ngOnInit();
     
-    this.showContent=true;
+    this.showContent= this.hasPermission('ALARM.LISTING');
+    this.addFlag= this.hasPermission('ALARM.CREATE');
+    this.editFlag= this.hasPermission('ALARM.UPDATE');
+    this.deleteFlag= this.hasPermission('ALARM.DELETE');
+
     this.displayedColumns=['id','datetime','alarmCode','deviceId','latitude','longitude','gpsPositioning','status','createdDate','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+    
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
@@ -75,7 +76,6 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
 
   
   async onFilterChangeTriggered(updateFilter:SearchAlarmModel){
-    console.log('updated filter:',updateFilter);
     if(updateFilter.close){
       this.panel?.toggle();
     }
@@ -139,17 +139,17 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
     let searchCodesJson='';
     let searchGpsPositioning='';
     let searchStatusJson='';
+
+    let searchAppJson =`{"field":"app.id","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
     if(this.filter.deviceId && this.filter.deviceId.length>0){
       searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonServie.combineAndOr(this.filter.anddeviceId)}"}`;
     }
     if(this.filter.startDate){
       const startDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.startDate);
-      console.log('formatted date:', startDate);
       searchStartDateJson =`{"field":"datetime","operator":"gte","value":"${startDate}","combine":"and"}`;
     }
     if(this.filter.endDate){
       const endDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.endDate);
-      console.log('formatted date:', endDate);
       searchEndDateJson =`{"field":"datetime","operator":"lte","value":"${endDate}","combine":"and"}`;
     }
     if(this.filter.alarmCode && this.filter.alarmCode.length>0){
@@ -161,7 +161,7 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
     if(this.filter.status && this.filter.status.length>0){
       searchStatusJson =`{"field":"status","operator":"in","value":"${this.filter.status}","combine":"${this.commonServie.combineAndOr(this.filter.andStatus)}"}`;
     }
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchStartDateJson, searchEndDateJson, searchCodesJson,searchGpsPositioning, searchStatusJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchDeviceJson, searchStartDateJson, searchEndDateJson, searchCodesJson,searchGpsPositioning, searchStatusJson)}]`;
 
     this.queryOptions.sortJson ='[{"field":"datetime","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
@@ -171,8 +171,6 @@ export class ListAlarmsComponent extends BaseEntityListComponent<any> implements
   async loadData() {
     await this.generateQueryOptions();
     await this.generateDescription();
-
-    console.log('search alarm Query:', this.queryOptions);
     this.isLoading = true;
     this.alarmService.getAll(this.queryOptions).subscribe({
       next: (res) => {

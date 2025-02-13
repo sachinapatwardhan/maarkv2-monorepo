@@ -42,20 +42,16 @@ export class ListTelCompanyComponent extends BaseEntityListComponent<any> implem
   override ngOnInit(): void {
     
     super.ngOnInit();
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('TELEPHONE-COMPANY.LISTING');
+    this.addFlag= this.hasPermission('TELEPHONE-COMPANY.CREATE');
+    this.editFlag= this.hasPermission('TELEPHONE-COMPANY.UPDATE');
+    this.deleteFlag= this.hasPermission('TELEPHONE-COMPANY.DELETE');
+
     this.displayedColumns=['id','name','apiKey','subscriptionPackage','action'];
     this.loadData();
 
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        // this.showContent=res.includes('USER.LISTING');
-        // this.addFlag = res.includes('USER.ADD');
-        // this.editFlag = res.includes('USER.EDIT');
-        // this.deleteFlag= res.includes('USER.DELETE');
-        // this.viewRolesFlag = res.includes('ROLE.LISTING');
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= this.viewRolesFlag=true;
-      }
-    });
+   
 }
 
   protected override onBreakpointChange(): void {

@@ -42,19 +42,15 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   override ngOnInit(): void {
     
     super.ngOnInit();
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('USERS.LISTING');
+    this.addFlag= this.hasPermission('USERS.CREATE');
+    this.editFlag= this.hasPermission('USERS.UPDATE');
+    this.deleteFlag= this.hasPermission('USERS.DELETE');
+
     this.displayedColumns=['id','username','email','phone','profileName','roleNames','gender','country','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        // this.showContent=res.includes('USER.LISTING');
-        // this.addFlag = res.includes('USER.ADD');
-        // this.editFlag = res.includes('USER.EDIT');
-        // this.deleteFlag= res.includes('USER.DELETE');
-        // this.viewRolesFlag = res.includes('ROLE.LISTING');
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= this.viewRolesFlag=true;
-      }
-    });
+    
 
   }
   protected override onBreakpointChange(): void {
@@ -108,6 +104,8 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     if(!this.filter){
       return;
     }
+
+    let searchAppJson =`{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
     if(this.filter.name && this.filter.name.length>0){
       searchNameJson =`{"field":"username","operator":"like","value":"${this.filter.name}","combine":"${this.commonServie.combineAndOr(this.filter.andName)}"}`;
     }
@@ -133,10 +131,9 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
       searchCountryJson =`{"field":"country","operator":"like","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
     }
   
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
-    // this.queryOptions.sortJson ='[{"field":"username","order":"ASC"}]';
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    // this.queryOptions.joinsJson=`[{"relation":"tblroles","alias":"role","type":"left"}]`;
+    
    
   }
   

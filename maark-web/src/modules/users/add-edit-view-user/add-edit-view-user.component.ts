@@ -128,7 +128,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         if (!res.success) {
           return this.snackbarService.showMessage("error", res.message);
         }
-        // console.log('roles:', res.data?.result?? [])
         return this.rolesDatasource = res.data?.result?? [];
       },
       error: (err) => {
@@ -202,7 +201,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     this.selectedPlatform = this.generalInfoDatasource?.platform;
     if(this.generalInfoDatasource?.image){
       const logoFile =`${environment.appImageUrl}${this.generalInfoDatasource?.image}`
-      console.log(`image: ${logoFile}`);
       this.imageProfileSource =logoFile;
     }
     if(this.generalInfoDatasource?.country){

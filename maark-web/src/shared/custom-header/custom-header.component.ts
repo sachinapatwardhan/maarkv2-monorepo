@@ -24,11 +24,9 @@ export class CustomHeaderComponent implements OnInit {
 
   ngOnInit(): void {
     this.accountService.userStream.subscribe(res=>{
-      console.log('header init:', res);
       if(res){
         this.isLoggedIn=true;
       }
-      
     })
     this.backColor= this.accountService.getBackColor();
     this.foreColor= this.accountService.getForeColor();

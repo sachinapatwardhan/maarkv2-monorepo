@@ -50,9 +50,7 @@ export class AuthInterceptor implements HttpInterceptor {
   private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
     return this.accountsService.refreshTokens().pipe(
       switchMap((newAccessToken) => {
-        console.log('new access token :',newAccessToken);
         this.accountsService.storeToken(newAccessToken.accessToken, newAccessToken.refreshToken);
-
         request = request.clone({
           setHeaders: {
             Authorization: `Bearer ${newAccessToken?.accessToken}`,

@@ -41,8 +41,8 @@ export class SimDetailController {
   @Get('getAll')
   async getAll(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,): Promise<MultiResponseDto<any>> {
     try {
-      const { simDetials, total} = await this.simDetailService.getAll(filtersJson, paginationJson);
-      if(!simDetials){
+      const { result, total} = await this.simDetailService.getAll(filtersJson, paginationJson);
+      if(!result){
         return {
           success: true,
           message: 'no details found.',
@@ -51,7 +51,7 @@ export class SimDetailController {
       return {
         success: true,
         message: 'sim details found.',
-        data: { result: simDetials, resultCount: total, },
+        data: { result: result, resultCount: total, },
       };  
     } catch (error) {
       return {
@@ -63,10 +63,10 @@ export class SimDetailController {
 
   @UseGuards(JwtAuthGuard)
   @Get('getList')
-  async getList(): Promise<MultiResponseDto<any>> {
+  async getList(@Query('filters') filtersJson?: string, ): Promise<MultiResponseDto<any>> {
     try {
-      const { entities, count }= await this.simDetailService.getList();
-      if(!entities){
+      const { result, total }= await this.simDetailService.getList(filtersJson);
+      if(!result){
         return {
           success: true,
           message: 'no details found.',
@@ -75,7 +75,7 @@ export class SimDetailController {
       return {
         success: true,
         message: 'sim details found.',
-        data: { result: entities, resultCount: count, },
+        data: { result: result, resultCount: total, },
       };  
     } catch (error) {
       return {

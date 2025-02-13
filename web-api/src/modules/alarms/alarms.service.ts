@@ -40,7 +40,9 @@ export class AlarmsService extends GenericQueryService<Tblalarm>{
   async getAll(filtersJson?: string,paginationJson?: string,sortJson?: string, ): Promise<{result:any[], total:number}> {
     try {
       const start = Date.now();
-      const queryBuilder = await this.alarmRepository.createQueryBuilder(this.alias);
+      const queryBuilder = await this.alarmRepository.createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.device`, "device")
+      .leftJoinAndSelect(`device.app`, "app");
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
       const total = await queryBuilder.getCount(); 

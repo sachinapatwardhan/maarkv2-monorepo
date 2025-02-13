@@ -48,14 +48,15 @@ export class ListLicencesComponent extends BaseEntityListComponent<any> implemen
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    this.showContent=true;
+    
+    this.showContent= this.hasPermission('RENEW-MANAGEMENT.LISTING');
+    this.addFlag= this.hasPermission('RENEW-MANAGEMENT.CREATE');
+    this.editFlag= this.hasPermission('RENEW-MANAGEMENT.UPDATE');
+    this.deleteFlag= this.hasPermission('RENEW-MANAGEMENT.DELETE');
+
     this.displayedColumns=['id','deviceInfo','simInfo','userInfo','licenceInfo','recentActivity','assistance','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+  
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
@@ -83,6 +84,8 @@ export class ListLicencesComponent extends BaseEntityListComponent<any> implemen
     if(!this.filter){
       return;
     }
+
+    let searchAppJson =`{"field":"app.id","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
     let searchDeviceJson='';
     if(this.filter.device && this.filter.device.length>0){
       searchDeviceJson =`{"field":"gpsDevice.deviceId","operator":"like","value":"${this.filter.device}","combine":"and"}`;
@@ -96,7 +99,7 @@ export class ListLicencesComponent extends BaseEntityListComponent<any> implemen
       searchDistributorsJson =`{"field":"distributor.id","operator":"in","value":"${this.filter.distributor}","combine":"and"}`;
     }
     
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchUserJson,searchDistributorsJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchDeviceJson, searchUserJson,searchDistributorsJson)}]`;
 
     // this.queryOptions.sortJson ='[{"field":"expiryDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;

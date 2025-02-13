@@ -10,6 +10,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
   styleUrl: './side-nav.component.css',
 })
 export class SideNavComponent implements OnInit  {
+  appName?:string|undefined|null='';
   isMobile= false; 
   isSidenavOpen = true; 
   showUserMenu=false;
@@ -47,14 +48,17 @@ export class SideNavComponent implements OnInit  {
       this.isSidenavOpen = state;
     });
     this.accountService.currentLogoStream.subscribe(img=>{
-      console.log('image:',img);
       this.imageLogo=img;
     });
     this.accountService.init().subscribe();
+    this.appName = localStorage.getItem('appName');
+   
   }
- hasPermission(code:string):boolean{
+
+  hasPermission(code:string):boolean{
     return this.accountService.hasPermission(code);
   }
+ 
   async goToHome() {
     if(this.isMobile){
       this.accountService.setToggleSideNav();

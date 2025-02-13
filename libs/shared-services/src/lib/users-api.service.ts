@@ -57,6 +57,12 @@ export class UsersApiService {
   getAllSalesAgents(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-sales-agents`);  
   }
+  getAllDistributors(): Observable<MultiResponseDto<any>> {
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-distributors`);  
+  }
+  getAllAgentRetailers(): Observable<MultiResponseDto<any>> {
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-agent-retailers`);  
+  }
   createGeneralInfo(formData: FormData){
     return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create-general`, formData)
   }

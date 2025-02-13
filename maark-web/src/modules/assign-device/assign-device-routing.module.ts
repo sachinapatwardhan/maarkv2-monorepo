@@ -11,6 +11,7 @@ const routes: Routes = [
       { path: 'licence', component: AssignDeviceMainComponent },
       { path: 'retailer', component: AssignDeviceMainComponent },
       { path: 'distributor', component: AssignDeviceMainComponent },
+      { path: 'agent_retailer', component: AssignDeviceMainComponent },
     ]
   }
 ];

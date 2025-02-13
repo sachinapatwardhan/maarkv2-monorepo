@@ -48,15 +48,15 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    
+    this.showContent= this.hasPermission('VEHICLES.LISTING');
+    this.addFlag= this.hasPermission('VEHICLES.CREATE');
+    this.editFlag= this.hasPermission('VEHICLES.UPDATE');
+    this.deleteFlag= this.hasPermission('VEHICLES.DELETE');
+
     this.showContent=true;
     this.displayedColumns=['id','user.email','name','device.imei','deviceType','device.activationDate','device.expiryDate','handshakDatetime','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+    
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
@@ -143,11 +143,13 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     if(!this.filter){
       return;
     }
+
     let searchEmailJson='';
     let searchVehicleJson='';
     let searchDeviceTypeJson='';
     let searchVehicleTypeJson='';
     
+    let searchAppJson =`{"field":"user.idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
     if(this.filter.email && this.filter.email.length>0){
       searchEmailJson =`{"field":"user.email","operator":"like","value":"${this.filter.email}","combine":"${this.commonServie.combineAndOr(this.filter.anddEmail)}"}`;
     }
@@ -161,7 +163,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
       searchVehicleTypeJson =`{"field":"vehicleType.type","operator":"in","value":"${this.filter.vehicleType}","combine":"${this.commonServie.combineAndOr(this.filter.andvehicleType)}"}`;
     }
     
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchEmailJson, searchVehicleJson,searchDeviceTypeJson,searchVehicleTypeJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchEmailJson, searchVehicleJson,searchDeviceTypeJson,searchVehicleTypeJson)}]`;
 
     this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
@@ -174,11 +176,9 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     this.isLoading = true;
     this.vehicleService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('devices response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
-        console.log('vehicles:',res);
         return this.reapplyDataSource(res);
       },
       error: (err) => {

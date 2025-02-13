@@ -47,14 +47,13 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    this.showContent=true;
+    this.showContent= this.hasPermission('TRACKERS.LISTING');
+    this.addFlag= this.hasPermission('TRACKERS.CREATE');
+    this.editFlag= this.hasPermission('TRACKERS.UPDATE');
+    this.deleteFlag= this.hasPermission('TRACKERS.DELETE');
     this.displayedColumns=['id','deviceInfo','simDetail.serialNum','country.country','createdDate','licence','version','createdBy','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+    
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
@@ -136,6 +135,8 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     let searchTelCompanyJson='';
     let searchCountryJson='';
 
+    let searchAppJson =`{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
+
     if(this.filter.deviceId && this.filter.deviceId.length>0){
       searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonServie.combineAndOr(this.filter.anddeviceId)}"}`;
     }
@@ -154,7 +155,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     if(this.filter.country && this.filter.country.length>0){
       searchCountryJson =`{"field":"countryId","operator":"in","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
     }
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchImeiJson,searchTypeJson,searchStatusJson, searchTelCompanyJson,searchCountryJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchDeviceJson, searchImeiJson,searchTypeJson,searchStatusJson, searchTelCompanyJson,searchCountryJson)}]`;
 
     // this.queryOptions.sortJson ='[{"field":"tblgpsdevice.createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;

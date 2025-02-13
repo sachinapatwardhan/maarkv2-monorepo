@@ -30,37 +30,33 @@ export class SimDetailService extends GenericQueryService<Tblsimdetails>{
       .getOne();
   }
 
-  async getAll(filtersJson?: string,paginationJson?: string): Promise<{simDetials?:any[], total:number}> {
+  async getAll(filtersJson?: string,paginationJson?: string): Promise<{result?:any[], total:number}> {
       try {
-        const queryBuilder = await this.simDetailRepository.createQueryBuilder(this.alias);
+        const queryBuilder = await this.simDetailRepository.createQueryBuilder(this.alias)
+        .leftJoinAndSelect(`${this.alias}.telCompany`, "telCompany");;
         const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
         this.applyFilters(queryBuilder,this.alias,filters);
-  
         const total = await queryBuilder.getCount(); 
-        
         const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:10};
         this.applyPagination(queryBuilder,pagination);
         const result= await queryBuilder.getMany();
-  
-        const simDetials = await this.simDetailRepository.find({
-          where: { id: In(result.map((entity) => entity.id)) },
-          relations: ['telCompany'],
-        });
-  
-        return {simDetials, total }
-        
+        return {result, total }
       } catch (error) {
         this.logger.error('getAll=>', error);
       }
   }
   
-  async getList(): Promise<{entities:any[], count:number}> {
+  async getList(filtersJson?: string,): Promise<{result:any[], total:number}> {
     try {
-      const [entities, count]= await this.simDetailRepository
-      .createQueryBuilder(this.alias)
-      .leftJoinAndSelect(`${this.alias}.telCompany`, "telCompany")
-      .getManyAndCount();
-      return {entities, count}  
+
+      const queryBuilder = await this.simDetailRepository.createQueryBuilder(this.alias)
+        .leftJoinAndSelect(`${this.alias}.telCompany`, "telCompany");
+
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      return {result, total}  
     } catch (error) {
       this.logger.error('getAll=>', error);
     }

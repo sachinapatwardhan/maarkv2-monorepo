@@ -81,6 +81,7 @@ export class AuthService {
           email: user.email,
           idApp:user.idApp,
           appLogo: user.app?.imageLogo,
+          appName: user.app?.appName,
           username: user.username,
           profileName: user.profileName,
           roleNames: user.roleNames,
@@ -88,6 +89,7 @@ export class AuthService {
           refreshToken: refreshToken,
           backColor: user.app?.backColor,
           foreColor:user.app?.foreColor,
+
           } 
         } 
       };

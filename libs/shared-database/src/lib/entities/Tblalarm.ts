@@ -1,4 +1,5 @@
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Tblgpsdevice } from "./Tblgpsdevice";
 
 @Index("deviceid", ["deviceId"], {})
 @Entity("tblalarm", { schema: "maarkdb" })
@@ -26,6 +27,11 @@ export class Tblalarm {
 
   @Column("varchar", { name: "DeviceId", length: 100 })
   deviceId?: string;
+
+  @ManyToOne(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.alarms)
+  @JoinColumn([{ name: "DeviceId", referencedColumnName: "deviceId" }])
+  device?: Tblgpsdevice;
+
 
   @Column("char", { name: "AlarmCode", length: 2 })
   alarmCode?: string;

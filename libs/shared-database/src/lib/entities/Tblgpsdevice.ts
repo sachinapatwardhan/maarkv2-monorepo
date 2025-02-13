@@ -17,6 +17,8 @@ import { Tbllicencemanager } from "./Tbllicencemanager";
 import { Tbldeviceagentretailer } from "./Tbldeviceagentretailer";
 import { Tblappinfo } from "./Tblappinfo";
 import { Tbluserinformation } from "./Tbluserinformation";
+import { Tblalarm } from "./Tblalarm";
+import { TblGpsData2 } from "./Tblgpsdata2";
 
 @Index("DeviceId", ["deviceId"], {})
 @Entity("tblgpsdevice")
@@ -66,8 +68,11 @@ export class Tblgpsdevice {
   @Column("varchar", { name: "AppName", nullable: true,  })
   appName?: string | null;
 
+  @Column("int", { name: "idApp", nullable: true })
+  idApp?: number | null;
+
   @ManyToOne(() => Tblappinfo, (tblappinfo) => tblappinfo.devices)
-  @JoinColumn([{ name: "AppName", referencedColumnName: "appName"}])
+  @JoinColumn([{ name: "idApp", referencedColumnName: "id"}])
   app?: Tblappinfo;
 
   @Column("datetime", { name: "ActivationDate", nullable: true })
@@ -104,7 +109,12 @@ export class Tblgpsdevice {
   @OneToOne(() => Tbldeviceagentretailer, (tbldeviceagentretailer) => tbldeviceagentretailer.device)
   agentRetailerDistributor?: Tbldeviceagentretailer;
 
- 
+  @OneToMany(() => Tblalarm, (tblalarm) => tblalarm.device)
+  alarms?: Tblalarm[];
+
+  // @OneToMany(() => TblGpsData2, (tblGpsData2) => tblGpsData2.device)
+  // gpsData?: TblGpsData2[];
+  
 
   
 }

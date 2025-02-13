@@ -45,8 +45,10 @@ export class GpsDataService extends GenericQueryService<TblGpsData2>{
   async getAll(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{result:any[], total:number}> {
     try {
       const start = Date.now();
+      // .leftJoinAndSelect(`${this.alias}.device`, "device")
       const queryBuilder = await this.dataRepository.createQueryBuilder(this.alias)
-        .orderBy(`${this.alias}.Datetime`, 'DESC');
+      .orderBy(`${this.alias}.Datetime`, 'DESC');
+        // .leftJoinAndSelect(`${this.alias}.device`, "device")
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
 

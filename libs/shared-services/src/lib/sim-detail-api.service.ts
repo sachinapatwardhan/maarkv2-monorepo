@@ -42,8 +42,12 @@ export class SimDetailsApiService {
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getAll`, {params});  
   }
 
-  getList() : Observable<MultiResponseDto<any>> {
-    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getList`);  
+  getList(dto?: QueryRequestDto) : Observable<MultiResponseDto<any>> {
+    let params = new HttpParams();
+    if (dto?.filtersJson) {
+      params = params.append('filters', dto?.filtersJson);
+    }
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getList`, {params});  
   }
     
   updateSimDetail(id:number, simDetail: Partial<Tblsimdetails>){

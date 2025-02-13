@@ -20,7 +20,6 @@ export class AlarmsApiService {
       }
       return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/getOne`,{params});  
     } catch (error) {
-      console.log(error);
       return of( {
         success:false,
         message: 'API Error',
@@ -28,7 +27,6 @@ export class AlarmsApiService {
     }
   }
   getAll(dto?: QueryRequestDto): Observable<MultiResponseDto<any>> {
-    // console.log('query dto:', dto)
     let params = new HttpParams();
     if (dto?.filtersJson) {
       params = params.append('filters', dto?.filtersJson);

@@ -8,6 +8,9 @@ export class AddEditDeviceDto {
     version?: string;
     status? : string;
     remark? :string;
+    createdBy?:string|null;
+    idApp?:number|null;
 }
+
 
 

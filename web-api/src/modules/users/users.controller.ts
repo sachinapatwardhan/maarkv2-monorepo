@@ -71,6 +71,49 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('get-distributors')
+  async getAllDistributors(): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.usersService.getAllDistributors();
+      return {
+        success: true,
+        message: 'Sales Agent(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Users.',
+      };
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('get-agent-retailers')
+  async getAllAgentRetailers(): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.usersService.getAllAgentRetailers();
+      return {
+        success: true,
+        message: 'Sales Agent(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Users.',
+      };
+    }
+  }
+
+
+  @UseGuards(JwtAuthGuard)
   @Post('create-general')
   @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
   async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
@@ -89,6 +132,7 @@ export class UsersController {
     }
       
   }
+
     
   @UseGuards(JwtAuthGuard)
   @Post('update-general')

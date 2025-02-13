@@ -70,7 +70,6 @@ export class AlarmDetailComponent  extends BaseEntityComponent implements OnInit
       country: this.datasource?.country
     });
     this.id= this.datasource?.id;
-    console.log('customer detail:', this.datasource);
   }
   async addNewCustomer(){
     this.datasource= null;

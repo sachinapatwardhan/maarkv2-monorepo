@@ -18,7 +18,7 @@ export class AlertDialogComponent implements OnInit {
     return `dialog-${this.data.type}`;
   }
   ngOnInit(): void {
-    console.log('alert dialog inti.....');
+    // console.log('alert dialog inti.....');
   }
   onConfirm() {
     return this.dialogRef.close(true); // Close and send back 'true' for confirmation

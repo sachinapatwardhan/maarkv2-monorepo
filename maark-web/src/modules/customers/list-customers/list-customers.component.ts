@@ -48,16 +48,19 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('CUSTOMERS.LISTING');
+    this.addFlag= this.hasPermission('CUSTOMERS.CREATE');
+    this.editFlag= this.hasPermission('CUSTOMERS.UPDATE');
+    this.deleteFlag= this.hasPermission('CUSTOMERS.DELETE');
+
     this.displayedColumns=['id','profileName','email','phone','country','vehicleCount','appName','lastLogin','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+    
   }
+
+  
+
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
       this.setDisplayMode(DISPLAY_MODE.CARD_VIEW);
@@ -139,7 +142,7 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     let searchCountryJson='';
     let searchAppJson='';
     // const searchRoleJson=`{"field":"roles.id","operator":"eq","value":"3","combine":"and"}`;
-
+    searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
     if(this.filter.profileName && this.filter.profileName.length>0){
       searchNameJson =`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonService.combineAndOr(this.filter.andProfileName)}"}`;
     }
@@ -152,13 +155,14 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     if(this.filter.country && this.filter.country.length>0){
       searchCountryJson =`{"field":"country","operator":"in","value":"${this.filter.country}","combine":"${this.commonService.combineAndOr(this.filter.andCountry)}"}`;
     }
-    if(this.filter.app && this.filter.app.length>0){
-      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
-    }
+    // if(this.filter.app && this.filter.app.length>0){
+    //   searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
+    // }
     this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(searchNameJson, searchEmailJson,searchPhoneJson,searchCountryJson, searchAppJson)}]`;
 
     // this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
+    console.log('Query options:', this.queryOptions);
     
   }
   

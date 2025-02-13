@@ -1,5 +1,6 @@
 import { Expose } from 'class-transformer';
-import { Entity, PrimaryColumn, Column, Index, PrimaryGeneratedColumn, VirtualColumn, } from 'typeorm';
+import { Entity, PrimaryColumn, Column, Index, PrimaryGeneratedColumn, VirtualColumn, ManyToOne, JoinColumn, } from 'typeorm';
+import { Tblgpsdevice } from './Tblgpsdevice';
   
   @Entity('tblgpsdata2')
   @Index('Date', ['date'])
@@ -10,7 +11,12 @@ import { Entity, PrimaryColumn, Column, Index, PrimaryGeneratedColumn, VirtualCo
   
     @PrimaryColumn({ type: 'varchar', length: 100 })
     deviceId?: string;
-  
+
+    // @ManyToOne(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.gpsData)
+    // @JoinColumn([{ name: "deviceId", referencedColumnName: "deviceId" }])
+    // device?: Tblgpsdevice;
+
+   
     @Column({ type: 'datetime' })
     datetime?: Date;
   
@@ -135,6 +141,8 @@ import { Entity, PrimaryColumn, Column, Index, PrimaryGeneratedColumn, VirtualCo
       if (speed <= 120) return 'orange';
       return 'red'; // Overspeed warning
     }
+
+      
     
 
     

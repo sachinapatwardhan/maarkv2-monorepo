@@ -29,7 +29,6 @@ export class CustomersApiService {
   }
   
   getAll(dto?: QueryRequestDto): Observable<MultiResponseDto<any>> {
-    console.log('query dto:', dto)
     let params = new HttpParams();
     if (dto?.filtersJson) {
       params = params.append('filters', dto?.filtersJson);

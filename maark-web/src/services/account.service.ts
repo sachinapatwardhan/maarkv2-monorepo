@@ -134,6 +134,10 @@ export class AccountsService {
         if(appLogo){
             window.localStorage.setItem('appLogo', appLogo);
         }
+        const appName = data?.result?.appName;
+        if(appName){
+            window.localStorage.setItem('appName', appName);
+        }
         const backColor = data?.result?.backColor;
         if(backColor){
             window.localStorage.setItem('backColor', backColor);
@@ -190,7 +194,6 @@ export class AccountsService {
                     if (!res.success) {
                         return this.snackbarService.showMessage("error", res.message);
                     }
-                    console.log('permissions resonse:', res);
                     if (res.data?.result) {
                         const permissions = res.data?.result[0].permissionCodes;
                         window.localStorage.setItem('permissions', JSON.stringify(permissions));
@@ -198,7 +201,6 @@ export class AccountsService {
                     }
                 },
                 error: (err) => {
-                    console.log('ERR getting role permisions', err);
                     this.snackbarService.showMessage("error", 'Unable to get permissions. Maybe connectivity issues.');
                 }
             });
@@ -255,11 +257,22 @@ export class AccountsService {
     }
     return null; 
   }
+  getUserName(): string | null {
+    const userName = localStorage.getItem('userName');
+    return userName; 
+  }
   getAccessToken() {
     return localStorage.getItem('accessToken');
   }
   getRefreshToken() {
     return localStorage.getItem('refreshToken');
+  }
+  getAppId(): number | null {
+    const idApp = localStorage.getItem('idApp');
+    return idApp !== null ? Number(idApp) : null;
+  }
+  getAppName(): string|null {
+    return localStorage.getItem('appName');
   }
   getBackColor() {
     return localStorage.getItem('backColor');

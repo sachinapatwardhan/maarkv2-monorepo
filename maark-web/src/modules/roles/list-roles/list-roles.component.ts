@@ -42,20 +42,16 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
   override ngOnInit(): void {
     
     super.ngOnInit();
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('ROLES.LISTING');
+    this.addFlag= this.hasPermission('ROLES.CREATE');
+    this.editFlag= this.hasPermission('ROLES.UPDATE');
+    this.deleteFlag= this.hasPermission('ROLES.DELETE');
+    
     this.displayedColumns=['id','name','description','country','userCount','permissionCount','action'];
     this.loadData();
 
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        // this.showContent=res.includes('USER.LISTING');
-        // this.addFlag = res.includes('USER.ADD');
-        // this.editFlag = res.includes('USER.EDIT');
-        // this.deleteFlag= res.includes('USER.DELETE');
-        // this.viewRolesFlag = res.includes('ROLE.LISTING');
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= this.viewRolesFlag=true;
-      }
-    });
+   
 }
 
   protected override onBreakpointChange(): void {

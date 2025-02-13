@@ -96,7 +96,7 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
     .select([
       `${alias1}.id as id`, 
       `${alias1}.appname`, 
-      `${alias1}.imagelogo`, 
+      `${alias1}.WebAppLoginLogo`, 
       `${alias1}.adminUrl as url`, 
       '1 as admin',
       `${alias1}.backColor  as backColor`,
@@ -106,7 +106,7 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
     .select([
       `${alias2}.id as id`, 
       `${alias2}.appname`, 
-      `${alias2}.imagelogo`, 
+      `${alias2}.WebAppLoginLogo`, 
       `${alias2}.webAppUrl as url`, 
       '0 as admin',
       `${alias2}.backColor as backColor`,
@@ -123,7 +123,7 @@ export class AppInfoService extends GenericQueryService<Tblappinfo>{
     return rawArray.map((raw) => ({
       id: raw.tblappinfo_Id,
       appName: raw.appname,
-      imageLogo: raw.imagelogo,
+      WebAppLoginLogo: raw.WebAppLoginLogo,
       url: raw.url,
       admin: raw.admin,
       backColor: raw.tblappinfo1_BackColor,

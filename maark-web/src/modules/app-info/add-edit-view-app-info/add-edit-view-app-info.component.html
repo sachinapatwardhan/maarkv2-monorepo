@@ -221,6 +221,33 @@
                       </mat-card-content>
                     </mat-card> 
                     </mat-tab>
+                    <mat-tab label="Android"> 
+                      <ng-template mat-tab-label >
+                        <mat-icon color="primary">palette</mat-icon>
+                        Appearence
+                      </ng-template>
+                      <mat-card>
+                      <mat-card-content>
+                        <div class="row">
+                            <!-- Background -->
+                          <div class="col-md-6">
+                            <mat-form-field appearance="fill" class="w-100">
+                              <mat-label>background color</mat-label>
+                              <input matInput formControlName="backColor" placeholder="Enter background"/>
+                            </mat-form-field>
+                          </div>
+                          <!-- Foreground -->
+                          <div class="col-md-6">
+                            <mat-form-field appearance="fill" class="w-100">
+                              <mat-label>foreground color</mat-label>
+                              <input matInput formControlName="foreColor" placeholder="Enter foreground"/>
+                            </mat-form-field>
+                          </div>
+                        </div>
+                      </mat-card-content>
+                    </mat-card> 
+                    </mat-tab>
+
                   </mat-tab-group>
               </mat-card-content>
             </mat-card>

@@ -58,8 +58,10 @@ export enum ACTION_MODE {
     AGENT='agent',
     DISTRIBUTOR='distributor',
     RETAILER='retailer',
-    LICENCE='licence'
+    LICENCE='licence',
+    AGENT_RETAILER='agent_retailer'
   }
+  
   export enum TEL_COMPANY_TYPE{
     DIGI='DIGI',
     FLEXIROAM='FLEXIROAM',

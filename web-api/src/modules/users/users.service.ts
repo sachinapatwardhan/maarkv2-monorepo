@@ -159,6 +159,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       .where(`role.id= :roleId`, { roleId: 13})
       .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
       .leftJoinAndSelect('userRoles.role', "role")
+      .leftJoinAndSelect(`${this.alias}.app`, 'app')
       .orderBy(`${this.alias}.email`, "ASC") ;
 
       const total = await queryBuilder.getCount(); 
@@ -166,11 +167,60 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       const salesAgents = result.map(entity => {
         return {
           id: entity.id,
-          name: entity.email,
+          name: `${entity.email} (${entity.app?.appName})`,
           tag: entity.phone
         };
       });
       return {result:salesAgents, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+
+  async getAllDistributors(): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
+      .where(`role.id= :roleId`, { roleId: 16})
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect(`${this.alias}.app`, 'app')
+      .leftJoinAndSelect('userRoles.role', "role")
+      .orderBy(`${this.alias}.email`, "ASC") ;
+
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      const distributors = result.map(entity => {
+        return {
+          id: entity.id,
+          name: `${entity.email} (${entity.app.appName})`,
+          tag: entity.phone
+        };
+      });
+      return {result:distributors, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+  async getAllAgentRetailers(): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
+      .where(`role.id= :roleId`, { roleId: 14})
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect(`${this.alias}.app`, 'app')
+      .leftJoinAndSelect('userRoles.role', "role")
+      .orderBy(`${this.alias}.email`, "ASC") ;
+
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      const distributors = result.map(entity => {
+        return {
+          id: entity.id,
+          name: `${entity.email} (${entity.app.appName})`,
+          tag: entity.phone
+        };
+      });
+      return {result:distributors, total }
       
     } catch (error) {
       this.logger.error('getAll=>', error);

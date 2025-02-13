@@ -43,20 +43,15 @@ export class ListPermissionsComponent extends BaseEntityListComponent<any> imple
   override ngOnInit(): void {
     
     super.ngOnInit();
-    this.showContent=true;
+    this.showContent= this.hasPermission('PERMISSIONS.LISTING');
+    this.addFlag= this.hasPermission('PERMISSIONS.CREATE');
+    this.editFlag= this.hasPermission('PERMISSIONS.UPDATE');
+    this.deleteFlag= this.hasPermission('PERMISSIONS.DELETE');
+
     this.displayedColumns=['id','code','description','roleNames','action'];
     this.loadData();
 
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        // this.showContent=res.includes('USER.LISTING');
-        // this.addFlag = res.includes('USER.ADD');
-        // this.editFlag = res.includes('USER.EDIT');
-        // this.deleteFlag= res.includes('USER.DELETE');
-        // this.viewRolesFlag = res.includes('ROLE.LISTING');
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= this.viewRolesFlag=true;
-      }
-    });
+
 }
 
   protected override onBreakpointChange(): void {

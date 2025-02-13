@@ -44,14 +44,15 @@ export class ListSimDetailsComponent extends BaseEntityListComponent<any> implem
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('SIM.LISTING');
+    this.addFlag= this.hasPermission('SIM.CREATE');
+    this.editFlag= this.hasPermission('SIM.UPDATE');
+    this.deleteFlag= this.hasPermission('SIM.DELETE');
+
     this.displayedColumns=['id','serialNum','phoneNum','telCompany.name','createdDate','startDate','status','spoilDate','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+  
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {

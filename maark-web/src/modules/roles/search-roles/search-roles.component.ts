@@ -52,7 +52,6 @@ export class SearchRolesComponent implements OnInit {
         if (!res.success) {
           return this._snackBar.open(res.message, "Error");
         }
-        console.log('roles:', res.data?.result?? [])
         return this.roles = res.data?.result?? [];
       },
       error: (err) => {

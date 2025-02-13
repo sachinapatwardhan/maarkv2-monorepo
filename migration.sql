@@ -24,6 +24,23 @@ ADD COLUMN `Type` TINYINT(4) NULL DEFAULT 0 AFTER `ApiKey`,
 ADD COLUMN `SubscriptionTitle` VARCHAR(200) NULL DEFAULT NULL AFTER `Type`,
 ADD COLUMN `SubscriptionPackage` VARCHAR(50) NULL DEFAULT NULL AFTER `SubscriptionTitle`;
 
+ALTER TABLE `maarkdb`.`tblappinfo` 
+ADD COLUMN `BackColor` VARCHAR(100) NULL DEFAULT NULL AFTER `WebAppHeaderLogo`,
+ADD COLUMN `ForeColor` VARCHAR(100) NULL DEFAULT NULL AFTER `BackColor`;
+
+ALTER TABLE `maarkdb`.`tblgpsdevice` 
+ADD COLUMN `idApp` INT(11) NULL DEFAULT NULL AFTER `Remark`;
+
+
+UPDATE tblgpsdevice g JOIN tblappinfo a ON g.AppName = a.AppName SET g.idApp = a.id;
+
+
+
+
+
+
+
+
 
 
 

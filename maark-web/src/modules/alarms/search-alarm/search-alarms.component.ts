@@ -41,7 +41,6 @@ export class SearchAlarmsComponent implements OnInit {
   async loadAlarmCodes(){
     this.alarmsService.getAlarmCodes().subscribe({
       next: (res) => {
-        // console.log('countries response:',res);
         if (!res.success) {
           return this._snackBar.open(res.message, "Error");
         }
@@ -55,7 +54,6 @@ export class SearchAlarmsComponent implements OnInit {
   async loadGpsPositionings(){
     this.alarmsService.getGpsPositionings().subscribe({
       next: (res) => {
-        // console.log('positionings response:',res);
         if (!res.success) {
           return this._snackBar.open(res.message, "Error");
         }
@@ -69,7 +67,6 @@ export class SearchAlarmsComponent implements OnInit {
   async loadStatuses(){
     this.alarmsService.getStatuses().subscribe({
       next: (res) => {
-        // console.log('statuses response:',res);
         if (!res.success) {
           return this._snackBar.open(res.message, "Error");
         }
@@ -90,14 +87,12 @@ export class SearchAlarmsComponent implements OnInit {
   }
 
   dateRangeChange(type:string, event: any) {
-    console.log(`date range ${type} : ${event.value}`, );
     if (type==='start') {
       this.filter.startDate =event.value;
     }
     if (type==='end') {
       this.filter.endDate =event.value;
     }
-    // console.log('filter:', this.filter);
     this.onFilterChange.emit(this.filter);
   }
 

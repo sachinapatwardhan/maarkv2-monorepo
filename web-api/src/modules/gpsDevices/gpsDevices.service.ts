@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Response } from 'express'
-import { Tblcountrymgmt, Tblgpsdevice, Tblsimdetails, } from '@bugz-mono/shared-database';
+import { Tblappinfo, Tblcountrymgmt, Tblgpsdevice, Tblsimdetails, } from '@bugz-mono/shared-database';
 import { AddEditDeviceDto, FilterCriteria, GetByIdDto, UploadDeviceDto, UploadDeviceResultDto, } from '@bugz-mono/shared-dtos';
 import { BadRequestException, ConflictException, Injectable,  InternalServerErrorException,  Logger, NotFoundException, } from '@nestjs/common';
 import { GenericQueryService } from '../../services/generic-query.service';
@@ -49,7 +49,43 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
   async getAll(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = await this.deviceRepository.createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
       .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
+      .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
+      .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
+      .leftJoinAndSelect(`${this.alias}.country`, "country")
+      .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail")
+      .orderBy(`${this.alias}.createdDate`,'DESC');
+
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+
+      const total = await queryBuilder.getCount(); 
+      
+      const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:20};
+      this.applyPagination(queryBuilder,pagination);
+
+      const joins: JoinCriteria[] = joinsJson ? JSON.parse(joinsJson) : [];
+      this.applyJoins(queryBuilder, joins);
+      const result= await queryBuilder.getMany();
+
+      // const devices = await this.deviceRepository.find({
+      //   where: { id: In(result.map((entity) => entity.id)) },
+      //   relations: ['telCo','country','simDetail'],
+      // });
+      return {result, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+
+  async getAllWithSalesAgents(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = await this.deviceRepository.createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
+      .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
+      .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
       .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
       .leftJoinAndSelect(`${this.alias}.country`, "country")
       .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail");
@@ -76,6 +112,43 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       this.logger.error('getAll=>', error);
     }
   }
+  async getAllWithSalesAgentRetailerDistributors(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = await this.deviceRepository.createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
+      .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
+      .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
+      .leftJoinAndSelect(`agentRetailerDistributor.agent`, "agent")
+      .leftJoinAndSelect(`agentRetailerDistributor.retailer`, "retailer")
+      .leftJoinAndSelect(`agentRetailerDistributor.distributor`, "distributor")
+      .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
+      .leftJoinAndSelect(`${this.alias}.country`, "country")
+      .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail")
+      .orderBy(`${this.alias}.createdDate`,'DESC');
+
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+
+      const total = await queryBuilder.getCount(); 
+      
+      const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:20};
+      this.applyPagination(queryBuilder,pagination);
+
+      const joins: JoinCriteria[] = joinsJson ? JSON.parse(joinsJson) : [];
+      this.applyJoins(queryBuilder, joins);
+      const result= await queryBuilder.getMany();
+
+      // const devices = await this.deviceRepository.find({
+      //   where: { id: In(result.map((entity) => entity.id)) },
+      //   relations: ['telCo','country','simDetail'],
+      // });
+      return {result, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
+
   async getDeviceTypes(): Promise<any[]>{
     try {
       return await this.deviceRepository.createQueryBuilder(this.alias)
@@ -107,24 +180,35 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       if(existingDevice){
         throw new DuplicateValueException(`Device with deviceId ${data.deviceId} or IMEI ${data.imei} already exists.`);
       }
-      this.logger.log('existing devlie:',JSON.stringify(existingDevice));
-      const newDevice =  await queryRunner.manager.create(Tblgpsdevice, data);
+      const newDevice = await queryRunner.manager.create(Tblgpsdevice, data);
       newDevice.deviceId = data.deviceId;
       newDevice.imei=data.imei;
       newDevice.type= data.type;
       newDevice.status= data.status;
       newDevice.remark= data.remark;
+      newDevice.createdDate= new Date();
       if(data.countryId){
         newDevice.country = await queryRunner.manager.findOne(Tblcountrymgmt, { where: { id: data.countryId } });
       }
-      if(data.idSim){
-        newDevice.simDetail=await queryRunner.manager.findOne(Tblsimdetails, { where: { id: data.idSim } });
+      if(data.idApp){
+        const app =await queryRunner.manager.findOne(Tblappinfo, { where: { id: data.idApp } });
+        if(app){
+          newDevice.idApp= app.id;
+          newDevice.appName= app.appName;
+        }
       }
-      this.logger.log('new device:', JSON.stringify(newDevice));
+      if(data.idSim){
+        const sim=await queryRunner.manager.findOne(Tblsimdetails, { where: { id: data.idSim } });
+        if(sim){
+          newDevice.simNum= sim.serialNum;
+          newDevice.simDetail =sim;
+          newDevice.telCo= sim.telCompany;
+        }
+      }
       const createdDevice= await queryRunner.manager.save(newDevice);
       await queryRunner.commitTransaction();
-      this.logger.log('created device:', JSON.stringify(createdDevice));
       return createdDevice;
+
     } catch (error) {
       this.logger.error("createDevice=>",error);
       await queryRunner.rollbackTransaction();

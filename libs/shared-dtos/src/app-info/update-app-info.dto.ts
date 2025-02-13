@@ -15,6 +15,8 @@ export class UpdateAppInfoDto {
     webAppHeaderLogo? : string;
     licenceRenewalType? : string;
     licenceType? : string;
+    backColor?:string;
+    foreColor?:string;
   
 }
 

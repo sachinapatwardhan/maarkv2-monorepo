@@ -3,7 +3,7 @@ import { Expose } from 'class-transformer';
 export class AppLoginSelectDto {
   id?: number;
   appName?: string;
-  imagelogo?: string;
+  WebAppLoginLogo?: string;
   url?: string;
   admin?: number;
   backColor?:string;

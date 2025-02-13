@@ -1,11 +1,11 @@
 import { Component,  OnInit,  ViewChild, } from '@angular/core';
-import { GPSDevicesApiService, UsersApiService, } from '@bugz-mono/shared-services';
+import { AssignDeviceApiService, GPSDevicesApiService, UsersApiService, } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ACTION_MODE, ASSIGN_DEVICE_TYPE, DISPLAY_MODE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
-import { DeviceInfoDto, QueryRequestDto, SelectItemDto, } from '@bugz-mono/shared-dtos';
+import { AssignDeviceDto, DeviceInfoDto, QueryRequestDto, SelectItemDto, } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { SnackbarService } from '../../../services/snackbar.service';
 import { AccountsService } from '../../../services/account.service';
@@ -49,6 +49,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
     breakpointObserver: BreakpointObserver,
     private router: Router,
     private route: ActivatedRoute,
+    private readonly assignService: AssignDeviceApiService,
     private readonly commonServie: CommonService,
     private readonly devicesService: GPSDevicesApiService,
     private readonly usersService: UsersApiService,
@@ -79,7 +80,8 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       agent: 'Assign Devices to Agent',
       licence: 'Assign Devices to Licence',
       retailer: 'Assign Devices to Retailer',
-      distributor: 'Assign Devices to Distributor'
+      distributor: 'Assign Devices to Distributor',
+      agent_retailer: 'Assign Devices to Agent Retailers',
     };
     this.headerTitle = titles[segment] || 'Assign Devices';
     switch(segment){
@@ -93,7 +95,14 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
         this.entityType= ASSIGN_DEVICE_TYPE.RETAILER; break;
       case 'distributor': 
         this.displayedColumns=['id','deviceInfo','simDetail.serialNum','appName','country.country','createdDate','distributor','select'];
-        this.entityType= ASSIGN_DEVICE_TYPE.DISTRIBUTOR; break;
+        this.entityType= ASSIGN_DEVICE_TYPE.DISTRIBUTOR; 
+        this.setDistributorsAsEntitySource();
+        break;
+      case 'agent_retailer': 
+        this.displayedColumns=['id','deviceInfo','simDetail.serialNum','appName','country.country','createdDate','agent-retailer','select'];
+        this.entityType= ASSIGN_DEVICE_TYPE.AGENT_RETAILER; 
+        this.setAgentRetailersAsEntitySource();
+        break;  
       case 'licence': 
         this.displayedColumns=['id','deviceInfo','simDetail.serialNum','appName','country.country','createdDate','licence','select'];
         this.entityType= ASSIGN_DEVICE_TYPE.LICENCE; break;
@@ -102,6 +111,40 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
   }
   setSalesAgentsAsEntitySource(){
     this.usersService.getAllSalesAgents().subscribe({
+      next: (res) => {
+        if (!res.success) {
+          this.snackbarService.showMessage('error',"Failure",res.message);
+        }
+        this.sourceEntityItems = res.data?.result; 
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+       this.isLoading=false;
+      }
+    });
+  }
+  setDistributorsAsEntitySource(){
+    this.usersService.getAllDistributors().subscribe({
+      next: (res) => {
+        if (!res.success) {
+          this.snackbarService.showMessage('error',"Failure",res.message);
+        }
+        this.sourceEntityItems = res.data?.result; 
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+       this.isLoading=false;
+      }
+    });
+  }
+  setAgentRetailersAsEntitySource(){
+    this.usersService.getAllAgentRetailers().subscribe({
       next: (res) => {
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
@@ -127,12 +170,9 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.loadData();
     }
   }
-  /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected() {
     return this.selection.selected.length === this.entities.length;
   }
-
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
   toggleAllRows() {
     if (this.isAllSelected()) {
       this.selection.clear();
@@ -140,20 +180,28 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.entities.forEach(row => this.selection.select(row));
     }
   }
-
-  /** Toggle a single row selection */
   toggleRow(row: any) {
     this.selection.toggle(row);
     console.log('Selected Devices:', this.selection.selected);
   }
-
-  /** Log selected rows */
   logSelectedRows() {
     console.log('Selected Users:', this.selection.selected);
   }
   getSelectedDevices(){
     return this.selection.selected.map(device => device.deviceId).join(', ');
   }
+  
+  isValid(): boolean {
+    const cntDevices = this.selection.selected && this.selection.selected.length > 0 ? this.selection.selected.length : 0;
+    if(cntDevices>0){
+      if(this.selectedEntityID){
+        return true;
+      }
+      return false;
+    }
+    return false;
+}
+
   onRowDoubleClick(id: number): void {
     this.onActionClick(ACTION_MODE.EDIT,id)
   }
@@ -212,18 +260,15 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       return;
     }
     let searchEntityStatus='';
-    let searchAppJson='';
     let searchTypeJson='';
     let searchDeviceJson='';
     let searchImeiJson='';
     let searchTelCompanyJson='';
     
+    let searchAppJson =`{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
 
     if(this.filter.assignStatus && this.filter.assignStatus.length>0){
       searchEntityStatus = this.getEntityFilterExpression(this.filter.assignStatus, this.entityType);
-    }
-    if(this.filter.appName && this.filter.appName.length>0){
-      searchAppJson =`{"field":"appName","operator":"in","value":"${this.filter.appName}","combine":"${this.commonServie.combineAndOr(this.filter.andAppName)}"}`;
     }
     if(this.filter.deviceId && this.filter.deviceId.length>0){
       searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonServie.combineAndOr(this.filter.anddeviceId)}"}`;
@@ -253,13 +298,33 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
         break;
       }
     }
+    if(entityType=== ASSIGN_DEVICE_TYPE.DISTRIBUTOR){
+      switch(status){
+        case 'assigned': 
+        return `{ "field": "agentRetailerDistributor.idDistributor", "operator": "isnotnull", "combine": "and" }`; 
+        break;
+        case 'unassigned': 
+        return `{ "field": "agentRetailerDistributor.idDistributor", "operator": "isnull", "combine": "and" }`; 
+        break;
+      }
+    }
+    if(entityType=== ASSIGN_DEVICE_TYPE.AGENT_RETAILER){
+      switch(status){
+        case 'assigned': 
+        return `{ "field": "agentRetailerDistributor.retailerId", "operator": "isnotnull", "combine": "and" }`; 
+        break;
+        case 'unassigned': 
+        return `{ "field": "agentRetailerDistributor.retailerId", "operator": "isnull", "combine": "and" }`; 
+        break;
+      }
+    }
     return '';
   }
   async loadData() {
     await this.generateQueryOptions();
     await this.generateDescription();
     this.isLoading = true;
-    this.devicesService.getAll(this.queryOptions).subscribe({
+    this.devicesService.getAllWithAgentRetailerDistributor(this.queryOptions).subscribe({
       next: (res) => {
         console.log('devices response:',res);
         if (!res.success) {
@@ -277,7 +342,6 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
     });
   }
   reapplyDataSource(res: any): void {
-    this.snackbarService.showMessage('success',`${res.data?.resultCount} found`,"Successfully Fetched Devices");
     this.entities = res.data?.result?? [];
     this.dataSourceFilteredLength = res.data?.resultCount;
   }
@@ -286,6 +350,84 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
     this.loadData();
   }
 
+  async assignDevices(){
+    try {
+
+      this.isLoading=true;
+      const dto : AssignDeviceDto ={deviceIds: this.getSelectedDevices(), entityId : this.selectedEntityID };
+      switch(this.entityType){
+        case ASSIGN_DEVICE_TYPE.AGENT:
+          this.assignService.AssignDevicesToSalesAgent(dto).subscribe({
+            next: (res) => {
+              if (!res.success) {
+                this.snackbarService.showMessage('error',"Failure",res.message);
+              }
+              if (res.success) {
+                this.snackbarService.showMessage('success',"Success",res.message);
+                this.selection.clear();
+                this.loadData();
+              }
+              
+            },
+            error: (err) => {
+              this.snackbarService.showMessage('error',"Failure",err.message);
+              this.isLoading=false;
+            },
+            complete: () => {
+             this.isLoading=false;
+            }
+          });
+          break;
+        case ASSIGN_DEVICE_TYPE.DISTRIBUTOR:
+          this.assignService.AssignDevicesToDistributor(dto).subscribe({
+              next: (res) => {
+                if (!res.success) {
+                  this.snackbarService.showMessage('error',"Failure",res.message);
+                }
+                if (res.success) {
+                  this.snackbarService.showMessage('success',"Success",res.message);
+                  this.selection.clear();
+                  this.loadData();
+                }
+                
+              },
+              error: (err) => {
+                this.snackbarService.showMessage('error',"Failure",err.message);
+                this.isLoading=false;
+              },
+              complete: () => {
+               this.isLoading=false;
+              }
+          });
+          break;  
+        case ASSIGN_DEVICE_TYPE.AGENT_RETAILER:
+            this.assignService.AssignDevicesToAgentRetailer(dto).subscribe({
+                next: (res) => {
+                  if (!res.success) {
+                    this.snackbarService.showMessage('error',"Failure",res.message);
+                  }
+                  if (res.success) {
+                    this.snackbarService.showMessage('success',"Success",res.message);
+                    this.selection.clear();
+                    this.loadData();
+                  }
+                },
+                error: (err) => {
+                  this.snackbarService.showMessage('error',"Failure",err.message);
+                  this.isLoading=false;
+                },
+                complete: () => {
+                 this.isLoading=false;
+                }
+            });
+            break;  
+
+      }
+      
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   downloadExcel() {
     this.generateQueryOptions();

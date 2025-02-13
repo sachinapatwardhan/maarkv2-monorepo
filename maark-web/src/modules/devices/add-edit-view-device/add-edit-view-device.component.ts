@@ -1,6 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
-import { AddEditDeviceDto, MultiResponseDto, SingleResponseDto, TelCompanyInfoDto,  } from "@bugz-mono/shared-dtos";
+import { AddEditDeviceDto, MultiResponseDto, QueryRequestDto, SingleResponseDto, TelCompanyInfoDto,  } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormBuilder,  FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -115,7 +115,13 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
     });
   }
   async getAllSims(){
-    this.simDetailService.getList().subscribe({
+    const searchAppJson =`{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    const queryOptions : QueryRequestDto={
+      filtersJson :`[${this.commonService.concatJsonStrings(searchAppJson)}]`
+    };
+    // this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(searchAppJson)}]`;
+
+    this.simDetailService.getList(queryOptions).subscribe({
       next: (res : MultiResponseDto<any>) => {
         if (!res.success) {
           return this.dialogService.openAlertDialog('error',"Error", res.message);
@@ -131,8 +137,8 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
   async initForms(){
     this.frmDevice = this.fb.group({
       id: ['',],
-      imei: ['', [Validators.required,Validators.pattern(/^\d{15}$/)]],
-      deviceId: ['',[Validators.required,Validators.pattern(/^\d{12}$|^\d{14}$/)]],
+      imei: ['444444444444444', [Validators.required,Validators.pattern(/^\d{15}$/)]],
+      deviceId: ['444444444444',[Validators.required,Validators.pattern(/^\d{12}$|^\d{14}$/)]],
       type: ['', [Validators.required]],
       version: [''],
       countryId:[null, [Validators.required]],
@@ -155,7 +161,7 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
       remark: this.datasource?.remark,
       status: this.datasource?.status
     });
-    console.log('patched form:', this.frmDevice);
+    
   }
   
   async LoadData(){
@@ -195,6 +201,8 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
       };
       switch(this.mode){
         case ACTION_MODE.ADD:
+          deviceDto.idApp= this.accountService.getAppId();
+          deviceDto.createdBy= this.accountService.getUserName();
           await this.createDevice(deviceDto); 
           break;
         case ACTION_MODE.EDIT:

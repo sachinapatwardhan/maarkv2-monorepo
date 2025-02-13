@@ -49,14 +49,16 @@ export class ListAppInfoComponent extends BaseEntityListComponent<AppInfoSummary
   }
   override ngOnInit(): void {
     super.ngOnInit();
-    this.showContent=true;
+
+    this.showContent= this.hasPermission('APP-INFO.LISTING');
+    this.addFlag= this.hasPermission('APP-INFO.CREATE');
+    this.editFlag= this.hasPermission('APP-INFO.UPDATE');
+    this.deleteFlag= this.hasPermission('APP-INFO.DELETE');
+    
+
     this.displayedColumns=['id','image','appInfo','licenceInfo','iosInfo','androidInfo','createdDate','action'];
     this.loadData();
-    this.accountService.permissionsStream.subscribe(res=>{
-      if(res){
-        this.showContent=this.addFlag=this.editFlag=this.viewFlag= this.deleteFlag= true;
-      }
-    });
+    
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {

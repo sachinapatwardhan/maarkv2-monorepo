@@ -211,18 +211,28 @@ mat-grid-tile div {
     color: #f1f1f1;
 }
 
+@media screen and (max-width: 1900px) {
+	#container {
+	padding: 0px 10px;
+	width: 90%;
+	margin:auto;
+	max-width: 100%;
+	}
+	.logosize {
+		width:320px;
+	}
+}
+
 @media screen and (max-width: 980px) {
-#container {
-  padding: 0px 10px;
-  width: 90%;
-  margin:auto;
-  max-width: 100%;
-}
-
-.logosize {
-	width:125px;
-}
-
+	#container {
+	padding: 0px 10px;
+	width: 90%;
+	margin:auto;
+	max-width: 100%;
+	}
+	.logosize {
+		width:320px;
+	}
 }
 
 @media screen and (max-width: 420px) {

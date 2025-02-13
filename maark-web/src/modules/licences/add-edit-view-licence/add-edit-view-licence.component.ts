@@ -155,7 +155,7 @@ export class AddEditViewLicenceComponent  extends BaseEntityComponent implements
       remark: this.datasource?.remark,
       status: this.datasource?.status
     });
-    console.log('patched form:', this.frmDevice);
+    
   }
   async LoadData(){
     if(!this.id){

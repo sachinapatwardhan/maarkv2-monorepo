@@ -44,13 +44,14 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
   async getAll(filtersJson?: string,paginationJson?: string): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = await this.vehicleRepository.createQueryBuilder(this.alias)
-        .where(`${this.alias}.IsDelete= :deleted`, { deleted: 0 });
+        .where(`${this.alias}.IsDelete= :deleted`, { deleted: 0 })
+        .leftJoinAndSelect(`${this.alias}.user`, "user")
+        .leftJoinAndSelect(`${this.alias}.device`, "device")
+        .leftJoinAndSelect(`${this.alias}.vehicleType`, "vehicleType");
+
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
 
-      await  queryBuilder.leftJoinAndSelect(`${this.alias}.user`, "user")
-      .leftJoinAndSelect(`${this.alias}.device`, "device")
-      .leftJoinAndSelect(`${this.alias}.vehicleType`, "vehicleType");
       const total = await queryBuilder.getCount(); 
       
       const pagination: Pagination = paginationJson ? JSON.parse(paginationJson) : { page :1, limit:10};

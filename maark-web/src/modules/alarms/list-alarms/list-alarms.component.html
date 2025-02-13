@@ -116,7 +116,16 @@
     <ng-container matColumnDef="deviceId">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device ID</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="deviceId" >
-        {{element?.deviceId}}
+        <div class="row">
+          <div class="col-md-12">
+            {{element?.deviceId}}
+          </div>
+          <div class="col-md-12">
+            {{element?.device.appName}}
+          </div>
+        </div>
+        
+
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="latitude">

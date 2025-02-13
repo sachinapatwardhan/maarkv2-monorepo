@@ -65,6 +65,28 @@ export class GpsDevicesController {
       };
     }
   }
+  @UseGuards(JwtAuthGuard)
+  @Get('getAll-agents-retailer-distributors')
+  async getAllSalesAgents(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('sort') sortJson?: string,): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.devicesService.getAllWithSalesAgentRetailerDistributors(filtersJson, paginationJson,sortJson);
+      return {
+        success: true,
+        message: 'Device(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Device.',
+      };
+    }
+  }
+
+
   
   @UseGuards(JwtAuthGuard)
   @Get('types')
@@ -112,7 +134,7 @@ export class GpsDevicesController {
 
   @UseGuards(JwtAuthGuard)
   @Post('create')
-  async create(@Body() data: AddEditDeviceDto): Promise<SingleResponseDto<any>> {
+  async create(@Request() req,@Body() data: AddEditDeviceDto): Promise<SingleResponseDto<any>> {
     try {
       const createdDevice = await this.devicesService.createDevice(data);
       if(!createdDevice){

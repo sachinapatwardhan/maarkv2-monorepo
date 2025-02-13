@@ -2,7 +2,7 @@
 <div *ngIf="isLoading" class="overlay" >
     <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
     <p *ngIf="isLoading"></p> 
-  </div>
+</div>
   <div *ngIf="showContent===false" class="unauthorized">
     <mat-card> 
       <mat-card-content>
@@ -20,7 +20,7 @@
         </div>
         <div headeractions *ngIf="!this.isSmallScreen">
           <div>
-            <button mat-mini-fab *ngIf="addFlag===true">
+            <!-- <button mat-mini-fab *ngIf="addFlag===true">
               <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
             </button>&nbsp;
             <button mat-mini-fab *ngIf="addFlag===true">
@@ -28,7 +28,7 @@
             </button>&nbsp;
             <button mat-mini-fab *ngIf="addFlag===true">
               <mat-icon class="image-icon" matTooltip="upload Excel data " (click)="openImportDialog()">file_upload</mat-icon>
-            </button>&nbsp;
+            </button>&nbsp; -->
             <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode">
               <mat-icon>display_settings</mat-icon>
             </button>
@@ -102,10 +102,8 @@
           aria-label="Select page">
       </mat-paginator>
       </mat-card-content>
-
-
       <mat-card-content>
-        <mat-accordion>
+        <mat-accordion style="padding: 0px !important;">
           <mat-expansion-panel #panelSearch>
             <mat-expansion-panel-header>
               <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;">
@@ -115,7 +113,7 @@
                 </div> 
               </mat-panel-title>
             </mat-expansion-panel-header>
-            <mat-card-content >
+            <mat-card-content style="padding: 0px !important;">
               <mat-card style="background-color: azure;padding-bottom: 15px;">
                 <mat-card-content >
                   <mat-form-field appearance="fill" class="w-100">
@@ -130,45 +128,41 @@
                 <mat-card-content>
                   <div class="row" >
                     <span style="display: flex;align-items: center;">
-                      <span matBadge="{{selection.selected.length}}" >
+                      <span *ngIf="selection.selected" matBadge="{{selection.selected.length}}" >
                         <span style="font-size: larger;display: flex;align-items: center;">selected devices&nbsp;<mat-icon>check_circle_outline</mat-icon></span>
-                        {{getSelectedDevices()}}
+                        {{ getSelectedDevices() }}
                       </span> 
                     </span>
                   </div>
                 </mat-card-content>
                 <mat-action-row>
-                  <button mat-raised-button matTooltip="{{headerTitle}}"><span style="font-size:smaller">{{headerTitle}}</span></button>
-                  <button mat-button >cancel</button>
+                  <button mat-raised-button matTooltip="{{headerTitle}}" 
+                  [disabled]="!isValid()"
+                  (click)="assignDevices()">
+                    <span style="font-size:smaller">{{headerTitle}}</span>
+                  </button>
+                  <button mat-mini-fab (click)="selection.clear()" matTooltip="clear selections">
+                    <mat-icon>clear</mat-icon>
+                  </button>
                 </mat-action-row>
               </mat-card>
             </mat-card-content>    
           </mat-expansion-panel>
         </mat-accordion>
       </mat-card-content>
-
-      
-
-
-
-
     </mat-card>
   </div>
-  
-  
   <ng-template #searchForm>
-    
   </ng-template>
-  
   <ng-template #tableViewTemplate>
     <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
       <ng-container matColumnDef="select">
         <mat-header-cell *matHeaderCellDef class="fixed-column">
-          <mat-checkbox (change)="toggleAllRows()" [checked]="isAllSelected()" [indeterminate]="selection.hasValue() && !isAllSelected()">
+          <mat-checkbox (change)="toggleAllRows()" *ngIf="entities?.length" [checked]="isAllSelected()" [indeterminate]="selection.hasValue() && !isAllSelected()">
           </mat-checkbox>
         </mat-header-cell>
         <mat-cell *matCellDef="let element" class="fixed-column" >
-          <mat-checkbox (click)="$event.stopPropagation()" [disabled]="element?.salesAgent !== null"  (change)="toggleRow(element)" [checked]="selection.isSelected(element)">
+          <mat-checkbox (click)="$event.stopPropagation()" (change)="toggleRow(element)" [checked]="selection.isSelected(element)">
           </mat-checkbox>
         </mat-cell>
       </ng-container>
@@ -266,14 +260,26 @@
             <div class="col=md-12 col-lg-12">{{element?.salesAgent?.username}}</div>  
             <div class="col=md-12 col-lg-12">{{element?.salesAgent?.phone}}</div>  
           </div>
-         
         </mat-cell>
       </ng-container>
-      <ng-container matColumnDef="action">
-        <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
-        <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
-          <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-          <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+      <ng-container matColumnDef="distributor">
+        <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Distributor</mat-header-cell>
+        <mat-cell *matCellDef="let element" data-label="distributor" >
+          <div class="row">
+            <div class="col=md-12 col-lg-12">{{element?.agentRetailerDistributor?.distributor?.username}}</div>  
+            <!-- <div class="col=md-12 col-lg-12">{{element?.salesAgent?.username}}</div>  
+            <div class="col=md-12 col-lg-12">{{element?.salesAgent?.phone}}</div>   -->
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="agent-retailer">
+        <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Agent Retailer</mat-header-cell>
+        <mat-cell *matCellDef="let element" data-label="agent-retailer" >
+          <div class="row">
+            <div class="col=md-12 col-lg-12">{{element?.agentRetailerDistributor?.retailer?.username}}</div>  
+            <div class="col=md-12 col-lg-12">{{element?.agentRetailerDistributor?.retailer?.email}}</div>  
+            <div class="col=md-12 col-lg-12">{{element?.agentRetailerDistributor?.retailer?.phone}}</div>   
+          </div>
         </mat-cell>
       </ng-container>
       <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
@@ -281,15 +287,34 @@
       </mat-row>
     </mat-table>
   </ng-template>
-  
   <ng-template #cardViewTemplate>
     <div class="row">
       <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
         <mat-card appearance="outlined">
-          <mat-card-header style="background-color:gainsboro;">
-            <mat-card-title style="display: flex;align-items: center;"><mat-icon>gps_fixed</mat-icon>&nbsp;{{element?.deviceId}}</mat-card-title>
-            <mat-card-subtitle><span>imei:</span>{{element?.imei}}</mat-card-subtitle>
+          <mat-card-header style="background-color: gainsboro; display: flex; justify-content: space-between; align-items: center; padding: 8px;">
+            <span style="display: flex; align-items: center; gap: 8px; flex-grow: 1;">
+              <mat-icon>gps_fixed</mat-icon> 
+              <span style="font-size: large;">{{element?.deviceId}}</span> 
+            </span>
+            <span>
+              <mat-checkbox 
+                (click)="$event.stopPropagation()" 
+                [disabled]="element?.salesAgent !== null"  
+                (change)="toggleRow(element)" 
+                [checked]="selection.isSelected(element)">
+              </mat-checkbox>
+            </span>
           </mat-card-header>
+          <!-- <mat-card-header style="background-color:gainsboro;display: flex;justify-content: space-between;">
+              <span>
+                <mat-icon>gps_fixed</mat-icon>&nbsp; <span style="font-size: large;">{{element?.deviceId}}</span> 
+              </span>
+              <span>
+                <mat-checkbox (click)="$event.stopPropagation()" [disabled]="element?.salesAgent !== null"  (change)="toggleRow(element)" [checked]="selection.isSelected(element)">
+                </mat-checkbox>
+              </span>
+          </mat-card-header> -->
+          <mat-card-subtitle><span>imei:</span>{{element?.imei}}</mat-card-subtitle>
           <mat-divider></mat-divider>
           <mat-card-content class="row">
             <div class="col-md-7" style="display: flex;align-items: center;" *ngIf="element?.simDetail?.serialNum">

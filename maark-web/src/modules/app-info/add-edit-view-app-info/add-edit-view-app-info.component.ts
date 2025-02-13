@@ -85,6 +85,8 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
       webAppHeaderLogo:[''],
       iosCertificate:[''],
       iosKey:[''],
+      backColor:[''],
+      foreColor:[''],
     });
 
   }
@@ -105,10 +107,11 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
       webAppHeaderLogo: this.datasource?.webAppHeaderLogo,
       iosCertificate: this.datasource?.iosCertificate,
       iosKey: this.datasource?.iosKey,
+      backColor: this.datasource?.backColor,
+      foreColor: this.datasource?.foreColor
     });
     if(this.datasource?.imageLogo){
       const logoFile =`${environment.appImageUrl}${this.datasource?.imageLogo}`
-      console.log(`image: ${logoFile}`);
       this.imageLogoSource =logoFile;
     }
     if(this.datasource?.webAppHeaderLogo){
@@ -117,7 +120,6 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
     if(this.datasource?.webAppLoginLogo){
       this.webAppLoginLogoSource =environment.appImageUrl + this.datasource?.webAppLoginLogo;
     }
-    console.log('patched form:', this.frmAppInfo);
   }
 
   async LoadData(){
