@@ -113,7 +113,6 @@ export class ListLicencesComponent extends BaseEntityListComponent<any> implemen
     this.isLoading = true;
     this.billingsService.getAllLicences(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('devices response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }

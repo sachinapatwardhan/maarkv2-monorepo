@@ -3,7 +3,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CountryApiService, GPSDevicesApiService,  } from '@bugz-mono/shared-services';
-import { CountryInfoDto, SingleResponseDto, UploadDeviceResultDto,  } from '@bugz-mono/shared-dtos';
+import { CountryInfoDto, SingleResponseDto, UploadResponseResultDto,  } from '@bugz-mono/shared-dtos';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackbarService } from '../../../services/snackbar.service';
 
@@ -21,7 +21,7 @@ export class ExcelImportDialogComponent implements OnInit {
   selectedFile: File | null = null;
   selectedFileName: string | null = null;
   fileError: string | null = null;
-  result?: UploadDeviceResultDto| null = null;
+  result?: UploadResponseResultDto| null = null;
 
   constructor(
     private dialogRef: MatDialogRef<ExcelImportDialogComponent>,

@@ -1,16 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Response } from 'express'
-import { Tblcountrymgmt, TblGpsData2, Tblgpsdevice, Tblsimdetails, } from '@bugz-mono/shared-database';
-import { AddEditDeviceDto, FilterCriteria, GetByIdDto, UploadDeviceDto, UploadDeviceResultDto, } from '@bugz-mono/shared-dtos';
-import { BadRequestException, ConflictException, Injectable,  InternalServerErrorException,  Logger, NotFoundException, } from '@nestjs/common';
+import { TblGpsData2, Tblgpsdevice,  } from '@bugz-mono/shared-database';
+import { FilterCriteria, GetByIdDto, } from '@bugz-mono/shared-dtos';
+import {  Injectable,    Logger, } from '@nestjs/common';
 import { GenericQueryService } from '../../services/generic-query.service';
-import { DataSource, In, QueryRunner, Repository } from 'typeorm';
+import { DataSource,  Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JoinCriteria, Pagination } from '@bugz-mono/shared-interfaces';
-import * as XLSX from 'xlsx';
-import { join } from 'path';
-import { DuplicateValueException } from '../../exceptions/duplicate-value.exception';
-import { generateRandomFileName } from '../../services/utilities';
+
 
 @Injectable()
 export class GpsDataService extends GenericQueryService<TblGpsData2>{

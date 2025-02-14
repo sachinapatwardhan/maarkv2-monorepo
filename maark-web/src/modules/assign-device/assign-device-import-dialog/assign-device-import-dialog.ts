@@ -1,11 +1,13 @@
-import { Component, inject,  OnInit } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, Inject, inject,  OnInit } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { FormBuilder,  } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { CountryApiService, GPSDevicesApiService,  } from '@bugz-mono/shared-services';
-import { CountryInfoDto, SingleResponseDto, UploadDeviceResultDto,  } from '@bugz-mono/shared-dtos';
+import { AssignDeviceApiService,   } from '@bugz-mono/shared-services';
+import { SingleResponseDto, UploadResponseResultDto,  } from '@bugz-mono/shared-dtos';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackbarService } from '../../../services/snackbar.service';
+import { AccountsService } from '../../../services/account.service';
+import { ASSIGN_DEVICE_TYPE } from 'maark-web/src/shared/common.enum';
 
 @Component({
   selector: 'app-assign-device-import-dialog',
@@ -14,60 +16,27 @@ import { SnackbarService } from '../../../services/snackbar.service';
 })
 export class AssignDeviceExcelImportDialogComponent implements OnInit {
   private _snackBar = inject(MatSnackBar);
-  frmFileUpload: FormGroup;
   isLoading= false; 
-  types?:any[]=[];
-  countries?:CountryInfoDto[]=[];
+  entityType: ASSIGN_DEVICE_TYPE = ASSIGN_DEVICE_TYPE.NONE;
   selectedFile: File | null = null;
   selectedFileName: string | null = null;
   fileError: string | null = null;
-  result?: UploadDeviceResultDto| null = null;
+  result?: UploadResponseResultDto | null = null;
 
   constructor(
+    @Inject(MAT_DIALOG_DATA) public data: { entityType: ASSIGN_DEVICE_TYPE },
     private dialogRef: MatDialogRef<AssignDeviceExcelImportDialogComponent>,
-    private fb: FormBuilder,
-    private http: HttpClient,
     private snackbarService : SnackbarService,
-    private readonly devicesService: GPSDevicesApiService,
-    private readonly countryService: CountryApiService,
+    private readonly assignService: AssignDeviceApiService,
+    private readonly accountService: AccountsService,
   ) {
-    this.frmFileUpload = this.fb.group({
-      deviceType: ['', Validators.required],
-      countryId: ['', Validators.required],
-    });
-    this.loadTypes();
-    this.loadCountries();
+    
+   
   }
   ngOnInit(): void {
-    console.log('dialog on int called....');
+    console.log('dialog on int called....', this.entityType);
   }
-  async loadTypes(){
-    this.devicesService.getDeviceTypes().subscribe({
-      next: (res) => {
-        if (!res.success) {
-          return this._snackBar.open(res.message, "Error");
-        }
-        return this.types = res.data?.result?? [];
-      },
-      error: (err) => {
-        return this._snackBar.open('Unable to get types.', "API Error");
-      }
-    });
-  }
-  async loadCountries(){
-    this.countryService.getAll().subscribe({
-      next: (res) => {
-        // console.log('countries response:',res);
-        if (!res.success) {
-          return this._snackBar.open(res.message, "Error");
-        }
-        return this.countries = res.data?.result as CountryInfoDto[];
-      }, 
-      error: (err) => {
-        return this._snackBar.open('Unable to get countries.', "API Error");
-      }
-    });
-  }
+  
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -90,14 +59,12 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
   }
 
   uploadData() {
-    if (this.selectedFile && this.frmFileUpload.valid) {
+    if (this.selectedFile) {
       this.isLoading = true;
       const formData = new FormData();
       formData.append('file', this.selectedFile);
-      formData.append('deviceType', this.frmFileUpload.value.deviceType);
-      formData.append('countryId', this.frmFileUpload.value.countryId);
-
-      this.devicesService.uploadExcel(formData).subscribe(
+      formData.append('idApp', this.accountService.getAppId()?.toString() as string);
+      this.assignService.uploadAssignDevicesToSalesAgent(formData).subscribe(
         {
           next: (res : SingleResponseDto<any>) => {
             if (!res.success) {
@@ -113,7 +80,7 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
             this.snackbarService.showMessage("error","unable to upload data.", );
             this.isLoading = false;
           }
-        });
+      });
     }
   }
 }

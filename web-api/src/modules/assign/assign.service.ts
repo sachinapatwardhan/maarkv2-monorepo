@@ -1,25 +1,20 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { GenericQueryService } from "../../services/generic-query.service";
-import { Tblappinfo, Tbldeviceagentretailer, Tblgpsdevice, Tbllicencemanager } from "@bugz-mono/shared-database";
-import { AppInfoSummaryDto, AppLoginSelectDto, AssignDeviceDto, GetByIdDto, SingleResponseDto, UpdateAppInfoDto, UrlAppInfoDto } from "@bugz-mono/shared-dtos";
-import { DataSource, In, QueryRunner, Repository, SelectQueryBuilder } from "typeorm";
+import { Tbldeviceagentretailer, Tblgpsdevice, Tbluserinformation } from "@bugz-mono/shared-database";
+import {  AssignDeviceDto, UploadDeviceSalesAgentDto, UploadResponseResultDto,  } from "@bugz-mono/shared-dtos";
+import { DataSource, In, QueryRunner, Repository, } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FilterCriteria, LicenceExcelInfoDto, LicenceInfoDto, PropertyFilter } from "@bugz-mono/shared-dtos";
-import { Pagination, SortCriteria } from "@bugz-mono/shared-interfaces";
+import { FilterCriteria,} from "@bugz-mono/shared-dtos";
 import * as XLSX from 'xlsx';
 import { join } from 'path';
 import { generateRandomFileName } from "../../services/utilities";
-import { plainToInstance } from "class-transformer";
+
 
 @Injectable()
 export class AssignService extends GenericQueryService<Tblgpsdevice>{
   private readonly logger = new Logger(AssignService.name);
   private alias='tblappinfo';
-  excelColumns = ['IMEI', 'SIMSerialnumber', 'SIMPhoneno', 'Version'];
-
-  private async delay(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
+  
 
   constructor(
     private readonly dataSource: DataSource,
@@ -41,7 +36,42 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
     return result;
 
   }
-
+  async generateAssignedSalesAgentExcelFile(filtersJson?: string,): Promise<string> {
+    try {
+      this.alias="tblgpsdevice";
+      const queryBuilder = await this.dataSource.createQueryBuilder( Tblgpsdevice, this.alias)
+        .leftJoinAndSelect(`${this.alias}.app`, "app")
+        .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
+        .orderBy(`${this.alias}.createdDate`,'DESC');
+  
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      
+      const devicesDto = result.map((device) => ({
+        device: device.deviceId,
+        SalesAgent: device.salesAgent?.email,
+        appName: device.app?.appName
+      }));
+      const worksheet = XLSX.utils.json_to_sheet(devicesDto);
+      this.autoFitColumns(worksheet, devicesDto);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'DevicesSalesAgent');
+      const directoryPath = join(__dirname, 'downloads');
+      const filePath = join(directoryPath, generateRandomFileName('xlsx'));
+      const fs = require('fs');
+      if (!fs.existsSync(directoryPath)) {
+        fs.mkdirSync(directoryPath);
+      }
+      XLSX.writeFile(workbook, filePath);
+      return filePath;
+    } catch (error) {
+      this.logger.error("generateExcelFile=>",error);
+      throw new Error('Failed to generate Excel file for sales Agent');
+    }
+  }
+  
   async assignDistributor(dto: AssignDeviceDto): Promise<any> {
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -80,6 +110,42 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
       throw new Error(`Transaction failed: ${error.message}`);
     }
     
+  }
+  async generateAssignedDistributorExcelFile(filtersJson?: string,): Promise<string> {
+    try {
+      this.alias="tblgpsdevice";
+      const queryBuilder = await this.dataSource.createQueryBuilder( Tblgpsdevice, this.alias)
+        .leftJoinAndSelect(`${this.alias}.app`, "app")
+        .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
+        .leftJoinAndSelect(`agentRetailerDistributor.distributor`, "distributor")
+        .orderBy(`${this.alias}.createdDate`,'DESC');
+  
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      
+      const devicesDto = result.map((device) => ({
+        device: device.deviceId,
+        Distributor: device.agentRetailerDistributor?.distributor?.email,
+        appName: device.app?.appName
+      }));
+      const worksheet = XLSX.utils.json_to_sheet(devicesDto);
+      this.autoFitColumns(worksheet, devicesDto);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'DistributorwiseDevices');
+      const directoryPath = join(__dirname, 'downloads');
+      const filePath = join(directoryPath, generateRandomFileName('xlsx'));
+      const fs = require('fs');
+      if (!fs.existsSync(directoryPath)) {
+        fs.mkdirSync(directoryPath);
+      }
+      XLSX.writeFile(workbook, filePath);
+      return filePath;
+    } catch (error) {
+      this.logger.error("generateExcelFile=>",error);
+      throw new Error('Failed to generate Excel file for distributor');
+    }
   }
 
   async assignAgentRetailer(dto: AssignDeviceDto): Promise<any> {
@@ -121,10 +187,105 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
     }
     
   }
+  async generateAssignedAgentRetailerExcelFile(filtersJson?: string,): Promise<string> {
+    try {
+      this.alias="tblgpsdevice";
+      const queryBuilder = await this.dataSource.createQueryBuilder( Tblgpsdevice, this.alias)
+        .leftJoinAndSelect(`${this.alias}.app`, "app")
+        .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
+        .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
+        .leftJoinAndSelect(`agentRetailerDistributor.retailer`, "retailer")
+        .orderBy(`${this.alias}.createdDate`,'DESC');
   
+      const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
+      this.applyFilters(queryBuilder,this.alias,filters);
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      
+      const devicesDto = result.map((device) => ({
+        device: device.deviceId,
+        SalesAgent: device.salesAgent?.email,
+        Retailer: device.agentRetailerDistributor?.retailer?.email,
+        appName: device.app?.appName
+      }));
+      const worksheet = XLSX.utils.json_to_sheet(devicesDto);
+      this.autoFitColumns(worksheet, devicesDto);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'AgentRetailerwiseDevices');
+      const directoryPath = join(__dirname, 'downloads');
+      const filePath = join(directoryPath, generateRandomFileName('xlsx'));
+      const fs = require('fs');
+      if (!fs.existsSync(directoryPath)) {
+        fs.mkdirSync(directoryPath);
+      }
+      XLSX.writeFile(workbook, filePath);
+      return filePath;
+    } catch (error) {
+      this.logger.error("generateExcelFile=>",error);
+      throw new Error('Failed to generate Excel file');
+    }
+  }
+
+  async importAssignSalesAgentExcelFile(file: Express.Multer.File,): Promise<UploadResponseResultDto> {
+    const excelColumns = ['IMEI', 'AssignToUser'];  
+    const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      const sheetName = workbook.SheetNames[0];
+      const data: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+      if (data.length === 0) {
+        throw new Error('The Excel file is empty');
+      }
+      const headers = data[0] as string[];
+      const missingColumns = excelColumns.filter((col) => !headers.includes(col));
+      if (missingColumns.length > 0) {
+        throw new Error(`The uploaded file is missing the following required columns: ${missingColumns.join(', ')}`,);
+      }
+      const dataWithoutHeaders = data.slice(1);
+      const deviceSalesAgents : UploadDeviceSalesAgentDto[] = dataWithoutHeaders.map((row) => ({
+        imei: row[0].toString(),
+        email: row[0].toString(),
+      }));
+      return this.importAssignSalesAgentData(deviceSalesAgents);
+  }
+  private async importAssignSalesAgentData(data: UploadDeviceSalesAgentDto[]): Promise<UploadResponseResultDto> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+    const errors: { imei: string; email: string; error: string }[] = [];
+    const validDevices: Tblgpsdevice[] = [];
+    try {
+      for (const row of data) {
+        if (!row.imei || !row.email) {
+          errors.push({ imei: row.imei,email: row.email, error: 'Invalid input data'}); continue;
+        }
+        const deviceExists = await queryRunner.manager.findOne(Tblgpsdevice, { where: { imei : row.imei } });
+        const userExists = await queryRunner.manager.findOne(Tbluserinformation, { where: { email: row.email } });
+        if (!deviceExists) {
+          errors.push({ imei: row.imei,email: row.email, error: 'Device does not exist' }); continue;
+        }
+        if (!userExists) {
+          errors.push({ imei : row.imei, email : row.email, error: 'Sales Agent does not exist' });  continue;
+        }
+        deviceExists.idSalesAgent = userExists.id;
+        validDevices.push(deviceExists);
+      }
+      if (validDevices.length > 0) {
+        await Promise.all( validDevices.map(({ deviceId, idSalesAgent }) => queryRunner.manager.update(Tblgpsdevice,{ deviceId },{ idSalesAgent })));
+        await queryRunner.commitTransaction();  
+      }
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new Error('Failed to import data: ' + error.message);
+    } finally {
+      await queryRunner.release();
+    }
+
+    return {
+      success: validDevices.length,
+      failed: errors.length,
+      errors,
+    };
+  }
+
+
 
 }
-
-// if (devices.length !== idsArray.length) {
-//   throw new NotFoundException('Some devices were not found');
-// }

@@ -169,7 +169,6 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     this.isLoading = true;
     this.devicesService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('devices response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }

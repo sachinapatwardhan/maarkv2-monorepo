@@ -3,5 +3,5 @@ export const environment = {
     apiUrl: 'https://apiv2.maark.my/api',
     appImageUrl:'https://apiv2.maark.my/MediaUploads/FileUpload/',
     appName: 'maarkV2',
-    version:'20250209::eba6998'
+    version:'20250213::387c7d1',
   };

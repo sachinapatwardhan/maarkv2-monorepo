@@ -17,7 +17,7 @@
       </div>
       <div headeractions *ngIf="!this.isSmallScreen">
         <div>
-          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode">
+          <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode">
             <mat-icon>display_settings</mat-icon>
           </button>
           <mat-menu #menuDisplayMode="matMenu">

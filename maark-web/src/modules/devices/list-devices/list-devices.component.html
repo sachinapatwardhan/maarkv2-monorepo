@@ -19,16 +19,16 @@
       </div>
       <div headeractions *ngIf="!this.isSmallScreen">
         <div>
-          <button mat-mini-fab *ngIf="addFlag===true">
+          <button mat-icon-button *ngIf="addFlag===true">
             <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
-          </button>&nbsp;
-          <button mat-mini-fab *ngIf="addFlag===true">
+          </button>
+          <button mat-icon-button *ngIf="addFlag===true">
             <mat-icon class="image-icon" matTooltip="download Excel data" (click)="downloadExcel()">file_download</mat-icon>
-          </button>&nbsp;
-          <button mat-mini-fab *ngIf="addFlag===true">
+          </button>
+          <button mat-icon-button *ngIf="addFlag===true">
             <mat-icon class="image-icon" matTooltip="upload Excel data " (click)="openImportDialog()">file_upload</mat-icon>
-          </button>&nbsp;
-          <button mat-mini-fab [matMenuTriggerFor]="menuDisplayMode">
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode">
             <mat-icon>display_settings</mat-icon>
           </button>
           <mat-menu #menuDisplayMode="matMenu">
@@ -214,7 +214,7 @@
   <div class="row">
     <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
       <mat-card appearance="outlined">
-        <mat-card-header style="background-color:gainsboro;">
+        <mat-card-header>
           <mat-card-title style="display: flex;align-items: center;"><mat-icon>gps_fixed</mat-icon>&nbsp;{{element?.deviceId}}</mat-card-title>
           <mat-card-subtitle><span>imei:</span>{{element?.imei}}</mat-card-subtitle>
         </mat-card-header>

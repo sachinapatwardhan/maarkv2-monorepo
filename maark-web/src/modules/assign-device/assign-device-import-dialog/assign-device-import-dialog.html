@@ -4,32 +4,6 @@
   </mat-card-content>
   <mat-divider></mat-divider>
   <mat-card-content class="pt-2" appearance="outlined">
-    <form [formGroup]="frmFileUpload">
-      <div class="row">
-          <div class="col-lg-6 col-md-6 col-sm-12">
-            <mat-form-field appearance="fill">
-              <mat-label>Type</mat-label>
-              <mat-select formControlName="deviceType">
-                <mat-option *ngFor="let item of types" [value]="item.type">{{item.type}}</mat-option>
-              </mat-select>
-              <mat-error *ngIf="frmFileUpload.get('deviceType')?.hasError('required')">
-                Device Type is Required
-              </mat-error>
-            </mat-form-field>
-          </div>
-          <div class="col-lg-6 col-md-6 col-sm-12">
-            <mat-form-field appearance="fill">
-              <mat-label>Country</mat-label>
-              <mat-select formControlName="countryId">
-                <mat-option *ngFor="let item of countries" [value]="item.id">{{item.name}}</mat-option>
-              </mat-select>
-              <mat-error *ngIf="frmFileUpload.get('countryId')?.hasError('required')">
-                Country is Required
-              </mat-error>
-            </mat-form-field>
-          </div>
-      </div>
-    </form>
     <div class="row">
       <div class="file-upload-container">
         <input matInput placeholder="choose excel file" [value]="selectedFileName" class="w-100" readonly="true">
@@ -45,7 +19,7 @@
   </mat-card-content>
   <mat-divider></mat-divider>
   <mat-card-content class="pt-2 pb-2">
-        <button mat-flat-button color="primary" (click)="uploadData()" [disabled]="!frmFileUpload.valid || !selectedFile">
+        <button mat-flat-button color="primary" (click)="uploadData()" [disabled]="!selectedFile">
           <mat-icon>backup</mat-icon>
           Upload
         </button>&nbsp;

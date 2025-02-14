@@ -1,2 +1,12 @@
-check appId filter in all modules
-1. customers
+replace mat-mini-fab class on button with 
+class mat-icon-button
+
+
+
+
+
+
+Assign Device to Agents
+1. Download Tempalte
+2. Download ExcelReport
+3. Upload Excel file

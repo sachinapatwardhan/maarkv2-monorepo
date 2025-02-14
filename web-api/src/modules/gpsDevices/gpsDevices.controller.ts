@@ -65,6 +65,7 @@ export class GpsDevicesController {
       };
     }
   }
+
   @UseGuards(JwtAuthGuard)
   @Get('getAll-agents-retailer-distributors')
   async getAllSalesAgents(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('sort') sortJson?: string,): Promise<MultiResponseDto<any>> {
@@ -85,9 +86,7 @@ export class GpsDevicesController {
       };
     }
   }
-
-
-  
+ 
   @UseGuards(JwtAuthGuard)
   @Get('types')
   async getDeviceTypes() : Promise<MultiResponseDto<string>> {

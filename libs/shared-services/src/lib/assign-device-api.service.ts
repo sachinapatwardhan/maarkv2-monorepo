@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import {  SingleResponseDto,  AssignDeviceDto, } from '@bugz-mono/shared-dtos';
+import { catchError, Observable, of, throwError } from 'rxjs';
+import {  SingleResponseDto,  AssignDeviceDto, QueryRequestDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -12,18 +12,81 @@ export class AssignDeviceApiService {
   
   constructor(private http: HttpClient) {
   }
-  
-  AssignDevicesToSalesAgent(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-sales-agent`, dto);  
-    
-  }
-  AssignDevicesToDistributor(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-distributor`, dto);  
-  }
-  AssignDevicesToAgentRetailer(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
-    console.log('agent retailer dto:', dto);
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-agent-retailer`, dto);  
-  }
 
+  //#region SALES AGENTS  
+    AssignDevicesToSalesAgent(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-sales-agent`, dto);  
+      
+    }
+    downloadAssignedDevicesToSalesAgent(dto?: QueryRequestDto) {
+        let params = new HttpParams();
+        if (dto?.filtersJson) {
+          params = params.append('filters', dto?.filtersJson);
+        }
+        return this.http.get(`${this.apiUrl}/download-assigned-sales-agent`, { params, responseType: 'blob',}).pipe(
+          catchError((error) => {
+            console.error('Download failed:', error);
+            return throwError(() => new Error('Failed to download Excel file'));
+          })
+        );;
+    }
+    downloadAssignDevicesToSalesAgentTemplate() {
+        return this.http.get(`${this.apiUrl}/download-assign-sales-agent-template`, { responseType: 'blob',}).pipe(
+          catchError((error) => {
+            console.error('Download failed:', error);
+            return throwError(() => new Error('Failed to download Excel file'));
+          })
+        );
+    }
+    uploadAssignDevicesToSalesAgent(formData: FormData){
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/upload-assigned-sales-agent`, formData)
+    }
+  //#endregion
+
+  //#region DISTRIBUTORS
+    AssignDevicesToDistributor(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-distributor`, dto);  
+    }
+    downloadAssignedDevicesToDistributor(dto?: QueryRequestDto) {
+      let params = new HttpParams();
+      if (dto?.filtersJson) {
+        params = params.append('filters', dto?.filtersJson);
+      }
+      return this.http.get(`${this.apiUrl}/download-assigned-distributor`, { params, responseType: 'blob',}).pipe(
+        catchError((error) => {
+          console.error('Download failed:', error);
+          return throwError(() => new Error('Failed to download Excel file'));
+        })
+      );;
+    }
+    downloadAssignDevicesToDistributorTemplate() {
+      return this.http.get(`${this.apiUrl}/download-assign-distributor-template`, { responseType: 'blob',}).pipe(
+        catchError((error) => {
+          console.error('Download failed:', error);
+          return throwError(() => new Error('Failed to download Excel file'));
+        })
+      );
+    }
+    
+  //#endregion
+
+  //#region AGENT RETAILERS
+    AssignDevicesToAgentRetailer(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
+      console.log('agent retailer dto:', dto);
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-agent-retailer`, dto);  
+    }
+    downloadAssignedDevicesToAgentRetailers(dto?: QueryRequestDto) {
+      let params = new HttpParams();
+      if (dto?.filtersJson) {
+        params = params.append('filters', dto?.filtersJson);
+      }
+      return this.http.get(`${this.apiUrl}/download-assigned-agent-retailer`, { params, responseType: 'blob',}).pipe(
+        catchError((error) => {
+          console.error('Download failed:', error);
+          return throwError(() => new Error('Failed to download Excel file'));
+        })
+      );
+    }
+  //#endregion
   
 }

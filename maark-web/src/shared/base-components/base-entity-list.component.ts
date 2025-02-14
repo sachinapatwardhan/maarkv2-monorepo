@@ -69,7 +69,6 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
 
     ngOnInit(): void {
       
-      console.log('base list component....init');
     }
 
     ngOnDestroy(): void {

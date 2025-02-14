@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Response } from 'express'
 import { Tblappinfo, Tblcountrymgmt, Tblgpsdevice, Tblsimdetails, } from '@bugz-mono/shared-database';
-import { AddEditDeviceDto, FilterCriteria, GetByIdDto, UploadDeviceDto, UploadDeviceResultDto, } from '@bugz-mono/shared-dtos';
+import { AddEditDeviceDto, FilterCriteria, GetByIdDto, UploadDeviceDto, UploadResponseResultDto, } from '@bugz-mono/shared-dtos';
 import { BadRequestException, ConflictException, Injectable,  InternalServerErrorException,  Logger, NotFoundException, } from '@nestjs/common';
 import { GenericQueryService } from '../../services/generic-query.service';
 import { DataSource, In, QueryRunner, Repository } from 'typeorm';
@@ -137,13 +137,8 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       const joins: JoinCriteria[] = joinsJson ? JSON.parse(joinsJson) : [];
       this.applyJoins(queryBuilder, joins);
       const result= await queryBuilder.getMany();
-
-      // const devices = await this.deviceRepository.find({
-      //   where: { id: In(result.map((entity) => entity.id)) },
-      //   relations: ['telCo','country','simDetail'],
-      // });
       return {result, total }
-      
+     
     } catch (error) {
       this.logger.error('getAll=>', error);
     }
@@ -309,7 +304,7 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
     }
     
   }
-  async importDevicesExcelFile(file: Express.Multer.File, deviceType: string, countryId: number,username:string): Promise<UploadDeviceResultDto> {
+  async importDevicesExcelFile(file: Express.Multer.File, deviceType: string, countryId: number,username:string): Promise<UploadResponseResultDto> {
     const workbook = XLSX.read(file.buffer, { type: 'buffer' });
     const sheetName = workbook.SheetNames[0];
     const data: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
@@ -334,7 +329,7 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
     }));
     return this.importData(devices);
   }
-  private async importData(data: UploadDeviceDto[]): Promise<UploadDeviceResultDto> {
+  private async importData(data: UploadDeviceDto[]): Promise<UploadResponseResultDto> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();

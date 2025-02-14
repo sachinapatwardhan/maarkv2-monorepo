@@ -28,7 +28,6 @@ export class PagesComponent implements OnInit{
 
     }
   ngOnInit() {
-    console.log('pages component initialized'); 
     this.observer.observe(['(max-width: 780px)']).subscribe((screenSize) => {
       if(screenSize.matches){
         this.isMobile = true;

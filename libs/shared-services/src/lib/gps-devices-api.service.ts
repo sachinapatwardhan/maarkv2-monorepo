@@ -40,7 +40,6 @@ export class GPSDevicesApiService {
     }
     return this.http.get<MultiResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getAll`, {params});  
   }
-
   getAllWithAgentRetailerDistributor(dto?: QueryRequestDto): Observable<MultiResponseDto<any>> {
     let params = new HttpParams();
     if (dto?.filtersJson) {
