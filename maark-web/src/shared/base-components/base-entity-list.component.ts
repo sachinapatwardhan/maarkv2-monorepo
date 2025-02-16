@@ -1,9 +1,10 @@
-import { Directive,  EventEmitter,  OnInit, Output } from '@angular/core';
+import { Directive,  EventEmitter,  Inject,  OnInit, Output, Renderer2 } from '@angular/core';
 import { DISPLAY_MODE } from '../common.enum';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subject, takeUntil } from 'rxjs';
 import { FilterCriteria } from '@bugz-mono/shared-dtos';
 import { AccountsService } from '../../services/account.service';
+import { DOCUMENT } from '@angular/common';
 
 @Directive()
 export abstract class BaseEntityListComponent<T> implements OnInit {
@@ -44,7 +45,8 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
     
     constructor(
       breakpointObserver: BreakpointObserver,
-      protected accountService: AccountsService
+      protected accountService: AccountsService,
+      
 
    ) {
       this.breakpointObserver = breakpointObserver;
@@ -68,9 +70,8 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
     }
 
     ngOnInit(): void {
-      
     }
-
+   
     ngOnDestroy(): void {
       this.destroy$.next();
       this.destroy$.complete();

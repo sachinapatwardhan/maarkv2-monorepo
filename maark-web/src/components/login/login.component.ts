@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators,} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppLoginSelectDto, LoginRequestDto, LoginResponseDto, MultiResponseDto, SingleResponseDto, UrlAppInfoDto, } from '@bugz-mono/shared-dtos';
@@ -8,7 +8,10 @@ import { AppInfoApiService, AuthApiService } from '@bugz-mono/shared-services';
 import { BaseEntityComponent } from '../../shared/base-components/base-entity.component';
 import { AccountsService } from '../../services/account.service';
 import { SnackbarService } from '../../services/snackbar.service';
+import { ThemeService } from '../../services/theme.service';
 import { MatSelectChange } from '@angular/material/select';
+import { DOCUMENT } from '@angular/common';
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -18,6 +21,12 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   appLoginSelection?:any[]=[];
   selectedApp?: AppLoginSelectDto|null=null;
 
+  selectedLogins: { username:string ,password:string }[]=[
+    {username: 'sachin.a.patwardhan@gmail.com', password: 'sachin@1975'},
+    {username: 'tthtrd@yahoo.com', password: 'tth0123353821'},
+    {username: 'admin@itcdtracking.com', password: 'admin@123'},
+  ]
+  selectedUser:any=null;
   returnUrl=''; 
   appInfoDto?: UrlAppInfoDto;
   logoUrl= ``;
@@ -34,7 +43,10 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
     private appInfoService : AppInfoApiService,
     private readonly snackbarService: SnackbarService,
     private accountsService: AccountsService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private themeService: ThemeService,
+    @Inject(DOCUMENT) private document: Document,
+    private renderer: Renderer2
   ) {
     
     super(activatedRoute,accountsService)
@@ -93,6 +105,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
        }
     });
   }
+  
   initLoginForm(): void {
     // another user: tthtrd@yahoo.com pwd: tth0123353821
     this.frmLogin = this.formBuilder.group({
@@ -127,6 +140,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
           }
           this.accountsService.RefreshMemory();
           this.accountsService.resetOnLogin(res.data);
+          this.themeService.loadSavedTheme();
           console.log('return url:', this.returnUrl);
           if(this.returnUrl.length>1){
             this.router.navigateByUrl(this.returnUrl);
@@ -165,4 +179,14 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
       });
       this.cdr.markForCheck(); 
   }
+  async onUserSelectionChange(event: MatSelectChange): Promise<void> {
+    console.log('on subscription change: ', event);
+    this.selectedUser = event.value;
+    this.frmLogin.patchValue({
+      username: this.selectedUser?.username,
+      password: this.selectedUser?.password,
+    });
+    this.cdr.markForCheck(); 
+  }
+
 }

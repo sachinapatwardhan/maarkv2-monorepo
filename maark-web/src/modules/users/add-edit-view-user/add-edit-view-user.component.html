@@ -3,7 +3,7 @@
     <div class="heading">{{ mode.toUpperCase()}} USER</div>
   </div>
   <div headeractions>
-    <button mat-mini-fab (click)="cancel()">
+    <button mat-icon-button (click)="cancel()">
       <mat-icon>arrow_back</mat-icon>
     </button>
   </div>
@@ -16,6 +16,10 @@
       </mat-tab>
       <mat-tab label="Accounts">
         <ng-container *ngTemplateOutlet="accountsFormTemplate"></ng-container>
+      </mat-tab>
+      <!-- *ngIf="isLoggedInUser()" -->
+      <mat-tab label="Password" >
+        <ng-container *ngTemplateOutlet="passwordFormTemplate"></ng-container>
       </mat-tab>
       <mat-tab label="Statistics">
         <ng-container *ngTemplateOutlet="userSettingsFormTemplate"></ng-container>
@@ -214,11 +218,10 @@
         </div>
         <div class="col-lg-6 col-md-6 col-sm-12">
           <mat-card-actions align="end">
-            <button mat-flat-button>Save & next</button>&nbsp;
-            <button mat-mini-fab [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
-              <mat-icon matTooltip="Save General Info.">save</mat-icon>
+            <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
+              <mat-icon>save</mat-icon>&nbsp;Update General Info.
             </button>&nbsp;
-            <button mat-mini-fab [disabled]="!generalInfoForm.valid" (click)="goToNextTab(tabGroup)">
+            <button mat-icon-button [disabled]="!generalInfoForm.valid" (click)="goToNextTab(tabGroup)">
               <mat-icon>navigate_next</mat-icon>
             </button>
           </mat-card-actions>
@@ -264,52 +267,70 @@
         </mat-card-content>
         <mat-divider></mat-divider>
         <mat-card-actions align="end">
-          <button mat-mini-fab (click)="updateRoles()">
-            <mat-icon matTooltip="Update Role Info.">save</mat-icon>
+          <button mat-raised-button (click)="updateRoles()">
+            <mat-icon>save</mat-icon>&nbsp;Update Role Info.
           </button>
         </mat-card-actions>
       </mat-card>
       <mat-divider></mat-divider>
     </mat-card-content>
   </mat-card>
-  <!-- <mat-card appearance="outlined" style="margin-bottom: 16px;">
-    <mat-card-header>
-      <mat-card-title> Manage Password</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="row">
-        <div class="col-lg-6 col-md-6 col-sm-12">
-          <mat-form-field appearance="fill" class="w-100">
-            <mat-label>Enter Password</mat-label>
-            <input matInput type="password" formControlName="name" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW"/>
-            <mat-error *ngIf="generalInfoForm.get('name')?.hasError('required')">
-              Name is required
-            </mat-error>
-            <mat-error *ngIf="generalInfoForm.get('name')?.hasError('minlength')">
-              Name must be at least 3 characters long
-            </mat-error>
-          </mat-form-field>
-        </div>
-        <div class="col-lg-6 col-md-6 col-sm-12">
-          <mat-form-field appearance="fill" class="w-100">
-            <mat-label>Confirm Password</mat-label>
-            <input matInput type="password" formControlName="profileName" placeholder="Enter your profile name" [readonly]="mode==ACTION_MODE.VIEW"/>
-            <mat-error *ngIf="generalInfoForm.get('profileName')?.hasError('required')">
-              Email is required
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-    </mat-card-content>
-    <mat-divider></mat-divider>
-    <mat-card-actions>
-      <button mat-mini-fab>
-        <mat-icon matTooltip="Update Password">save</mat-icon>
-      </button>
-    </mat-card-actions>
-  </mat-card> -->
-</ng-template>
 
+</ng-template>
+<ng-template #passwordFormTemplate>
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="changePasswordForm" >
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Current Password</mat-label>
+            <input matInput type="password" formControlName="currentPassword">
+            <mat-error *ngIf="changePasswordForm.get('currentPassword')?.hasError('required')">
+              Current password is required
+            </mat-error>
+          </mat-form-field>
+        </mat-card-content>
+        <mat-card-content>
+          <div class="row">
+            <div class="col-md-6 col-ms-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>New Password</mat-label>
+                <input matInput type="password" formControlName="newPassword">
+                <mat-error *ngIf="changePasswordForm.get('newPassword')?.hasError('required')">
+                  New password is required
+                </mat-error>
+                <mat-error *ngIf="changePasswordForm.get('newPassword')?.hasError('minlength')">
+                  Password must be at least 4 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-md-6">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Confirm New Password</mat-label>
+                <input matInput type="password" formControlName="confirmPassword">
+                <mat-error *ngIf="changePasswordForm.get('confirmPassword')?.hasError('required')">
+                  Confirm password is required
+                </mat-error>
+                <mat-error *ngIf="changePasswordForm.hasError('notMatching')">
+                  Passwords do not match
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-divider></mat-divider>
+        <mat-card-content align="end">
+          <button mat-raised-button type="submit" [disabled]="changePasswordForm.invalid" (click)="onPasswordFormSubmit()">
+            <mat-icon>save</mat-icon>&nbsp;Change Password
+          </button>
+        </mat-card-content>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</ng-template>
 <ng-template #userSettingsFormTemplate>
   
 </ng-template>
+
+
+

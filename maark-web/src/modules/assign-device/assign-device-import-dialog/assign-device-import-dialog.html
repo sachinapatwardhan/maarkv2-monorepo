@@ -1,51 +1,58 @@
-<mat-card appearance="outlined">
-  <mat-card-content class="mat-primary-bg my-div">
-      <h2>Import Trackers From Excel</h2>
-  </mat-card-content>
-  <mat-divider></mat-divider>
-  <mat-card-content class="pt-2" appearance="outlined">
-    <div class="row">
+<mat-card appearance="outlined" style="padding: 2px;">
+  <mat-card appearance="outlined" style="padding: 2px;">
+    <mat-card-header [ngStyle]="{'color': backColor}" style="padding: 2px;">
+      <mat-card-title>{{title}}</mat-card-title>
+    </mat-card-header>
+    <mat-divider></mat-divider>
+    <mat-card-content class="pt-3" >
       <div class="file-upload-container">
         <input matInput placeholder="choose excel file" [value]="selectedFileName" class="w-100" readonly="true">
-        <button mat-mini-fab >
-          <mat-icon class="image-icon" matTooltip="attach excel file to upload" (click)="fileInput.click()">attach_file</mat-icon>
-        </button>
+        <mat-icon class="image-icon" matTooltip="attach excel file to upload" (click)="fileInput.click()">attach_file</mat-icon>
         <input #fileInput type="file" accept=".xlsx, .xls" (change)="onFileSelected($event)" style="display: none;" />
       </div>
-    </div>
-    <div class="row mat-primary-bg" >
-      <h5>You must upload file same as excel template for Import Trackers.</h5>  
-    </div>
-  </mat-card-content>
-  <mat-divider></mat-divider>
-  <mat-card-content class="pt-2 pb-2">
-        <button mat-flat-button color="primary" (click)="uploadData()" [disabled]="!selectedFile">
-          <mat-icon>backup</mat-icon>
-          Upload
-        </button>&nbsp;
-       <button mat-flat-button color="accent" mat-dialog-close>Cancel</button>
-  </mat-card-content>
-
-  <mat-card-content *ngIf="result" class="pt-2">
-    <mat-card>
-      <mat-card-content class="title-container">
-        <span matBadgeOverlap="false" matBadge="{{result.success}}" matBadgeSize="small">Success</span>
+      <div class="row mat-primary-bg" >
+        <h5>You must upload file same as excel template for Import Trackers.</h5>  
+      </div>
+    </mat-card-content>
+    <mat-card-content *ngIf="showDistributors()">
+      <div class="row">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Distributor</mat-label>
+          <mat-select placeholder="Choose Distributor" [(ngModel)]="selectedDistributor" [ngModelOptions]="{standalone: true}" (selectionChange)="onDistributorSelectionChange($event)" >
+            <mat-option *ngFor="let item of distributors" [value]="item">
+            {{ item.name }}
+          </mat-option>
+        </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button (click)="uploadData()" [disabled]="!isValid()">
+        <mat-icon>backup</mat-icon>&nbsp;Upload
+      </button>
+      <button mat-button mat-dialog-close>Cancel</button>
+    </mat-card-actions>
+    <mat-card *ngIf="result" appearance="outlined" style="padding: 2px;">
+      <div class="error-row" [ngStyle]="{'color': backColor}"  >
+        <span>Success ({{result.success}}) </span>
         <span class="spacer"></span>
-        <span matBadgeOverlap="false" matBadge="{{result.failed}}" matBadgeSize="small">Failure</span>
-      </mat-card-content>
+        <span style="color: red;">Failure ({{result.failed}})</span>
+      </div>
       <mat-divider></mat-divider>
       <mat-card-content class="scrollable-content">
-        <mat-list>
-            <mat-list-item *ngFor="let err of result.errors">
-              <div matListItemTitle class="title-container">
+        <div class="row" *ngFor="let err of result.errors;let i = index" >
+              <div>{{i+1}}. {{err.error}}</div>
+              <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.AGENT"  >
                 <span>{{err.imei}}</span>
                 <span class="spacer"></span>
-                <span>{{err.serialNum}}</span>
+                <span>{{err.email}}</span>
               </div>
-              <div matListItemLine class="pt-2">{{err.error}}</div>
-            </mat-list-item>
-        </mat-list>
+              <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.DISTRIBUTOR"  >
+                <span>{{err.deviceId}}</span>
+              </div>
+              <mat-divider></mat-divider>
+        </div>
       </mat-card-content>  
     </mat-card>
-  </mat-card-content>
+  </mat-card>
 </mat-card>

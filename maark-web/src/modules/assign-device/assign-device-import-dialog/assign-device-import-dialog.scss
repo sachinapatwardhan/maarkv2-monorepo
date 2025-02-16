@@ -9,10 +9,11 @@
     color: #555;
   }
 
-  .title-container {
+  .error-row {
     display: flex;
     align-items: center;
-    padding: 10px;
+    justify-content: space-between;
+    font-size: small;
    }
   
   .success {

@@ -55,13 +55,13 @@ export class AssignController {
     @UseGuards(JwtAuthGuard)
     @Post('upload-assigned-sales-agent')
     @UseInterceptors(FileInterceptor('file'))
-    async importAssignSalesAgentExcelFile(@Request() req: any, @UploadedFile() file: Express.Multer.File,  ): Promise<SingleResponseDto<any>> {
+    async importAssignSalesAgentExcelFile(@Request() req: any, @UploadedFile() file: Express.Multer.File,@Body('idApp') idApp: number,  ): Promise<SingleResponseDto<any>> {
       try {
         this.logger.error(`request made by user: ${req.user.username}`); 
         if (!file) {
           throw new BadRequestException('File is required.');
         }
-        const result =await this.assignService.importAssignSalesAgentExcelFile(file); 
+        const result =await this.assignService.importAssignSalesAgentExcelFile(file,idApp); 
         if(!result){
           return {
             success: false,
@@ -121,6 +121,37 @@ export class AssignController {
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="DevicesDistributor_Template.xlsx"');
       res.send(excelBuffer);
+    }
+    @UseGuards(JwtAuthGuard)
+    @Post('upload-assigned-distributor')
+    @UseInterceptors(FileInterceptor('file'))
+    async importAssignDistributorExcelFile(@Request() req: any, @UploadedFile() file: Express.Multer.File,@Body('idApp') idApp: number,@Body('idDistributor') idDistributor: number,  ): Promise<SingleResponseDto<any>> {
+      try {
+        this.logger.error(`request made by user: ${req.user.username}`); 
+        if (!file) {
+          throw new BadRequestException('File is required.');
+        }
+        const result =await this.assignService.importAssignDistributorExcelFile(file,idApp,idDistributor); 
+        if(!result){
+          return {
+            success: false,
+            message: 'error uploading data',
+          };
+        }
+        return {
+          success: true,
+          message: 'completed data upload',
+          data:{ result : result}
+        }
+              
+      } catch (error) {
+        console.log(JSON.stringify(error));
+        this.logger.error("uploadFile=>", error);
+        return {
+          success: false,
+          message: `upload failed. ${error.message}`,
+        };
+      }
     }
   //#endregion
 

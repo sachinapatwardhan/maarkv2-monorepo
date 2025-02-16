@@ -8,4 +8,8 @@ export class UploadDeviceSalesAgentDto {
   @IsString()
   email?: string;
 
+  @IsNotEmpty()
+  @IsNumber()
+  idApp?: number;
+
 }

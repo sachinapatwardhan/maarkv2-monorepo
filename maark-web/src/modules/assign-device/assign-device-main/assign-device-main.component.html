@@ -107,8 +107,8 @@
               </div> 
             </mat-panel-title>
           </mat-expansion-panel-header>
-          <mat-card-content style="padding: 0px !important;">
-            <mat-card style="background-color: azure;padding-bottom: 15px;">
+          <mat-card-content style="background-color: var(--accent-color);padding-bottom: 5px;">
+            <mat-card >
               <mat-card-content >
                 <mat-form-field appearance="fill" class="w-100">
                   <mat-label>{{entityType}}</mat-label>
@@ -276,7 +276,7 @@
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;" (dblclick)="onRowDoubleClick(row.id)" class="hover-row">
+    <mat-row *matRowDef="let row; columns: displayedColumns;" (click)="toggleRow(row)" class="hover-row">
     </mat-row>
   </mat-table>
 </ng-template>

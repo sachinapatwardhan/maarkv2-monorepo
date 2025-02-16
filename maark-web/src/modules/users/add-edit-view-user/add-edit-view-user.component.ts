@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, model, OnInit, signal } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
-import { CreateUserDto, SelectItemDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
+import { CreateUserDto, SelectItemDto, SingleResponseDto, UpdatePasswordDto, UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormArray, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -31,6 +31,8 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
 
   generalInfoForm!: FormGroup;
   generalInfoDatasource?: UserGeneralInfoDto;
+
+  changePasswordForm!: FormGroup;
   userSettingsForm!: FormGroup;
   datasource!: CreateUserDto;
   genders = GENDER;
@@ -78,15 +80,14 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       this.loadGeneralInfo();
       this.loadUserRoles();
     }
-    console.log('countries: ', this.countriesDatasource);
   }
   loadUserRoles(){
     this.usersService.getOne(this.id).subscribe({
       next: (res) => {
+        console.log('Response:', res);
         if (!res.success) {
           return this.snackbarService.showMessage("error", res.message);
         }
-        console.log('user roles info:', res.data?.result)
         this.selectedUser = res.data?.result;
         this.selectedRoles = res.data?.result?.roles;
       },
@@ -102,7 +103,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         if (!res.success) {
           return this.snackbarService.showMessage("error", res.message);
         }
-        console.log('general info:', res.data?.result)
         this.generalInfoDatasource = res.data?.result;
         this.populateGeneralInfoFromDatasource();
       },
@@ -178,6 +178,18 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       Amount:[0.00, []],
     });
 
+    this.changePasswordForm = this.fb.group({
+      currentPassword: ['', [Validators.required, Validators.minLength(4)]],
+      newPassword: ['', [Validators.required, Validators.minLength(4)]],
+      confirmPassword: ['', [Validators.required]]
+    }, { validators: this.passwordsMatch });
+
+  }
+
+  passwordsMatch(group: FormGroup) {
+    const newPassword = group.get('newPassword')?.value;
+    const confirmPassword = group.get('confirmPassword')?.value;
+    return newPassword === confirmPassword ? null : { notMatching: true };
   }
   getPlatform(){
     return this.generalInfoForm.get('platform')?.value;
@@ -208,7 +220,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       this.statesDatasource = State.getStatesOfCountry(this.selectedCountry?.isoCode);
     }
     
-    console.log('patched general info form:', this.generalInfoForm);
   }
 
   goToNextTab(tabGroup: MatTabGroup): void {
@@ -298,8 +309,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         case this.ACTION_MODE.EDIT:
           await this.updateGeneralInfo(formData); break;
       }  
-    }
-  
+  }
   async createGeneralInfo(formData : FormData){
     this.isLoading = true;
     this.usersService.createGeneralInfo(formData).subscribe(
@@ -353,6 +363,9 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     }
     return true;
   }
+  isLoggedInUser(){
+    return (this.accountService.getUserId()=== this.generalInfoDatasource?.id);
+  }
   
   async cancel() {
     this.location.back();
@@ -384,6 +397,36 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     } catch (error) {
       console.log(error);
     }
+  }
+  async onPasswordFormSubmit(){
+    if (!this.changePasswordForm.valid) {
+      return;
+    }
+    const updatePasswordDto : UpdatePasswordDto = {
+      id: this.id,
+      currentPassword: this.changePasswordForm.value.currentPassword,
+      newPassword: this.changePasswordForm.value.newPassword,
+    };
+    console.log('general info dto:', updatePasswordDto);  
+    this.isLoading = true;
+    this.usersService.updatePassword(updatePasswordDto).subscribe(
+    {
+      next: (res : SingleResponseDto<any>) => {
+        if (!res.success) {
+          this.snackbarService.showMessage("success",res.message);
+          return;
+        }
+        console.log('update password response:', res);
+        this.snackbarService.showMessage("success",'updated Password.');
+      },
+      error: (err) => {
+        console.log('error uploading files',err);
+        this.snackbarService.showMessage("info",'Unable to update User.', );
+      },
+      complete: () => {
+        this.isLoading=false;
+      }
+    });
   }
 
 }

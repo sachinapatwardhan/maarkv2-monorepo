@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, Renderer2 } from '@angular/core';
 import { AuthRefreshTokenDto, LoginRequestDto, LoginResponseDto, QueryRequestDto,  SingleResponseDto, TokensDto } from '@bugz-mono/shared-dtos';
 import { AuthApiService, RolesApiService } from '@bugz-mono/shared-services';
 import { BehaviorSubject, finalize, Observable, of, tap } from 'rxjs';
@@ -6,6 +6,7 @@ import { SnackbarService } from './snackbar.service';
 import { environment } from '@bugz-mono/shared-environments';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -27,9 +28,6 @@ export class AccountsService {
     private readonly themeLinkId = 'app-theme';
     toggleSideNavStream = new BehaviorSubject<boolean>(this.toggleSideNav);
 
-    currentTheme?='';
-    currentThemeStream: BehaviorSubject<string> = new BehaviorSubject('');
-
     currentLogo?='';
     currentLogoStream: BehaviorSubject<string> = new BehaviorSubject('');
     
@@ -39,15 +37,8 @@ export class AccountsService {
         private readonly snackbarService: SnackbarService,
         private authService : AuthApiService,
         private roleService : RolesApiService ) {
-            if(this.currentTheme) {
-                this.setTheme(this.currentTheme);
-            }
-                
     }
-
     init(){
-        this.currentTheme='deeppurple-amber';
-        this.currentThemeStream?.next(this.currentTheme);
         this.accessToken = window.localStorage.getItem('accessToken');
         this.refreshToken = window.localStorage.getItem('refreshToken');
         if (this.accessToken) {
@@ -67,33 +58,21 @@ export class AccountsService {
         }
         return of(null);
     }
-
-    setTheme(themeName?: string): void {
-        if(themeName){
-            window.localStorage.setItem('appTheme', themeName);
-            this.currentThemeStream?.next(themeName);
-        }
-    }
-    getTheme() {
-      return this.currentTheme;
-    }
-
+    
     setToggleSideNav() {
         console.log('toggle value:', this.toggleSideNav);
         this.toggleSideNav = !this.toggleSideNav;
         console.log('changed toggled value:', this.toggleSideNav);
         this.toggleSideNavStream.next(this.toggleSideNav);
     }
-
     hasPermission(permission: string): boolean {
         const currentPermissions = this.permissionsStream.getValue(); // Get the current value of the BehaviorSubject
         return currentPermissions.includes(permission);
     }
-
     async login(dto:LoginRequestDto): Promise<Observable<SingleResponseDto<LoginResponseDto>>>{
         return await this.authService.login(dto);
     }
-    RefreshMemory(){
+  RefreshMemory(){
         try {
             localStorage.removeItem('userName');
             localStorage.removeItem('userId');
@@ -107,9 +86,8 @@ export class AccountsService {
         } catch (error) {
             console.log('refresh memory error:',error);
         }
-    }
-    
-    async resetOnLogin(data:any){
+  }
+  async resetOnLogin(data:any){
         console.log('login response:',data);
         if(!data) return;
         const id = data?.result?.id;
@@ -162,8 +140,8 @@ export class AccountsService {
             window.localStorage.setItem('roles', roles[0]);
             await this.setPermissions();
         }
-    }
-    refreshTokens() {
+  }
+  refreshTokens() {
         const apiUrl= `${environment.apiUrl}/auth`;
         const dto={
             id: this.getUserId(),
@@ -181,9 +159,8 @@ export class AccountsService {
           }),
           finalize(() => (this.isRefreshing = false))
         );
-    }
-    
-    async setPermissions(){
+  }
+  async setPermissions(){
         try {
             const queryOptions : QueryRequestDto={};
             const roleName =window.localStorage.getItem('roles');
@@ -207,18 +184,14 @@ export class AccountsService {
         } catch (error) {
             this.snackbarService.showMessage('error',error as string);
         }
-    }
-
-   
-
-   isAuthenticated(): boolean {
+  }
+  isAuthenticated(): boolean {
     const token = localStorage.getItem('accessToken');
     if (token) {
         return true;
     }
     return false;
-   }
-
+  }
   private isTokenValid(token: string): boolean {
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
@@ -228,25 +201,20 @@ export class AccountsService {
       return false; // Invalid token format
     }
   }
-
-
   getAppLogo(): string | null {
     return `${environment.appImageUrl}`+ localStorage.getItem('appLogo');
   }
-
   logout() {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     this.userStream.next('');
   }
-
   storeToken(accessToken?: string, refreshToken?: string) {
     if(accessToken)
         localStorage.setItem('accessToken', accessToken);
     if(refreshToken)
     localStorage.setItem('refreshToken', refreshToken);
   }
-
   getUserId(): number | null {
     const userIdString = localStorage.getItem('userId');
     if (userIdString) {
@@ -274,17 +242,17 @@ export class AccountsService {
   getAppName(): string|null {
     return localStorage.getItem('appName');
   }
-  getBackColor() {
-    return localStorage.getItem('backColor');
+  getBackColor():string {
+    return localStorage.getItem('backColor')|| 'blue';
   }
-  getForeColor() {
-    return localStorage.getItem('foreColor');
+  getForeColor():string {
+    return localStorage.getItem('foreColor')|| 'black';
   }
   setBackColor(backColor:string) {
     window.localStorage.setItem('backColor', backColor);
   }
   setForeColor(foreColor:string) {
-    return localStorage.setItem('foreColor', foreColor);
+    localStorage.setItem('foreColor', foreColor);
   }
     
   

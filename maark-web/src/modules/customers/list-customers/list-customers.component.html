@@ -46,7 +46,7 @@
             <mat-expansion-panel-header>
               <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;"> 
                 <div style="display: flex; align-items: center;">
-                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                  <mat-icon class="icon-section ">filter_alt</mat-icon>
                   <mat-chip-set>
                     <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
                       {{ chip }}
@@ -56,7 +56,7 @@
                     </mat-chip>
                   </mat-chip-set>
                 </div> 
-                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Customers found.</span>
+                <span ><b>{{dataSourceFilteredLength}}</b> Customers found.</span>
               </mat-panel-title>
             </mat-expansion-panel-header>
             <app-search-customers class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-customers>    
@@ -139,7 +139,7 @@
       <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="Action" class="mobile-display-header">
         {{element.action}}
-        <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element?.id)">edit</mat-icon>
+        <mat-icon  matTooltip="Edit" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element?.id)">edit</mat-icon>
         <!-- <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon> -->
         <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
       </mat-cell>

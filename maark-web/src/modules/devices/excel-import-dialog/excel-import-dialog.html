@@ -44,14 +44,13 @@
     </div>
   </mat-card-content>
   <mat-divider></mat-divider>
-  <mat-card-content class="pt-2 pb-2">
+  <mat-card-content class="pt-2">
         <button mat-flat-button color="primary" (click)="uploadData()" [disabled]="!frmFileUpload.valid || !selectedFile">
           <mat-icon>backup</mat-icon>
           Upload
         </button>&nbsp;
        <button mat-flat-button color="accent" mat-dialog-close>Cancel</button>
   </mat-card-content>
-
   <mat-card-content *ngIf="result" class="pt-2">
     <mat-card>
       <mat-card-content class="title-container">

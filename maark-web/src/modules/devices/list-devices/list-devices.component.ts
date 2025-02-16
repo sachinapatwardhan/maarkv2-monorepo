@@ -159,9 +159,6 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
 
     // this.queryOptions.sortJson ='[{"field":"tblgpsdevice.createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-
-    console.log('filter json:', this.queryOptions.filtersJson);
-    
   }
   async loadData() {
     await this.generateQueryOptions();

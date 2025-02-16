@@ -3,7 +3,7 @@
     <div class="heading">{{ mode.toUpperCase()}} DEVICE INFO </div>
   </div>
   <div headeractions>
-    <button mat-mini-fab (click)="cancel()">
+    <button mat-icon-button (click)="cancel()">
       <mat-icon>arrow_back</mat-icon>
     </button>
   </div>
@@ -101,9 +101,9 @@
         <mat-card-content class="pt-2">
           <div class="row">
             <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px">
-              <button mat-flat-button color="primary" style="margin-right: 8px;" [disabled]="!frmDevice.valid" (click)="onSubmit()">Save</button>
-              <button mat-flat-button color="accent" style="margin-right: 8px;" (click)="onReset()">Reset</button>
-              <button mat-flat-button color="warn" (click)="cancel()">Back</button>
+              <button mat-flat-button  style="margin-right: 8px;" [disabled]="!frmDevice.valid" (click)="onSubmit()">Save</button>
+              <button mat-flat-button  style="margin-right: 8px;" (click)="onReset()">Reset</button>
+              <button mat-flat-button (click)="cancel()">Back</button>
             </div>
           </div>
         </mat-card-content>

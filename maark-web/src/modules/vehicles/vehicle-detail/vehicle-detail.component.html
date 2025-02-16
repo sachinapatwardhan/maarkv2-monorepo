@@ -1,6 +1,6 @@
 <mat-card-content>
   <div class="row" style="display: flex; justify-content: flex-end;">
-    <button mat-mini-fab (click)="addNewVehicle()">
+    <button mat-icon-button (click)="addNewVehicle()">
       <mat-icon class="image-icon">add</mat-icon>
     </button>
   </div>
@@ -62,7 +62,7 @@
           </div>
         </div>
         <mat-action-row>
-          <button mat-mini-fab  (click)="onSubmit()" [disabled]="!frmVehicleInfo.valid">
+          <button mat-icon-button  (click)="onSubmit()" [disabled]="!frmVehicleInfo.valid">
             <mat-icon>save</mat-icon>
           </button>
           

@@ -17,8 +17,17 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <div color="accent">	  
+      <div>	  
            <img class="logosize" [src]="logoUrl">
+      </div>
+      <div>
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-select [(ngModel)]="selectedUser" [ngModelOptions]="{standalone: true}" (selectionChange)="onUserSelectionChange($event)">
+            <mat-option *ngFor="let item of selectedLogins" [value]="item" appearance="fill">
+              {{ item.username }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
       <!-- <div class="loginpad w-100">
         <div class="heading-login">Login</div>
@@ -76,7 +85,7 @@
       </mat-card-content>
       <mat-card-footer>
         <mat-card-actions align="end" style="font-size: smaller;">
-          <span class="w-100" [ngStyle]="{ 'background-color': backColor, 'color': foreColor, 'font-size': 'smaller','padding':'5px'}">ver: {{appVersion}}</span> 
+          <span class="w-100" >ver: {{appVersion}}</span> 
         </mat-card-actions>
       </mat-card-footer>
     </mat-card> 

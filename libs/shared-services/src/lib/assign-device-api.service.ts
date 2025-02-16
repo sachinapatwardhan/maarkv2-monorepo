@@ -67,7 +67,9 @@ export class AssignDeviceApiService {
         })
       );
     }
-    
+    uploadAssignDevicesToDistributor(formData: FormData){
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/upload-assigned-distributor`, formData)
+    }
   //#endregion
 
   //#region AGENT RETAILERS

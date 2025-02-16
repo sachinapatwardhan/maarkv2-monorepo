@@ -290,7 +290,6 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
     }
     this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchEntityStatus,searchAppJson,searchTypeJson, searchTelCompanyJson,searchDeviceJson, searchImeiJson)}]`;
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    console.log('filter json:', this.queryOptions.filtersJson);
     
   }
   getEntityFilterExpression(status :string, entityType: ASSIGN_DEVICE_TYPE) : string{

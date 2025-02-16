@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Logger, Post, Query, UploadedFiles, UseGuards, UseInterceptors,  } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto, UserInfoDto, UserGeneralInfoDto,  } from '@bugz-mono/shared-dtos';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, UserInfoDto, UserGeneralInfoDto, UpdatePasswordDto,  } from '@bugz-mono/shared-dtos';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { multerConfig } from '../../configs/file-upload.config';
@@ -169,6 +169,11 @@ export class UsersController {
       
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post('update-password')
+  async updatePassword(@Body() dto: UpdatePasswordDto, ) : Promise<any>{
+    return await this.usersService.CheckAndUpdatePassword(dto);
+  }
   
 
 }

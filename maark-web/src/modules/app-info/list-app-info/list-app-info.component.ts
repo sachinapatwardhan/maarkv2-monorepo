@@ -161,8 +161,6 @@ export class ListAppInfoComponent extends BaseEntityListComponent<AppInfoSummary
 
     this.queryOptions.sortJson ='[{"field":"deviceCount","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-
-    console.log('filter json:', this.queryOptions.filtersJson);
     
   }
   async loadData() {

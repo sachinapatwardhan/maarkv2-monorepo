@@ -1,6 +1,6 @@
 
 import { Tblcountrymgmt, Tbluserinformation, Tbluserinrole } from '@bugz-mono/shared-database';
-import { CreateUserDto, FilterCriteria, GetByIdDto, LoginRequestDto, SelectItemDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
+import { CreateUserDto, FilterCriteria, GetByIdDto, LoginRequestDto, SelectItemDto, SingleResponseDto, UpdatePasswordDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
 import { BadRequestException, Body, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException,  } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { GenericQueryService } from '../../services/generic-query.service';
@@ -259,7 +259,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       return null;
     }
   }
-  async updatePassword(username: string, newPassword: string): Promise<void> {
+  async updatePassword(username: string, newPassword: string): Promise<boolean> {
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -276,6 +276,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       user.newPassword = hashedPassword;
       await queryRunner.manager.save(Tbluserinformation, user);
       await queryRunner.commitTransaction();
+      return true;
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw new BadRequestException('Failed to update password');
@@ -413,6 +414,30 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       throw error;
     } finally {
       await queryRunner.release();
+    }  
+  }
+  async CheckAndUpdatePassword(dto:UpdatePasswordDto):Promise<any> {
+    let result=false;
+    try { 
+      const user = await this.userRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :userId`, { userId: dto.id })
+      .getOne();
+      if (!user) {
+        return { status:false, message:'User not found'};
+      }
+      if (!(await bcrypt.compare(dto.currentPassword, user.newPassword))) {
+        // throw new NotFoundException('incorrect password');
+        return { status:false, message:'Incorrect Password'};
+      }
+      result= await this.updatePassword(user.email, dto.newPassword);
+      if(result){
+        return { status:true, message:'Password updated'};
+      }
+    } catch (error) {
+      this.logger.error("updateUserInfo=>",error);
+      return { status:false, message:error};
+    } finally {
+      
     }  
   }
   
