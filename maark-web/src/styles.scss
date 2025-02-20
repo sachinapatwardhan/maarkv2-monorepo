@@ -5,6 +5,12 @@
   --mat-expansion-header-collapsed-state-height: 38px;
   --mat-expansion-header-expanded-state-height: 45px;
 }
+[class*="Mui"] {
+  min-height: 37px;
+}
+mat-icon{
+color: var(--primary-color) !important;;
+}
 
 .mat-accent {
   --mdc-circular-progress-active-indicator-color: var(--accent-color) !important;
@@ -19,13 +25,31 @@
   --mat-slider-hover-state-layer-color: rgba(255, 64, 129, 0.05);
   --mat-slider-focus-state-layer-color: rgba(255, 64, 129, 0.2);
 }
-.mat-mdc-button,
-.mat-mdc-raised-button,
-.mat-mdc-fab,
-.mat-mdc-mini-fab {
-  // background-color: var(--primary-color) !important;
-  color: var(--primary-color) !important;
+// .mat-mdc-menu-item{
+//   min-height: 36px !important;
+//   max-height:36px !important;
+// }
+// .mat-mdc-option{
+//   min-height: 36px !important;
+//   max-height:36px !important;
+// }
+
+// .mat-mdc-button,
+// .mat-mdc-raised-button,
+// .mat-mdc-fab,
+// .mat-mdc-mini-fab {
+//   color: var(--primary-color) !important;
+// }
+.mat-checkbox-checked .mat-checkbox-background,
+.mat-checkbox-indeterminate .mat-checkbox-background {
+  background-color: var(--primary-color) !important;
 }
+
+/* Optionally override the border or other elements */
+.mat-checkbox-frame {
+  border-color: var(--primary-color) !important;
+}
+
 .mat-mdc-mini-fab.mat-accent {
   --mdc-fab-small-container-color: var(--accent-color) !important;
   --mat-fab-small-foreground-color: white;
@@ -66,12 +90,22 @@
   --mat-slider-hover-state-layer-color: rgba(255, 64, 129, 0.05);
   --mat-slider-focus-state-layer-color: rgba(255, 64, 129, 0.2);
 }
+.mat-primary {
+  --mat-full-pseudo-checkbox-selected-icon-color: var(--primary-color) !important;
+  --mat-full-pseudo-checkbox-selected-checkmark-color: #fafafa;
+  --mat-full-pseudo-checkbox-unselected-icon-color: rgba(0, 0, 0, 0.54);
+  --mat-full-pseudo-checkbox-disabled-selected-checkmark-color: #fafafa;
+  --mat-full-pseudo-checkbox-disabled-unselected-icon-color: #b0b0b0;
+  --mat-full-pseudo-checkbox-disabled-selected-icon-color: #b0b0b0;
+  --mat-minimal-pseudo-checkbox-selected-checkmark-color:var(--primary-color) !important;
+  --mat-minimal-pseudo-checkbox-disabled-selected-checkmark-color: #b0b0b0;
+}
 .hover-row {
   transition: background-color 0.3s ease;
 }
-// .hover-row:hover {
-//   background-color: var(--primary-color) !important; /* Light cyan background color */
-// }
+.hover-row:hover {
+  background-color: lightgoldenrodyellow !important; /* Light cyan background color */
+}
 .container-parent {
   display: flex;
   flex-direction: column;
@@ -150,13 +184,27 @@ mat-card-header {
 mat-paginator {
   display: flex;
   justify-content: center;
-} 
+}
+
+.id-column {
+  width: 15px; /* Set a fixed width for the first column */
+  max-width: 20px; /* Prevent it from stretching */
+  overflow: hidden; /* Hide overflow content */
+  text-overflow: ellipsis; /* Add ellipsis for overflow text */
+  white-space: nowrap; /* Prevent text from wrapping */
+}
+
 .fixed-column {
   width: 80px; /* Set a fixed width for the first column */
   max-width: 80px; /* Prevent it from stretching */
   overflow: hidden; /* Hide overflow content */
   text-overflow: ellipsis; /* Add ellipsis for overflow text */
   white-space: nowrap; /* Prevent text from wrapping */
+}
+
+.date-column{
+  width: 125px; /* Set a fixed width for the first column */
+  max-width: 125px; /* Prevent it from stretching */
 }
 .flex-justify{
   display: flex;
@@ -193,17 +241,28 @@ mat-checkbox {
     color: yellow;
 }
 .grid-icon-edit{
-   color: green;
+   color: green !important;
 }
 .grid-icon-view{
   color: blue;
 }
 .grid-icon-delete{
-    color: red;
+    color: red !important;
+}
+.gray-icon{
+  color: lightgray !important;
 }
 .example-spacer {
   flex: 1 1 auto;
 }
+
+.unauthorized-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* Full viewport height */
+}
+
 ::-webkit-scrollbar {
   width: 8px; /* Adjust width for vertical scrollbar */
   height: 8px; /* Adjust height for horizontal scrollbar */

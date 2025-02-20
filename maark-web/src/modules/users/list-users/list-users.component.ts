@@ -138,6 +138,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   }
   
   async loadData() {
+    if(this.showContent===false) return;
     await this.generateQueryOptions();
     // console.log('JSON:',this.queryOptions)
     this.usersService.getAll(this.queryOptions).subscribe({
@@ -169,7 +170,10 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
       case ACTION_MODE.ADD: this.router.navigate([`../${mode}`], { relativeTo: this.route }); break;
-      case ACTION_MODE.EDIT: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
+      case ACTION_MODE.EDIT:
+        this.router.navigate(['pages/users/edit-user'], { queryParams: { id : id } });
+        //  this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); 
+        break;
       case ACTION_MODE.VIEW: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
       case ACTION_MODE.DELETE: break;
     }

@@ -42,7 +42,7 @@ export class AddEditViewSimDetailComponent  extends BaseEntityComponent implemen
     super(activatedRoute,accountService);
   }
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.initForms();
     this.getAllCompanies();
     this.getAllStatuses();

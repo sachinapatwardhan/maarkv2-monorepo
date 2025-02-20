@@ -1,0 +1,15 @@
+<div class="unauthorized-container">
+  <mat-card> 
+    <mat-card-content>
+      <mat-card-title style="color: var(--pri);" >Unauthorized access</mat-card-title>
+      <mat-divider></mat-divider>
+      <mat-card-content>
+        <p>You do not have permission to access this page.</p>
+      </mat-card-content>
+    </mat-card-content>
+    <div class="flex-justify w-100">
+      <button mat-raised-button (click)="goToLogin();"><mat-icon>login</mat-icon>Login</button>
+      <button mat-flat-button (click)="goBack();"><mat-icon>backspace</mat-icon>Back</button>
+    </div>
+  </mat-card>
+</div>

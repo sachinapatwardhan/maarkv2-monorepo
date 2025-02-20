@@ -1,52 +1,8 @@
-.message {
-  font-size: 16px;
-  color: #676767;
-  font-weight: 400;
-  text-align: left;
-  margin: 0 0 15px 0;
-}
-
-.messagetitle {
-  font-size: 16px;
-  color: #333333;
-  font-weight: 600;
-  text-align: left;
-  margin: 0 0 15px 0;
-  border-bottom: 1px solid #ececec;
-  padding-bottom: 10px;
-}
-
-.messagecode {
-  font-size: 14px;
-  color: #12406f;
-  font-weight: 600;
-  text-align: left;
-  margin: 0 0 2px 0;
-}
-
-mat-card {
-  border-radius: 10px;
-  padding: 30px;
-}
-
-.mainheading {
-  font-size: 15px;
-  font-weight: 500;
-  color: #333333;
-  text-align: left;
-  margin: 10px 0;
-}
-
-.okbutton {
-  border-radius: 5px;
-  margin: 15px;
-  background-color: #12406f;
-  color: #ffffff;
-  padding: 10px;
-  width: 20%;
-}
-
-.nobutton {
-  color: red;
-  background: none;
+.message-container {
+  min-height: 100px; /* Ensures a minimum height */
+  display: flex;
+  justify-content: center; /* Centers text horizontally */
+  align-items: center; /* Centers text vertically */
+  text-align: center; /* Ensures multiline text is centered */
+  padding: 10px; /* Adds some spacing inside */
 }

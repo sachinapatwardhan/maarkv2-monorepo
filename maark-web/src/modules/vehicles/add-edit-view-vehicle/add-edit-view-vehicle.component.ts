@@ -6,7 +6,7 @@ import { FormBuilder,  FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
 import { CountryApiService, GPSDevicesApiService, SimDetailsApiService, TelCompanyApiService,  } from "@bugz-mono/shared-services";
 import { ACTION_MODE, } from "../../../shared/common.enum";
-import { Location } from '@angular/common'
+import { Location } from '@angular/common';
 import { CommonService } from "../../../services/common.service";
 import { SnackbarService } from "../../../services/snackbar.service";
 import { MatSelectChange } from "@angular/material/select";
@@ -46,7 +46,7 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
     super(activatedRoute,accountService);
   }
 
-  ngOnInit(): void {
+ override  ngOnInit(): void {
     this.initForms();
     this.getAllCountries();
     this.getAllCompanies();
@@ -126,7 +126,6 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
       }
     });
   }
-
   async initForms(){
     this.frmDevice = this.fb.group({
       id: ['',],
@@ -204,7 +203,6 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
       }
     }
   }
-
   async createDevice(deviceDto : AddEditDeviceDto){
     console.log('DTO:',deviceDto);
     this.devicesService.createDevice(deviceDto).subscribe(
@@ -241,11 +239,9 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
       }
     });
   }
-  
   async cancel() {
     await this.location.back();
   }
-  
   async onReset(){
     await this.LoadData();
   }

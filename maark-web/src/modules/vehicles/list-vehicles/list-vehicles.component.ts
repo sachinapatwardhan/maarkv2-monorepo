@@ -14,6 +14,7 @@ import { MatSidenav } from '@angular/material/sidenav';
 import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { SearchVehicleModel } from '../../../models/search/search-vehicle.model';
 import { Tblvehicle } from '@bugz-mono/shared-database';
+import { Location } from '@angular/common'
 
 @Component({
   selector: 'app-list-vehicles',
@@ -36,6 +37,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   deviceDetails:any;
   constructor(
     breakpointObserver: BreakpointObserver,
+    private location: Location,
     private readonly commonServie: CommonService,
     private readonly vehicleService: VehiclesApiService,
     private router: Router,
@@ -48,6 +50,9 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   }
   override ngOnInit(): void {
     super.ngOnInit();
+    this.route.queryParams.subscribe(params => {
+      this.filter.email = params['email'];
+    });
     this.showContent= this.hasPermission('VEHICLES.LISTING');
     this.addFlag= this.hasPermission('VEHICLES.CREATE');
     this.editFlag= this.hasPermission('VEHICLES.UPDATE');
@@ -84,7 +89,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   getVehicleTypeIcon(type:string): string{
     return this.commonServie.getVehicleTypeIcon(type);
   }
-  
   getIsOnlineIcon(type:any): string{
     switch(type){
       case 0: return 'cancel'; break;
@@ -92,7 +96,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     }
     return 'error';
   }
-
   async onFilterChangeTriggered(updateFilter:SearchVehicleModel){
     if(updateFilter.close){
       this.panel?.toggle();
@@ -170,6 +173,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     
   }
   async loadData() {
+    if(this.showContent===false) return;
     await this.generateQueryOptions();
     await this.generateDescription();
     
@@ -234,6 +238,9 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   toggleDrawer(status: boolean): void {
       this.showDetails=status;
       this.drawer.toggle();
+  }
+  async gpBack() {
+    await this.location.back();
   }
  
 }

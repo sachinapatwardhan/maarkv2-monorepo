@@ -1,4 +1,4 @@
-export enum ACTION_MODE {
+  export enum ACTION_MODE {
     NONE='none',
     ADD = 'add',
     EDIT = 'edit',
@@ -6,6 +6,12 @@ export enum ACTION_MODE {
     LIST='list',
     DELETE='delete'
   }
+  export enum USER_ROLE {
+    NONE='none',
+    SUPER_ADMIN = 'Super Admin',
+    ADMIN = 'Admin',
+  }
+  
 
   export enum DISPLAY_MODE {
     LIST_VIEW=1,

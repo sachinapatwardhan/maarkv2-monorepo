@@ -49,7 +49,7 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
 
 
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.telCompanyTypes= this.commonService.getTelCompanyTypes();
     this.initForms();
     if(this.id){
@@ -123,6 +123,7 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
       }
       this.dialogService.confirm({
         title: 'Confirm',
+        titleIcon:'warning',
         message: `Are you sure to save changes?`,
         confirmText: 'Yes',
         cancelText: 'Cancel'
@@ -202,7 +203,6 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
     // Perform any additional logic here
   }
   onSubscriptionChange(event: MatSelectChange): void {
-    console.log('on subscription change: ', event);
     this.selectedFlexiroamSubscription = event.value;
     this.telCompanyForm.patchValue({
       subscriptionPackage : this.selectedFlexiroamSubscription?.id,

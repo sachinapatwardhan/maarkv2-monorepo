@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { GenericQueryService } from "../../services/generic-query.service";
 import { Tbldeviceagentretailer, Tblgpsdevice, Tbluserinformation } from "@bugz-mono/shared-database";
-import {  AssignDeviceDto, UploadDeviceDistributorDto, UploadDeviceSalesAgentDto, UploadResponseResultDto,  } from "@bugz-mono/shared-dtos";
+import {  AssignDeviceDto, UploadDeviceAgentRetailerDto, UploadDeviceDistributorDto, UploadDeviceSalesAgentDto, UploadResponseResultDto,  } from "@bugz-mono/shared-dtos";
 import { DataSource, In, QueryRunner, Repository, } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FilterCriteria,} from "@bugz-mono/shared-dtos";
@@ -98,11 +98,14 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
       return this.updateAssignSalesAgentData(deviceSalesAgents);
   }
   private async updateAssignSalesAgentData(data: UploadDeviceSalesAgentDto[]): Promise<UploadResponseResultDto> {
+    const errors: { imei?: string; email?: string; error?: string }[] = [];
+    let successCount=0;
+    const updateDevices: Tblgpsdevice[] = [];
+    const updateDeviceAgentRetailer: Tbldeviceagentretailer[] = [];
+    const insertDeviceAgentRetailer: Tbldeviceagentretailer[] = [];
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
-    const errors: { imei?: string; email?: string; error?: string }[] = [];
-    const validDevices: Tblgpsdevice[] = [];
     try {
       const appExists= await queryRunner.manager.findOne(Tblgpsdevice, { where: { id : data[0].idApp } });
       if (!appExists) {
@@ -121,24 +124,42 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
           errors.push({ imei : row.imei, email : row.email, error: `Device does not exist or not belonging to ${appExists?.appName}`}); continue;
         }
         if(userExists && deviceExists){
-          this.logger.error(`${row.email} => (${userExists.email} ${userExists.idApp}`);
           deviceExists.idSalesAgent = userExists.id;
-          validDevices.push(deviceExists);
+          updateDevices.push(deviceExists);
+          const agentRetailerExists = await queryRunner.manager.findOne(Tbldeviceagentretailer, { where: { deviceId: deviceExists.deviceId} });
+          if(agentRetailerExists){
+            agentRetailerExists.agentId = userExists.id;
+            updateDeviceAgentRetailer.push(agentRetailerExists);
+          }
+          else
+          {
+            const newRecord = queryRunner.manager.create(Tbldeviceagentretailer, { deviceId: deviceExists.deviceId, agentId: userExists.id, createdDatetime: new Date(), });
+            insertDeviceAgentRetailer.push(newRecord);
+          }
         }
       }
-      if (validDevices.length > 0) {
-        await Promise.all( validDevices.map(({ deviceId, idSalesAgent }) => queryRunner.manager.update(Tblgpsdevice,{ deviceId },{ idSalesAgent })));
-        await queryRunner.commitTransaction();  
+      if (updateDevices.length > 0) {
+        const updatedDevices= await Promise.all( updateDevices.map(({ deviceId, idSalesAgent }) => queryRunner.manager.update(Tblgpsdevice,{ deviceId },{ idSalesAgent })));
+        successCount = updatedDevices.length;
       }
+      if (updateDeviceAgentRetailer.length > 0) {
+        const updatedAgentRetailer = await queryRunner.manager.save<Tbldeviceagentretailer>(updateDeviceAgentRetailer);
+        successCount += updatedAgentRetailer.length;
+      }
+      if(insertDeviceAgentRetailer.length>0){
+        const insertedAgentRetailer = await queryRunner.manager.save<Tbldeviceagentretailer>(insertDeviceAgentRetailer);
+        successCount += insertedAgentRetailer.length;
+      }
+      await queryRunner.commitTransaction(); 
+
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw new Error('Failed to import data: ' + error.message);
     } finally {
       await queryRunner.release();
     }
-
     return {
-      success: validDevices.length,
+      success: successCount,
       failed: errors.length,
       errors,
     };
@@ -253,6 +274,7 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
       const errors: { deviceId?: string; error?: string }[] = [];
       const updateRecords: Tbldeviceagentretailer[] = [];
       const insertRecords: Tbldeviceagentretailer[] = [];
+      let successCount=0;
       try {
         const appExists= await queryRunner.manager.findOne(Tblgpsdevice, { where: { id : data[0].idApp } });
         if (!appExists) {
@@ -291,10 +313,11 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
         
         if (updateRecords.length > 0) {
           const updateResult = await queryRunner.manager.save<Tbldeviceagentretailer>(updateRecords);
-          // await Promise.all( updateRecords.map(({ deviceId, idDistributor }) => queryRunner.manager.update(Tbldeviceagentretailer,{ deviceId },{ idDistributor })));
+          successCount= updateResult.length;
         }
         if(insertRecords.length>0){
           const insertResult = await queryRunner.manager.save<Tbldeviceagentretailer>(insertRecords);
+          successCount += insertResult.length;
         }
 
         await queryRunner.commitTransaction();  
@@ -306,7 +329,7 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
       }
   
       return {
-        success: updateRecords.length + insertRecords.length,
+        success: successCount,
         failed: errors.length,
         errors,
       };
@@ -391,6 +414,92 @@ export class AssignService extends GenericQueryService<Tblgpsdevice>{
         this.logger.error("generateExcelFile=>",error);
         throw new Error('Failed to generate Excel file');
       }
+    }
+    async importAssignAgentRetailerExcelFile(file: Express.Multer.File,idApp:number,agentId:number, retailerId:number): Promise<UploadResponseResultDto> {
+      const excelColumns = ['DeviceID'];  
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+        const sheetName = workbook.SheetNames[0];
+        const data: any[] = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+        if (data.length === 0) {
+          throw new Error('The Excel file is empty');
+        }
+        const headers = data[0] as string[];
+        const missingColumns = excelColumns.filter((col) => !headers.includes(col));
+        if (missingColumns.length > 0) {
+          throw new Error(`The uploaded file is missing the following required columns: ${missingColumns.join(', ')}`,);
+        }
+        const dataWithoutHeaders = data.slice(1);
+        
+        const deviceAgentRetailers : UploadDeviceAgentRetailerDto[] = dataWithoutHeaders.map((row) => ({
+          deviceId: row[0].toString(),
+          idApp: idApp,
+          agentId: agentId,
+          retailerId: retailerId
+        }));
+        if (deviceAgentRetailers.length === 0) {
+          throw new Error('No data found to import.');
+        }
+        return this.updateAssignAgentRetailerData(deviceAgentRetailers);
+    }
+    private async updateAssignAgentRetailerData(data: UploadDeviceAgentRetailerDto[]): Promise<UploadResponseResultDto> {
+      const errors: { deviceId?: string; error?: string }[] = [];
+      const updateRecords: Tbldeviceagentretailer[] = [];
+      let successCount=0;
+      
+      const queryRunner = this.dataSource.createQueryRunner();
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+      try {
+        const appExists= await queryRunner.manager.findOne(Tblgpsdevice, { where: { id : data[0].idApp } });
+        if (!appExists) {
+          return { success: 0, failed: 0, errors:['Invalid App.'], };
+        }
+        for (const row of data) {
+          if (!row.deviceId ) {
+            errors.push({ deviceId: row.deviceId, error: 'Invalid input data'}); continue;
+          }
+          const agentExists = await queryRunner.manager.findOne(Tbluserinformation, { where: { id: row.agentId, idApp: row.idApp } });
+          const retailerExists = await queryRunner.manager.findOne(Tbluserinformation, { where: { id: row.retailerId, idApp: row.idApp } });
+          const deviceExists = await queryRunner.manager.findOne(Tblgpsdevice, { where: { deviceId : row.deviceId, idApp: row.idApp } });
+          if (!agentExists) {
+            errors.push({ deviceId : row.deviceId, error: `Agent does not exist or not belonging to ${appExists?.appName}`}); continue;
+          }
+          if (!retailerExists) {
+            errors.push({ deviceId : row.deviceId, error: `Retailer does not exist or not belonging to ${appExists?.appName}`}); continue;
+          }
+          if (!deviceExists) {
+            errors.push({ deviceId : row.deviceId, error: `Device does not exist or not belonging to ${appExists?.appName}`}); continue;
+          }
+          if(agentExists && retailerExists && deviceExists){
+            const recordExists = await queryRunner.manager.findOne(Tbldeviceagentretailer, { where: { deviceId: row.deviceId, agentId: row.agentId  } });
+            if(recordExists){
+              recordExists.retailerId = row.retailerId;
+              updateRecords.push(deviceExists);
+            }
+            else
+            {
+              errors.push({ deviceId : row.deviceId, error: `Agent does not match`}); continue;
+            }
+          }
+        }
+        if (updateRecords.length > 0) {
+          const updateResult = await queryRunner.manager.save<Tbldeviceagentretailer>(updateRecords);
+          successCount= updateResult.length;
+        }
+        await queryRunner.commitTransaction();  
+
+      } catch (error) {
+        await queryRunner.rollbackTransaction();
+        throw new Error('Failed to import data: ' + error.message);
+      } finally {
+        await queryRunner.release();
+      }
+  
+      return {
+        success: successCount,
+        failed: errors.length,
+        errors,
+      };
     }
   //#endregion
   

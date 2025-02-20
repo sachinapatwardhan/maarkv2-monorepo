@@ -2,13 +2,8 @@
   <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
   <p *ngIf="isLoading"></p> 
 </div>
-<div *ngIf="showContent===false" class="unauthorized">
-  <mat-card> 
-    <mat-card-content>
-      <mat-card-title>Unauthorized access</mat-card-title>
-    </mat-card-content>
-  </mat-card>
-</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
+
 <div *ngIf="showContent===true" >
   <mat-card class="container-parent" style="padding:0px !important;">
     <app-custom-header >

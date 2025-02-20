@@ -101,7 +101,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
         console.log('agent retailer listing permission:',this.hasPermission('ASSIGN-ANGENT-RETAILER.LISTING'));
         this.showContent= this.hasPermission('ASSIGN-ANGENT-RETAILER.LISTING');
         console.log('agent retailer listing permission:', this.showContent);
-        this.displayedColumns=['id','deviceInfo','simDetail.serialNum','appName','country.country','createdDate','agent-retailer','select'];
+        this.displayedColumns=['id','deviceInfo','agent-1','agent-2','appName','createdDate','agent-retailer','select'];
         this.entityType= ASSIGN_DEVICE_TYPE.AGENT_RETAILER; 
         this.setAgentRetailersAsEntitySource();
         break;  
@@ -335,6 +335,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
+        console.log('devices response:', res);
         return this.reapplyDataSource(res);
       },
       error: (err) => {
@@ -495,7 +496,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
     async downloadAssignedDevicesToAgentRetailer(){
       this.generateQueryOptions();
       this.isLoading = true;
-      this.assignService.downloadAssignedDevicesToAgentRetailers(this.queryOptions).subscribe({
+      this.assignService.downloadAssignedDevicesToAgentRetailer(this.queryOptions).subscribe({
         next: (blob) => {
           this.isLoading=false;
           this.cdr.detectChanges();
@@ -516,6 +517,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       });
     }
   // #endregion
+  
   //#region DOWNLOAD EXCEL TEMPLATE
     async downloadExcelTemplate() {
       switch(this.entityType){
@@ -526,7 +528,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
           await this.downloadAssignDevicesToDistributorTemplate();
           break;
         case ASSIGN_DEVICE_TYPE.AGENT_RETAILER:
-          await this.downloadAssignedDevicesToAgentRetailer();
+          await this.downloadAssignDevicesToAgentRetailerTemplate();
           break;
       }
     }
@@ -576,7 +578,29 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
         }  
       });
     }
-
+    async downloadAssignDevicesToAgentRetailerTemplate(){
+      this.generateQueryOptions();
+      this.isLoading = true;
+      this.assignService.downloadAssignDevicesToAgentRetailerTemplate().subscribe({
+        next: (blob) => {
+          this.isLoading=false;
+          this.cdr.detectChanges();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'DevicesAgentRetailer_Template.xlsx';
+          a.click();
+          window.URL.revokeObjectURL(url);
+        },
+        error: (err) => {
+          this.snackbarService.showMessage('error',"Failure",err.message);
+          this.isLoading=false;
+        },
+        complete: () => {
+        this.isLoading=false;
+        }  
+      });
+    }
   //#endregion
 
 

@@ -38,21 +38,19 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private formBuilder: FormBuilder,
-    private httpClient: HttpClient,
     private authService : AuthApiService,
     private appInfoService : AppInfoApiService,
     private readonly snackbarService: SnackbarService,
     private accountsService: AccountsService,
     private cdr: ChangeDetectorRef,
     private themeService: ThemeService,
-    @Inject(DOCUMENT) private document: Document,
-    private renderer: Renderer2
   ) {
     
     super(activatedRoute,accountsService)
   }
 
-  ngOnInit(): void {
+  override ngOnInit(): void {
+    super.ngOnInit();
     this.initAppLoginSelect();
     this.initAppInfo();
     this.initLoginForm();
@@ -163,7 +161,6 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   }
 
   async onAppSelectionChange(event: MatSelectChange): Promise<void> {
-      console.log('on subscription change: ', event);
       this.selectedApp = event.value;
       this.logoUrl= `${environment.appImageUrl}${this.selectedApp?.WebAppLoginLogo}`;
       if(this.selectedApp?.backColor){
@@ -172,6 +169,7 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
       if(this.selectedApp?.foreColor){
         this.accountService.setForeColor(this.selectedApp?.foreColor);
       }
+      this.themeService.loadSavedTheme();
       this.resetAppColors();
       this.frmLogin.patchValue({
         appId: this.selectedApp?.id,
@@ -180,7 +178,6 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
       this.cdr.markForCheck(); 
   }
   async onUserSelectionChange(event: MatSelectChange): Promise<void> {
-    console.log('on subscription change: ', event);
     this.selectedUser = event.value;
     this.frmLogin.patchValue({
       username: this.selectedUser?.username,

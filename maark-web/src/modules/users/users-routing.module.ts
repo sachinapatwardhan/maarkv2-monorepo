@@ -10,9 +10,14 @@ const routes: Routes = [
     path: '', component: UsersComponent,
     children: [
       { path: 'list', component: ListUsersComponent },
-      { path: 'add', component: AddEditViewUserComponent },
-      { path: 'edit/:id', component: AddEditViewUserComponent, },
-      { path: 'view/:id', component: AddEditViewUserComponent,  },
+      { path: 'add-user', component: AddEditViewUserComponent },
+      { path: 'add-customer', component: AddEditViewUserComponent },
+      { path: 'edit-user', component: AddEditViewUserComponent, },
+      { path: 'edit-customer', component: AddEditViewUserComponent, },
+      { path: 'change-password', component: AddEditViewUserComponent, },
+      { path: 'reset-password', component: AddEditViewUserComponent, },
+      { path: 'view', component: AddEditViewUserComponent,  },
+      { path: 'profile', component: AddEditViewUserComponent,  },
     ]
   }
 ];

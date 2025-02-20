@@ -180,6 +180,50 @@ export class AssignController {
       res.setHeader('Content-Disposition', `attachment; filename=gpsDevices.xlsx`);
       stream.pipe(res);
     }
+    @UseGuards(JwtAuthGuard)
+    @Get('download-assign-agent-retailer-template')
+    async generateAssignAgentRetailerExcelTemplate(@Res() res: Response,){
+      const excelColumns = ['DeviceID'];
+      const worksheet = XLSX.utils.aoa_to_sheet([excelColumns]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'DevicesAgentRetailer_Template');
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="DevicesAgentRetailer_Template.xlsx"');
+      res.send(excelBuffer);
+    }
+    @UseGuards(JwtAuthGuard)
+    @Post('upload-assigned-agent-retailer')
+    @UseInterceptors(FileInterceptor('file'))
+    async importAssignAgentRetailerExcelFile(@Request() req: any, @UploadedFile() file: Express.Multer.File,
+    @Body('idApp') idApp: number,@Body('agentId') agentId: number,@Body('retailerId') retailerId: number,  ): Promise<SingleResponseDto<any>> {
+      try {
+        this.logger.error(`request made by user: ${req.user.username}`); 
+        if (!file) {
+          throw new BadRequestException('File is required.');
+        }
+        const result =await this.assignService.importAssignAgentRetailerExcelFile(file,idApp,agentId, retailerId); 
+        if(!result){
+          return {
+            success: false,
+            message: 'error uploading data',
+          };
+        }
+        return {
+          success: true,
+          message: 'completed data upload',
+          data:{ result : result}
+        }
+              
+      } catch (error) {
+        console.log(JSON.stringify(error));
+        this.logger.error("uploadFile=>", error);
+        return {
+          success: false,
+          message: `upload failed. ${error.message}`,
+        };
+      }
+    }
   //#endregion
 
   

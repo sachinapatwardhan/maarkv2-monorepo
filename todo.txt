@@ -1,12 +1,46 @@
-replace mat-mini-fab class on button with 
-class mat-icon-button
+dhaval.bhanderi@bugzstudio.com
+
+
+now starting to check entire flow
+1 create a new company for testing entire flow 'MAARKV2 - TEST-COMPANY'
+2. create users with roles Admin, SalesAgent, Distributor & Retailer in the same company
+3. Upload some device to the Tracker
+4. Assign SalesAgent to those devices
+5. Assign Distributors to those devices
+6. Assign AgentRetailer to those devices
+7. Login as admin to find all devices
+8. Login as SalesAgent to find devices assigned to self
+9. Login as Distributor to find devices assigned to self
+10. Login as Retailer to find devices assigned to self
+
+
+11. Create a new module to assign Retailers to a SalesAgent
+12. add filters for idApp to getSalesAgents(), getDistributors(), getRetailers(),
+13. getRetailers() will have two filters a) idApp. b) SalesAgentId
 
 
 
 
+Roles specific scope
+Admin : all devices, licences, SIMs and users (customers, agents, distributors, retailers)  of the App
+Agent: all devices, licences, SIMs and users (customers & retailers) assigned to him.
+Distributor:  all devices, licences, SIMs and users (customers) assigned to him.
+Retailer: all devices, licences, SIMs and users (customers) assigned to him.
 
 
-Assign Device to Agents
-1. Download Tempalte
-2. Download ExcelReport
-3. Upload Excel file
+
+Hi Ian
+Good Morning!!
+
+*Show-devices* => done
+*Edit*=> done
+as we are routing to users module...created various routes for the same
+now profile ..is added route.. as well
+*reset-password*=> UI done
+will check how code works in previous app and test
+reset-password=> UI done
+will check how code works in previous app and test
+*Vehicle UI* => add/edit to be made similar to other CRUDs
+
+today, I will look how these operations are performed in existing code and will implement at my place
+along with well documented use cases

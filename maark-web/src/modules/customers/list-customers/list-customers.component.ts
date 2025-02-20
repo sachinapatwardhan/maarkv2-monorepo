@@ -1,19 +1,22 @@
 import { Component,  OnInit,  ViewChild, } from '@angular/core';
-import { CustomersApiService, } from '@bugz-mono/shared-services';
+import { AppInfoApiService, CustomersApiService, UsersApiService, } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
+import { ACTION_MODE, DISPLAY_MODE, USER_ROLE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
-import { CustomerInfoDto, QueryRequestDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { SnackbarService } from '../../../services/snackbar.service';
 import { AccountsService } from '../../../services/account.service';
 import { CommonService } from '../../../services/common.service';
 import { MatSidenav } from '@angular/material/sidenav';
-import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { SearchCustomerModel } from '../../../models/search/search-customer.model';
-import { Tblvehicle } from '@bugz-mono/shared-database';
+import { MatDialog } from '@angular/material/dialog';
+import { ManagePasswordDialogComponent } from '../../../shared/manage-password-dialog/manage-password-dialog.component';
+import { ConfirmationDialogComponent } from '../../../shared/confirmation-dialog/confirmation-dialog';
+import { title } from 'process';
+
 
 @Component({
   selector: 'app-list-customers',
@@ -32,17 +35,19 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
   filter: SearchCustomerModel= new SearchCustomerModel();
   filterDescription:string[]=[];
   queryOptions : QueryRequestDto={};
-  selectedVehicle?: Tblvehicle;
+  selectedCustomer?: any;
   deviceDetails:any;
   constructor(
     breakpointObserver: BreakpointObserver,
     private readonly commonService: CommonService,
     private readonly customerService: CustomersApiService,
+    private readonly appInfoService: AppInfoApiService,
+    private readonly userService: UsersApiService,
     private router: Router,
     private route: ActivatedRoute,
     accountService: AccountsService,
     private snackbarService : SnackbarService,
-    private dialogService: SharedDialogService
+    private dialog: MatDialog
   ){
     super(breakpointObserver,accountService);
   }
@@ -54,13 +59,10 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.editFlag= this.hasPermission('CUSTOMERS.UPDATE');
     this.deleteFlag= this.hasPermission('CUSTOMERS.DELETE');
 
-    this.displayedColumns=['id','profileName','email','phone','country','vehicleCount','appName','lastLogin','action'];
+    this.displayedColumns=['id','profileName','email','country','vehicleCount','appName','lastLogin','action'];
     this.loadData();
     
   }
-
-  
-
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
       this.setDisplayMode(DISPLAY_MODE.CARD_VIEW);
@@ -74,7 +76,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
   getVehicleTypeIcon(type:string): string{
     return this.commonService.getVehicleTypeIcon(type);
   }
-
   getCountryFlagByName(countryName?:string){
     return this.commonService.getCountryFlagByName(countryName);
   }
@@ -87,13 +88,11 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.setPagination(1,this.pageSize);
     this.loadData();
   }
-  
   async onDataSaveTriggered(row:any){
     this.paginator.firstPage();
     this.setPagination(1,this.pageSize);
     this.loadData();
   }
-
   removeFilter(chip: string): void {
     const index = this.filterDescription.indexOf(chip);
     if (index >= 0) {
@@ -111,7 +110,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
       this.loadData();
     }
   }
-
   async generateDescription(){
     this.filterDescription=[];
     if(this.filter.profileName && this.filter.profileName.length>0 ){
@@ -131,7 +129,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     }
     return; 
   }
-
   async generateQueryOptions(){
     if(!this.filter){
       return;
@@ -142,7 +139,9 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     let searchCountryJson='';
     let searchAppJson='';
     // const searchRoleJson=`{"field":"roles.id","operator":"eq","value":"3","combine":"and"}`;
-    searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    if(this.accountService.getRoleName()!==USER_ROLE.SUPER_ADMIN){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    }
     if(this.filter.profileName && this.filter.profileName.length>0){
       searchNameJson =`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonService.combineAndOr(this.filter.andProfileName)}"}`;
     }
@@ -155,9 +154,9 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     if(this.filter.country && this.filter.country.length>0){
       searchCountryJson =`{"field":"country","operator":"in","value":"${this.filter.country}","combine":"${this.commonService.combineAndOr(this.filter.andCountry)}"}`;
     }
-    // if(this.filter.app && this.filter.app.length>0){
-    //   searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
-    // }
+    if(this.filter.app && this.filter.app.length>0){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
+    }
     this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(searchNameJson, searchEmailJson,searchPhoneJson,searchCountryJson, searchAppJson)}]`;
 
     // this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
@@ -165,19 +164,18 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     console.log('Query options:', this.queryOptions);
     
   }
-  
   async loadData() {
+    if(this.showContent===false) return;
     await this.generateQueryOptions();
     await this.generateDescription();
     
     this.isLoading = true;
     this.customerService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        // console.log('customers response:',res);
+        console.log('customers response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
-        // console.log('customers:',res);
         return this.reapplyDataSource(res);
       },
       error: (err) => {
@@ -193,18 +191,21 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.entities = res.data?.result?? [];
     this.dataSourceFilteredLength = res.data?.resultCount;
     if(res.data?.resultCount>0){
-      this.selectedVehicle= res.data?.result[0];
+      this.selectedCustomer= res.data?.result[0];
     }
   }
   gridChange(event: PageEvent): void {
     this.setPagination(event.pageIndex+1,event.pageSize)
     this.loadData();
   }
-  onRowDoubleClick(vehicle:any): void {
-    this.selectedVehicle= vehicle;
-  }
-  onRowClick(vehicle:any): void {
-    this.selectedVehicle= vehicle;
+
+  onRowDoubleClick(customer:any): void {
+    this.selectedCustomer= customer;
+    console.log(`edit: ${this.editFlag} and view:${this.viewFlag}`)
+    if(this.editFlag===true){
+      this.router.navigate(['pages/users/edit-customer'], { queryParams: { id : this.selectedCustomer?.id } });
+      return;
+    }
   }
   downloadExcel() {
     // this.generateQueryOptions();
@@ -218,15 +219,13 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     // });
   }
   onActionClick(mode:ACTION_MODE, id?:number){
-
-    console.log(`mode: ${mode} id:${id}`);
     switch(mode){
       case ACTION_MODE.ADD: 
-      this.router.navigate([`pages/users/${mode}`]);
-      // this.router.navigate([`pages/${mode}`], { relativeTo: this.route }); 
+      this.router.navigate([`pages/users/add-customer`]);
       break;
       case ACTION_MODE.EDIT: 
-      this.router.navigate([`pages/users/edit/${id}`]); 
+      this.router.navigate(['pages/users/edit-customer'], { queryParams: { id : id } });
+      // this.router.navigate([`pages/users/edit-customer/${id}`]); 
       break;
       case ACTION_MODE.VIEW: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
       case ACTION_MODE.DELETE: break;
@@ -236,5 +235,110 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
       this.showDetails=status;
       this.drawer.toggle();
   }
- 
+  async gotoShowDevices(customer:any){
+    this.selectedCustomer= customer;
+    if(this.selectedCustomer?.vehicleCount===0){
+      this.snackbarService.showMessage('info',"Info.",'do not have any devices yet.');
+      return;
+    }
+    if(this.selectedCustomer?.email){
+      this.router.navigate(['pages/vehicles/list'], { queryParams: { email : this.selectedCustomer?.email } });
+    }
+  }
+  async gotoChangePassword(customer:any){
+    this.selectedCustomer= customer;
+    const dialogRef = this.dialog.open(ManagePasswordDialogComponent, {
+      width: '400px',
+      disableClose: true,
+      data: { customer: this.selectedCustomer, mode:'change' },
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        console.log('Password change request:', result);
+        // Call your API to change the password
+      }
+    });
+    // this.selectedCustomer= customer;
+    // if(this.selectedCustomer?.id){
+    //   this.router.navigate(['pages/users/change-password'], { queryParams: { id : this.selectedCustomer?.id } });
+    // }
+  }
+  async gotoResetPassword(customer:any){
+    console.log('selected customer :', customer);
+    this.selectedCustomer= customer;
+    const dialogRef = this.dialog.open(ManagePasswordDialogComponent, {
+      width: '400px',
+      disableClose: true,
+      data: { customer: this.selectedCustomer, mode:'reset' },
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        console.log('Password change request:', result);
+        // Call your API to change the password
+      }
+    });
+    // this.selectedCustomer= customer;
+    // if(this.selectedCustomer?.id){
+    //   this.router.navigate(['pages/users/reset-password'], { queryParams: { id : this.selectedCustomer?.id } });
+    // }
+  }
+  async gotoDeleteCustomer(customer:any){
+    console.log('selected customer :', customer);
+    this.selectedCustomer= customer;
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '360px',
+      data: { 
+        title: `Confirm Delete`, 
+        titleIcon:'help_outline',
+        message: `Are you sure you want to delete customer: ${customer?.email}?`,
+        confirmText:'Delete',
+        cancelText:'cancel'
+       }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        console.log('delete customer permitted');
+        this.isLoading = true;
+        this.userService.deleteCustomer(this.selectedCustomer?.id).subscribe({
+          next: (res) => {
+            console.log('customers response:',res);
+            if (!res.success) {
+              this.snackbarService.showMessage('error',"Failure",res.message);
+            }
+            return this.snackbarService.showMessage('success',res.message);;
+          },
+          error: (err) => {
+            this.snackbarService.showMessage('error',"Failure",err.message);
+          },
+          complete: () => {
+          this.isLoading=false;
+          }
+        });
+      }
+    });
+  }
+  async onCustomerLogin(customer:any){
+    this.selectedCustomer= customer;
+    console.log('selected customer :', customer);
+    this.isLoading = true;
+    this.appInfoService.getOne({id:this.selectedCustomer?.appId}).subscribe({
+      next: (res) => {
+        console.log('customers response:',res);
+        if (!res.success) {
+          this.snackbarService.showMessage('error',"Failure",res.message);
+        }
+        const url= res.data?.result.webAppUrl;
+        console.log('response from app:', res);
+        window.open(url, '_blank');
+        return;
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+      },
+      complete: () => {
+       this.isLoading=false;
+      }
+    });
+  }
 }

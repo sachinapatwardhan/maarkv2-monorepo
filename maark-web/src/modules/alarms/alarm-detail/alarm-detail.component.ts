@@ -46,7 +46,7 @@ export class AlarmDetailComponent  extends BaseEntityComponent implements OnInit
           super(activatedRoute,accountService);
         }
 
-  ngOnInit(): void {
+  override ngOnInit(): void {
     this.initForms();
   }
   getVehicleTypeIcon(type:string): string{

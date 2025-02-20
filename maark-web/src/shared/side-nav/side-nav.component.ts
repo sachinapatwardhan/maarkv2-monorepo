@@ -89,8 +89,6 @@ export class SideNavComponent implements OnInit  {
     }
     return this.router.navigate(['pages/roles/list']);
   }
-
-
   async goToDevicesList() {
     try {
       if(this.isMobile){
@@ -168,8 +166,6 @@ export class SideNavComponent implements OnInit  {
       return;
     }
   }
-
-  
   async goToGpsDataList() {
     try {
       if(this.isMobile){
@@ -181,7 +177,6 @@ export class SideNavComponent implements OnInit  {
       return;
     }
   }
-  
   async goToPermissionsList() {
     try {
       if(this.isMobile){
@@ -205,7 +200,6 @@ export class SideNavComponent implements OnInit  {
       return;
     }
   }
-  
   async goToTelCompanyList(){
     try {
       if(this.isMobile){
@@ -218,6 +212,17 @@ export class SideNavComponent implements OnInit  {
       return;
     }
   }
-
+  async goToEmailTemplateList(){
+    try {
+      if(this.isMobile){
+        this.accountService.setToggleSideNav();
+      }
+      const routePath=`pages/mail-template/list`;
+      return this.router.navigate([routePath]);  
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
   
 }

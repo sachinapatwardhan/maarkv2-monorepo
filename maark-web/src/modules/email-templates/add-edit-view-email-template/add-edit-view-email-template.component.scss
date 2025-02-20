@@ -1,0 +1,6 @@
+.responsive-image {
+    padding: 1px;
+    width: 100%; /* Let the browser adjust the width based on aspect ratio */
+    object-fit: contain; /* Maintain aspect ratio, showing the full image */
+    border-radius: 5px; /* Optional: Rounded corners */
+  }

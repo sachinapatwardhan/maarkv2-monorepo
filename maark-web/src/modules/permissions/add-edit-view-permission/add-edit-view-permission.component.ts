@@ -43,7 +43,7 @@ export class AddEditViewPermissionComponent  extends BaseEntityComponent impleme
     super(activatedRoute,accountService);
   }
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.initForms();
     if(this.id){
       this.LoadData();
@@ -95,6 +95,7 @@ export class AddEditViewPermissionComponent  extends BaseEntityComponent impleme
       }
       this.dialogService.confirm({
         title: 'Confirm',
+        titleIcon:'warning',
         message: `Are you sure to save changes?`,
         confirmText: 'Yes',
         cancelText: 'Cancel'

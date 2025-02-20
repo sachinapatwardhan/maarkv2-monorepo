@@ -15,3 +15,7 @@ export * from './Tbldeviceagentretailer'
 export * from './Tblappinfo'
 export * from './Tbllicencemanager'
 export * from './Tblgpsdata2'
+export * from './Tblemailtemplate'
+export * from './Tblgpsdeletecash'
+export * from './Tblauditlog'
+

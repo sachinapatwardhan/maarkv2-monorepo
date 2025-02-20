@@ -38,11 +38,8 @@ export class ThemeService {
     document.documentElement.style.setProperty('--mdc-fab-small-container-color',bgColor);
     document.documentElement.style.setProperty('--mat-fab-small-foreground-color', textColor);
     document.documentElement.style.setProperty('--mat-switch-label-text-color', bgColor);
-    document.documentElement.style.setProperty('--mat-divider-color', bgColor);
     document.documentElement.style.setProperty('--mdc-tab-indicator-active-indicator-color', bgColor);
     document.documentElement.style.setProperty('--mat-expansion-header-text-color', bgColor);
-    document.documentElement.style.setProperty('--mat-full-pseudo-checkbox-selected-icon-color', bgColor);
-    document.documentElement.style.setProperty('--mat-full-pseudo-checkbox-selected-icon-color', bgColor);
     document.documentElement.style.setProperty('--mat-minimal-pseudo-checkbox-selected-checkmark-color', bgColor);
     // Save to local storage
     localStorage.setItem(this.themeKey, JSON.stringify({ primary, accent }));

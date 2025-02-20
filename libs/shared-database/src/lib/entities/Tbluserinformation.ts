@@ -50,8 +50,14 @@ export class Tbluserinformation {
   @Column("varchar", { name: "createdby", nullable: true, length: 250 })
   createdby?: string | null;
 
+  @Column("datetime", { name: "createddate", nullable: true })
+  createdDate?: Date | null;
+
   @Column("varchar", { name: "modifiedby", nullable: true, length: 250 })
   modifiedby?: string | null;
+
+  @Column("datetime", { name: "modifieddate", nullable: true })
+  modifiedDate?: Date | null;
 
   @Column("varchar", { name: "OTP", nullable: true, length: 45 })
   otp!: string | null;
@@ -122,12 +128,9 @@ export class Tbluserinformation {
   @Column("varchar", { name: "profileName", nullable: true, length: 250 })
   profileName!: string | null;
 
-  // @Column("datetime", { name: "createdAt", nullable: true })
-  // createdAt?: Date | null;
 
-  // @Column("datetime", { name: "modifiedAt", nullable: true })
-  // modifiedAt?: Date | null;
 
+  
   @Column("varchar", { name: "refreshToken", nullable: true,})
   refreshToken!: string | null;
 

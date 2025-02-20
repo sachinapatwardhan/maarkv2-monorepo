@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Logger, Post, Query, UploadedFiles, UseGuards, UseInterceptors,  } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto, UserInfoDto, UserGeneralInfoDto, UpdatePasswordDto,  } from '@bugz-mono/shared-dtos';
+import { Body, Controller, Get, Logger, Post, Query, UploadedFiles, UseGuards, UseInterceptors,Request  } from '@nestjs/common';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, UserInfoDto, UserGeneralInfoDto, ChangePasswordDto,  } from '@bugz-mono/shared-dtos';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { multerConfig } from '../../configs/file-upload.config';
@@ -112,11 +112,10 @@ export class UsersController {
     }
   }
 
-
   @UseGuards(JwtAuthGuard)
   @Post('create-general')
   @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
-  async createApp( @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
+  async createGeneralInfo(@Request() req: any, @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
 
       files.forEach((file) => {
@@ -124,7 +123,8 @@ export class UsersController {
           generalInfoDto.image= file.filename;
         }
       });
-      const result = await this.usersService.createGeneralInfo(generalInfoDto);
+      this.logger.error(`request made by user: ${req.user.username}`); 
+      const result = await this.usersService.createGeneralInfo(generalInfoDto,req.user.userId);
       return { success:true, message: 'User created successfully!', data:{result : result} };
 
     } catch (error) {
@@ -132,7 +132,6 @@ export class UsersController {
     }
       
   }
-
     
   @UseGuards(JwtAuthGuard)
   @Post('update-general')
@@ -156,7 +155,6 @@ export class UsersController {
       
   }
 
-
   @UseGuards(JwtAuthGuard)
   @Post('update-info')
   async updateUserInfo( @Body() userInfoDto: UserInfoDto, ) : Promise<SingleResponseDto<any>>{
@@ -170,10 +168,19 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('update-password')
-  async updatePassword(@Body() dto: UpdatePasswordDto, ) : Promise<any>{
-    return await this.usersService.CheckAndUpdatePassword(dto);
+  @Post('change-password')
+  async changePassword(@Request() req: any,@Body() dto: ChangePasswordDto, ) : Promise<any>{
+    return await this.usersService.ChangePasswordRequest(dto, req.user.userId);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('delete-customer')
+  async deleteCustomer(@Request() req: any,@Query('userId') userId: number) : Promise<any>{
+    // console.log('user object in Request:', JSON.stringify(req));
+    return await this.usersService.deleteCustomer(req.user.userId,userId);
+  }
+
+
   
 
 }

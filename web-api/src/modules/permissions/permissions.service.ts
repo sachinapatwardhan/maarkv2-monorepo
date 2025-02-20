@@ -38,6 +38,10 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
       for (const value of combinedValues) {
         await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, [value]);
       }
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.SHOW-DEVICES']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.RESET-PASSWORD']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.CHANGE-PASSWORD']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.LOGIN']);
       await queryRunner.commitTransaction();
       console.log('Records inserted successfully!');
     } catch (error) {

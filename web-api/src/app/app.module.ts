@@ -21,10 +21,13 @@ import { DistributorsModule } from '../modules/distributors/distributors.module'
 import { BillingsModule } from '../modules/billings/billings.module';
 import { AppInfoModule } from '../modules/appInfo/appInfo.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
-import { CorsMiddleware } from '../middleware/cors.middleware';
 import { PermissionsModule } from '../modules/permissions/permissions.module';
 import { GpsDataModule } from '../modules/gpsData/gpsData.module';
 import { AssignModule } from '../modules/assign/assign.module';
+import { EmailTemplateModule } from '../modules/emailTemplate/emailTemplate.module';
+import { MailModule } from '../modules/mailerModule/mail.module';
+import { GpsDeleteCashModule } from '../modules/gpsDeleteCash/gpsDeleteCash.module';
+import { AuditLogModule } from '../modules/auditLog/auditLog.module';
 
 
 @Module({
@@ -56,6 +59,10 @@ import { AssignModule } from '../modules/assign/assign.module';
     PermissionsModule,
     GpsDataModule,
     AssignModule,
+    EmailTemplateModule,
+    MailModule,
+    GpsDeleteCashModule,
+    AuditLogModule,
     ServeStaticModule.forRoot(
       {
       rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically
@@ -73,6 +80,7 @@ import { AssignModule } from '../modules/assign/assign.module';
   controllers: [AppController],
   providers: [
     AppService,
+    
  
   ],
 })

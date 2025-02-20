@@ -62,7 +62,7 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
         ) {
           super(activatedRoute,accountService);
         }
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.initForms();
     if(this.id){
       this.LoadData();

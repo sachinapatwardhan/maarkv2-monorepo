@@ -1,0 +1,30 @@
+.tooltip-container {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    border-radius: 4px;
+    max-width: 420px;
+  }
+
+  @media (max-width: 1800px) {
+    .tooltip-container {
+      max-width: 520px;
+    }
+  }
+  @media (max-width: 1024px) {
+    .tooltip-container {
+      max-width: 450px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .tooltip-container {
+      max-width: 300px;
+    }
+  }
+  @media (max-width: 480px) {
+    .tooltip-container {
+      max-width: 200px;
+    }
+  }

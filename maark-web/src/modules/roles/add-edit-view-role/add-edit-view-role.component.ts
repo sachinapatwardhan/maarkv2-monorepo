@@ -11,6 +11,7 @@ import { SnackbarService } from "../../../services/snackbar.service";
 import { MatSelectChange } from "@angular/material/select";
 import { DialogService } from "../../../services/dialog.service";
 import { AccountsService } from "../../../services/account.service";
+import { ACTION_MODE } from "maark-web/src/shared/common.enum";
 
 @Component({
   selector: 'app-add-edit-view-role',
@@ -47,7 +48,25 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
     super(activatedRoute, accountService);
   }
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
+    super.ngOnInit();
+    if(this.hasPermission('ROLES.CREATE')){
+      this.addFlag = true;
+      this.mode= ACTION_MODE.ADD;
+    }
+    if(this.hasPermission('ROLES.VIEW')){
+      this.addFlag = true;
+      this.mode= ACTION_MODE.VIEW;
+    }
+    if(this.hasPermission('ROLES.UPDATE')){
+      this.addFlag = true;
+      this.mode= ACTION_MODE.EDIT;
+    }
+    console.log('ID: ',this.id)
+
+    this.showContent= (this.addFlag===true || this.editFlag===true || this.viewFlag===true)? true:false;
+    if(this.showContent===false) return;
+
     this.loadPermissions();
     this.initForms();
     if(this.id){
@@ -128,6 +147,7 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
   removePermissionGroup(group: string): void {
     this.dialogService.confirm({
       title: 'Confirm Deletion',
+      titleIcon:'warning',
       message: `Are you sure to delete all permissions for ${group} group?`,
       confirmText: 'Delete all',
       cancelText: 'Cancel'
@@ -200,6 +220,7 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
       }
       this.dialogService.confirm({
         title: 'Confirm Deletion',
+        titleIcon:'warning',
         message: `Are you sure to save changes?`,
         confirmText: 'Yes',
         cancelText: 'Cancel'

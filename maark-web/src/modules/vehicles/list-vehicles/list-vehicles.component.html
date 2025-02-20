@@ -2,15 +2,9 @@
   <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
   <p *ngIf="isLoading"></p> 
 </div>
-<div *ngIf="showContent===false" class="unauthorized">
-  <mat-card> 
-    <mat-card-content>
-      <mat-card-title>Unauthorized access</mat-card-title>
-    </mat-card-content>
-  </mat-card>
-</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
 <div *ngIf="showContent===true"  >
-  <mat-card style="padding:0px !important;">
+  <mat-card class="container-parent" style="padding:0px !important;">
     <app-custom-header >
       <div title>
         <h1 color="primary"> 
@@ -19,9 +13,6 @@
       </div>
       <div headeractions>
         <div>
-          <mat-slide-toggle color="primary" (click)="drawer.toggle()">
-            <span style="color: white;">Show Details</span>
-          </mat-slide-toggle>&nbsp;&nbsp;
           <button mat-icon-button *ngIf="addFlag===true">
             <mat-icon class="image-icon" matTooltip="export to Excel" (click)="downloadExcel()">file_download</mat-icon>
           </button>&nbsp;
@@ -45,54 +36,46 @@
         </div>
       </div>
     </app-custom-header>
-    <mat-card-content >
-      <mat-sidenav-container>
-        <mat-sidenav  #drawer mode="side" position="end" style="max-width: 450px !important;">
-          <app-vehicle-detail [datasource]="selectedVehicle" (onDataSave)="onDataSaveTriggered($event)"></app-vehicle-detail>
-        </mat-sidenav >
-        <mat-card-content >
-          <mat-card-content>
-            <mat-accordion>
-              <mat-expansion-panel #panelSearch>
-                <mat-expansion-panel-header>
-                  <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;"> 
-                    <div style="display: flex; align-items: center;">
-                      <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
-                      <mat-chip-set>
-                        <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
-                          {{ chip }}
-                          <button matChipRemove>
-                            <mat-icon>cancel</mat-icon>
-                          </button>
-                        </mat-chip>
-                      </mat-chip-set>
-                    </div> 
-                    <div>
-                      <span color="accent"><b>{{dataSourceFilteredLength}}</b> Vehicles found.</span>
-                    </div>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <app-search-vehicles class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-vehicles>
-              </mat-expansion-panel>
-            </mat-accordion>
-          </mat-card-content>
-          <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW">
-            <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
-          </mat-card-content>
-          <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW">
-            <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
-          </mat-card-content>
-          <mat-paginator
+    <mat-card-content class="container-child">
+      <mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel #panelSearch>
+            <mat-expansion-panel-header>
+              <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;"> 
+                <div style="display: flex; align-items: center;">
+                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
+                      {{ chip }}
+                      <button matChipRemove>
+                        <mat-icon>cancel</mat-icon>
+                      </button>
+                    </mat-chip>
+                  </mat-chip-set>
+                </div> 
+                <div>
+                  <span color="accent"><b>{{dataSourceFilteredLength}}</b> Vehicles found.</span>
+                </div>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <app-search-vehicles class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-vehicles>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW">
+        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW">
+        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+    </mat-card-content>
+    <mat-paginator
             [length]="dataSourceFilteredLength"
             [pageSize]="pageSize"
             [pageSizeOptions]="pageSizeOptions"
             (page)="gridChange($event)"
             aria-label="Select page">
-          </mat-paginator>
-        </mat-card-content>
-        
-      </mat-sidenav-container>
-    </mat-card-content>
+      </mat-paginator>
   </mat-card>
 </div>
 
@@ -112,9 +95,14 @@
     <ng-container matColumnDef="user.email">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >User</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="user.email">
-        <p>{{element?.user?.username}} </p>
-        <p>{{element?.user?.email}}</p> 
-        <!-- {{element?.user?.username}} -->
+        <div class="row">
+          <div class="col-md-12">
+            {{element?.user?.profileName}}
+          </div>
+          <div class="col-md-12">
+            {{element?.user?.username}}
+          </div>
+        </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="name">
@@ -139,20 +127,20 @@
         >{{element?.vehicleType?.type}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="device.activationDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Activation</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="device.activationDate" >
+      <mat-header-cell *matHeaderCellDef class="date-column" >Activation</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="device.activationDate" class="date-column" >
         {{ element?.device?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="device.expiryDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Expiry</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="device.expiryDate" >
+      <mat-header-cell *matHeaderCellDef class="date-column" >Expiry</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="device.expiryDate" class="date-column" >
         {{ element?.device?.expiryDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="handshakDatetime">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Handshake Datetime</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="handshakDatetime" >
+      <mat-header-cell *matHeaderCellDef class="date-column" >Handshake Datetime</mat-header-cell>
+      <mat-cell *matCellDef="let element" class="date-column" >
         {{ element?.device?.handshakDatetime | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
@@ -202,3 +190,11 @@
     </div>
   </div>
 </ng-template>
+
+
+
+<!-- <mat-sidenav-container>
+  <mat-sidenav  #drawer mode="side" position="end" style="max-width: 450px !important;">
+    <app-vehicle-detail [datasource]="selectedVehicle" (onDataSave)="onDataSaveTriggered($event)"></app-vehicle-detail>
+  </mat-sidenav >
+</mat-sidenav-container> -->

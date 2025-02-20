@@ -101,7 +101,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     MatProgressSpinnerModule
   ],
   providers: [
-  
   ]
 })
 export class CustomersMaterialModule { 

@@ -47,7 +47,7 @@ export class AddEditViewCustomerComponent  extends BaseEntityComponent implement
     super(activatedRoute,accountService);
   }
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.initForms();
     this.getAllCountries();
     this.getAllCompanies();

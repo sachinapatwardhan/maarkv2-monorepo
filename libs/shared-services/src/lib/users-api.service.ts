@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, UserInfoDto, UserGeneralInfoDto, UpdatePasswordDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, UserInfoDto, UserGeneralInfoDto, ChangePasswordDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -69,8 +69,8 @@ export class UsersApiService {
   updateGeneralInfo(formData: FormData){
     return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-general`, formData);
   }
-  updatePassword(dto: UpdatePasswordDto){
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-password`,dto);  
+  changePassword(dto: ChangePasswordDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/change-password`,dto);  
   }
   getUserRoles(id:number){
 
@@ -78,5 +78,7 @@ export class UsersApiService {
   updateUseRoles(user: UserInfoDto){
     return this.http.post<SingleResponseDto<UserInfoDto>>(`${this.apiUrl}/update-info`, user);
   }
-
+  deleteCustomer(userId:number){
+      return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/delete-customer`,{params :{ userId: userId }});  
+  }
 }

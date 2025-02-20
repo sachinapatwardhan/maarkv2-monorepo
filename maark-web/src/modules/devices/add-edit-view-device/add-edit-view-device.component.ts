@@ -47,7 +47,7 @@ export class AddEditViewDeviceComponent  extends BaseEntityComponent implements 
       }
     
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.initForms();
     this.getAllCountries();
     this.getAllCompanies();

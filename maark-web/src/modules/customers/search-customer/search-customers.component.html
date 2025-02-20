@@ -1,7 +1,7 @@
 <mat-card appearance="outlined">
   <mat-card-content >
     <div class="row">
-      <!-- <div class="col-lg-3 col-md-3 col-sm-12">
+      <div class="col-lg-3 col-md-3 col-sm-12" *ngIf="isSuperAdmin()">
         <mat-slide-toggle 
           [disabled]="!filter.app || filter.app.length==0" 
           [(ngModel)]="filter.andApp" (ngModelChange)="onModelChange()">
@@ -15,7 +15,7 @@
               }
             </mat-select>
         </mat-form-field>
-      </div> -->
+      </div>
       <div class="col-lg-3 col-md-3 col-sm-12">
         <mat-slide-toggle [disabled]="!filter.country || filter.country === ''" [(ngModel)]="filter.andCountry" (ngModelChange)="onModelChange()">And</mat-slide-toggle>
         <mat-form-field appearance="fill" style="width: 100%;">

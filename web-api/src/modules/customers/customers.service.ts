@@ -81,6 +81,7 @@ export class CustomersService extends GenericQueryService<Tbluserinformation>{
           profileName: entity.profileName,
           roleNames: entity.roleNames,
           username: entity.username,
+          lastLogin: entity.lastLogin,
           vehicleCount: entity.vehicleCount,
           vehicles: entity.vehicles.map((vehicle) => { 
             return { 

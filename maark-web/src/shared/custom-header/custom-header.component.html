@@ -1,4 +1,4 @@
-<mat-toolbar>
+<mat-toolbar style="padding: 0px;">
   <button mat-icon-button (click)="toggleSidenav()">
     <mat-icon >menu</mat-icon>
   </button>
@@ -7,12 +7,18 @@
   </div>
   <span class="example-spacer"></span>
   <ng-content select="[headeractions]"></ng-content>
+  <button mat-icon-button (click)="goBack()" >
+    <mat-icon>navigate_before</mat-icon>
+  </button>
   <button mat-icon-button [matMenuTriggerFor]="menu" >
     <mat-icon>more_vert</mat-icon>
   </button>
-  
   <mat-menu #menu="matMenu">
     <ng-content select="[menuactions]"></ng-content>
+    <!-- <button mat-menu-item (click)="goBack()" >
+      <mat-icon>arrow_back</mat-icon>
+      go back
+    </button> -->
     <button *ngIf="isLoggedIn===false" mat-menu-item (click)="goToLogin()" >
       <mat-icon>login</mat-icon>
       Login

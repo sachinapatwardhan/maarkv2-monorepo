@@ -40,7 +40,7 @@
               <mat-form-field class="w-100" appearance="outline">
                 <mat-label>Username</mat-label>
                 <input type="text" matInput placeholder="Ex. username" formControlName="username" required/>
-                <mat-icon matSuffix class="grey-icon">account_circle</mat-icon>
+                <mat-icon [ngStyle]="{ 'color': backColor}" matSuffix>account_circle</mat-icon>
                 <mat-error *ngIf="frmLogin.hasError('required', 'username')">
                   Username is required.
                 </mat-error>
@@ -56,7 +56,7 @@
                   required
                   [type]="hide ? 'password' : 'text'"
                 />
-                <mat-icon matSuffix class="black-icon" (click)="showPassword()">remove_red_eye</mat-icon>
+                <mat-icon matSuffix [ngStyle]="{ 'color': backColor}" (click)="showPassword()">remove_red_eye</mat-icon>
                 <mat-error *ngIf="frmLogin.hasError('required', 'password')">
                   Password is required.
                 </mat-error>
@@ -69,9 +69,7 @@
             <div>
               <div class="footerlinks martop">
                 <div>
-                  <mat-checkbox [ngStyle]="{'color': backColor}" formControlName="shouldRemember">
-                    Remember Me!
-                  </mat-checkbox>
+                  <mat-checkbox formControlName="shouldRemember">Remember Me!</mat-checkbox>
                 </div>
                 <div>
                   <div class="forgotpassword" routerLink="/reset-password">

@@ -1,14 +1,17 @@
 
-import { Tblcountrymgmt, Tbluserinformation, Tbluserinrole } from '@bugz-mono/shared-database';
-import { CreateUserDto, FilterCriteria, GetByIdDto, LoginRequestDto, SelectItemDto, SingleResponseDto, UpdatePasswordDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
-import { BadRequestException, Body, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException,  } from '@nestjs/common';
+import { TblAuditLog, TblGpsDeleteCash, Tbluserinformation, Tbluserinrole } from '@bugz-mono/shared-database';
+import {  ChangePasswordDto, FilterCriteria, GetByIdDto, LoginRequestDto, SelectItemDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
+import { BadRequestException,  ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException,  } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { GenericQueryService } from '../../services/generic-query.service';
-import { plainToInstance } from 'class-transformer';
+
 import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Pagination } from '@bugz-mono/shared-interfaces';
 import { pick } from '../../services/utilities';
+import { MailService } from '../mailerModule/mail.service';
+import { GpsDeleteCashService } from '../gpsDeleteCash/gpsDeleteCash.service';
+import { AuditLogService } from '../auditLog/auditLog.service';
 
 @Injectable()
 export class UsersService extends GenericQueryService<Tbluserinformation>{
@@ -16,6 +19,9 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
   private alias='tbluserinformation';
   constructor(
     private readonly dataSource: DataSource,
+    private readonly mailService: MailService,
+    private readonly gpsDeleteCacheService: GpsDeleteCashService,
+    private readonly auditLogService: AuditLogService,
     @InjectRepository(Tbluserinformation) private readonly userRepository: Repository<Tbluserinformation>,
     )  {
     super(userRepository);
@@ -152,7 +158,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       this.logger.error('getAll=>', error);
     }
   }
-  
   async getAllSalesAgents(): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
@@ -177,7 +182,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       this.logger.error('getAll=>', error);
     }
   }
-
   async getAllDistributors(): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
@@ -226,7 +230,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       this.logger.error('getAll=>', error);
     }
   }
-
   async validateUser(dto: LoginRequestDto): Promise<any> {
     const user = await this.userRepository.createQueryBuilder(this.alias)
         .where(`${this.alias}.username = :username`, { username: dto.username })
@@ -240,7 +243,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       return null; 
     }
     if(!user.newPassword){
-      await this.updatePassword(dto.username,dto.password);
+      await this.updatePassword(dto.username,dto.password,user.email);
       const newUser = await this.userRepository.findOne({
         where: [{ username: dto.username }, { email: dto.username }],
         relations: { userRoles: true, },
@@ -259,7 +262,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       return null;
     }
   }
-  async updatePassword(username: string, newPassword: string): Promise<boolean> {
+  async updatePassword(username: string, newPassword: string, modifiedBy:string): Promise<boolean> {
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -274,6 +277,8 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       const hashedPassword = await bcrypt.hash(newPassword, 10);
       
       user.newPassword = hashedPassword;
+      user.modifiedby = modifiedBy;
+      user.modifiedDate= new Date();
       await queryRunner.manager.save(Tbluserinformation, user);
       await queryRunner.commitTransaction();
       return true;
@@ -284,7 +289,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.release();
     }
   }
-
   async validateRefreshToken(userId: number, refreshToken: string) {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
@@ -294,7 +298,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     if (!isMatch) throw new UnauthorizedException();
     return isMatch;
   }
-
   async updateRefreshToken(userId: number, refreshToken: string) {
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -318,7 +321,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.release();
     }  
   }
-  async createGeneralInfo(dto:UserGeneralInfoDto){
+  async createGeneralInfo(dto: UserGeneralInfoDto, userId: number){
       const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
       await queryRunner.connect();
       try { 
@@ -332,11 +335,18 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
             throw new ConflictException('Email is already in use.');
           }
         }
+        const creator = await queryRunner.manager.findOne(Tbluserinformation, { where: { id: userId } });
         await queryRunner.startTransaction();
-        const newApp= queryRunner.manager.create(Tbluserinformation, dto);
-         const newlyCreatedApp = await queryRunner.manager.save(newApp);
+
+        const newUser= queryRunner.manager.create(Tbluserinformation, dto);
+        const hashedPassword = await bcrypt.hash("passowrd@123", 10);
+        newUser.newPassword = hashedPassword;
+        newUser.createdby= creator.username;
+        newUser.createdDate = new Date();
+        const newlyCreatedUser = await queryRunner.manager.save(newUser);
+
         await queryRunner.commitTransaction();
-        return newlyCreatedApp;
+        return newlyCreatedUser;
       } catch (error) {
         await queryRunner.rollbackTransaction();
         this.logger.error("createGeneralInfo=>",error);
@@ -375,7 +385,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.release();
     }  
   }
-
   async updateUserInfo(dto:UserInfoDto){
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -416,31 +425,93 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.release();
     }  
   }
-  async CheckAndUpdatePassword(dto:UpdatePasswordDto):Promise<any> {
+  async ChangePasswordRequest(dto:ChangePasswordDto,modifiedBy:number):Promise<any> {
     let result=false;
     try { 
-      const user = await this.userRepository.createQueryBuilder(this.alias)
+
+      const userToChange = await this.userRepository.createQueryBuilder(this.alias)
       .where(`${this.alias}.id= :userId`, { userId: dto.id })
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
       .getOne();
-      if (!user) {
-        return { status:false, message:'User not found'};
+      if (!userToChange) {
+        return { status:false, message:'Could not locate User, whose password is to be changed'};
       }
-      if (!(await bcrypt.compare(dto.currentPassword, user.newPassword))) {
-        // throw new NotFoundException('incorrect password');
-        return { status:false, message:'Incorrect Password'};
+      const userChanging = await this.userRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :userId`, { userId: modifiedBy })
+      .getOne();
+      if (!userChanging) {
+        return { status:false, message:'Could not locate User who is changing password'};
       }
-      result= await this.updatePassword(user.email, dto.newPassword);
-      if(result){
-        return { status:true, message:'Password updated'};
+      if (userChanging && (await bcrypt.compare(dto.currentPassword, userChanging.newPassword))) {
+        
+        result= await this.updatePassword(userToChange.email, dto.newPassword, userChanging.email);
+        if(result){
+          // const result= await this.mailService.sendResetPasswordEmail(userToChange.profileName,userToChange.email, dto.newPassword, userToChange.app?.appName)
+          return { status:true, message:'Password updated. '};
+        }
       }
+      else{
+        return { status:false, message:'Password did not match.'};
+      }
+      
     } catch (error) {
-      this.logger.error("updateUserInfo=>",error);
       return { status:false, message:error};
     } finally {
       
     }  
   }
-  
+
+  async deleteCustomer(deletedByID:number,deletedUserID:number, queryRunner?: QueryRunner):Promise<any> {
+    const runner = queryRunner || this.dataSource.createQueryRunner();
+    let ownTransaction = false;
+
+    if (!queryRunner) {
+      await runner.connect();
+      await runner.startTransaction();
+      ownTransaction = true;
+    }
+    try {
+      
+      const userToDelete = await runner.manager.findOne(Tbluserinformation, { where: [{ id: deletedUserID }]});
+      if (!userToDelete) {
+        return { success:false, message:'Could not locate User to be deleted'};
+      }
+      const userDeleting = await runner.manager.findOne(Tbluserinformation, { where: [{ id: deletedByID }]});
+      if (!userDeleting) {
+        return { success:false, message:'Could not locate User who is deleting'};
+      }
+      const deleteCash: TblGpsDeleteCash= {
+        CreatedBy: userDeleting.email,
+        CreatedDate : new Date(),
+        idUser: deletedUserID,
+        RequestType: 'AccountDelete',
+        Status:'Pending'
+      };
+      let result = await this.gpsDeleteCacheService.create(deleteCash,runner);
+      if(!result.success){
+        return { success:result.success, message: result.error.message  };  
+      }
+      const auditLog:TblAuditLog={
+        createdby: userDeleting.email,
+        createddate : new Date(),
+        type:'Delete Customer',
+        message: `Delete customer id: (${userToDelete.id}) email: ${userToDelete.email} `
+      };
+      result= await this.auditLogService.create(auditLog,runner)
+      if(!result.success){
+        return { success:result.success, message: result.error.message  };  
+      }
+      if (ownTransaction) await runner.commitTransaction();
+      return { success:true, message:'Delete customer success'};
+    } catch (error) {
+      console.log('error in userService: ', error.message);
+      if (ownTransaction) await runner.rollbackTransaction();
+      return { success:false, message:'Delete customer failed', error: error};
+    } finally {
+      if (ownTransaction) await runner.release();
+    }
+
+  }
 
   
 }

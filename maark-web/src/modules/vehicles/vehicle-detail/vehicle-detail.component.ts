@@ -62,7 +62,7 @@ export class VehicleDetailComponent  extends BaseEntityComponent implements OnIn
     super(activatedRoute,accountService);
   }
 
-  ngOnInit(): void {
+ override ngOnInit(): void {
     this.initForms();
   }
   

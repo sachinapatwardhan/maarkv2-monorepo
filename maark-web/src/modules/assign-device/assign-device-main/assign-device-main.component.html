@@ -165,6 +165,24 @@
         {{ ( (pageNo-1) * +pageSize) + i + 1 }}
       </mat-cell>
     </ng-container>
+    <ng-container matColumnDef="agent-1">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Agent(master)</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="agent-1">
+        <div class="row">
+          <div class="col-md-12">{{element?.salesAgent?.email}}</div>
+          <div class="col-md-12">{{element?.salesAgent?.id}}</div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="agent-2">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Agent(ARD)</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="agent-2">
+        <div class="row">
+          <div class="col-md-12">{{element?.agentRetailerDistributor?.agent?.email}}</div>
+          <div class="col-md-12">{{element?.agentRetailerDistributor?.agent?.id}}</div>
+        </div>
+      </mat-cell>
+    </ng-container>
     <ng-container matColumnDef="deviceInfo">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="deviceInfo">

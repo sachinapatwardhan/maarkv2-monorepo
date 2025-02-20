@@ -26,6 +26,29 @@
         </mat-form-field>
       </div>
     </mat-card-content>
+    <mat-card-content *ngIf="showAgentRetailers()">
+      <div class="row">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Sales Agent</mat-label>
+          <mat-select placeholder="Choose sales agent" [(ngModel)]="selectedAgent" [ngModelOptions]="{standalone: true}" (selectionChange)="onAgentSelectionChange($event)" >
+            <mat-option *ngFor="let item of agents" [value]="item">
+            {{ item.name }}
+          </mat-option>
+        </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="row">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Retailer</mat-label>
+          <mat-select placeholder="choose retailer" [(ngModel)]="selectedRetailer" [ngModelOptions]="{standalone: true}" (selectionChange)="onRetailerSelectionChange($event)" >
+            <mat-option *ngFor="let item of retailers" [value]="item">
+            {{ item.name }}
+          </mat-option>
+        </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+
     <mat-card-actions align="end">
       <button mat-button (click)="uploadData()" [disabled]="!isValid()">
         <mat-icon>backup</mat-icon>&nbsp;Upload
@@ -48,6 +71,9 @@
                 <span>{{err.email}}</span>
               </div>
               <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.DISTRIBUTOR"  >
+                <span>{{err.deviceId}}</span>
+              </div>
+              <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.AGENT_RETAILER"  >
                 <span>{{err.deviceId}}</span>
               </div>
               <mat-divider></mat-divider>

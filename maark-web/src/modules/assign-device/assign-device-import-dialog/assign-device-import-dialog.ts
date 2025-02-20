@@ -28,6 +28,12 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
   distributors?:any[]=[];
   selectedDistributor?:any=null;
 
+  agents?:any[]=[];
+  selectedAgent?:any=null;
+
+  retailers?:any[]=[];
+  selectedRetailer?:any=null;
+
   selectedFile: File | null = null;
   selectedFileName: string | null = null;
   fileError: string | null = null;
@@ -49,7 +55,11 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
     this.backColor= this.accountService.getBackColor();
     this.foreColor= this.accountService.getForeColor();
     this.setDialogTitle();
-    this.setDistributorsAsEntitySource();
+    switch(this.data.entityType){
+      case ASSIGN_DEVICE_TYPE.DISTRIBUTOR:  this.setDistributorsAsEntitySource(); break;
+      case ASSIGN_DEVICE_TYPE.AGENT_RETAILER:  this.setSalesAgentsAsEntitySource(); this.setAgentRetailersAsEntitySource(); break;
+    }
+    
   }
   setDialogTitle(){
     switch(this.data.entityType){
@@ -75,12 +85,59 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
       }
     });
   }
+  setSalesAgentsAsEntitySource(){
+    this.usersService.getAllSalesAgents().subscribe({
+      next: (res) => {
+        if (!res.success) {
+          this.snackbarService.showMessage('error',"Failure",res.message);
+        }
+        this.agents = res.data?.result; 
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+      this.isLoading=false;
+      }
+    });
+  }
+  setAgentRetailersAsEntitySource(){
+    this.usersService.getAllAgentRetailers().subscribe({
+      next: (res) => {
+        if (!res.success) {
+          this.snackbarService.showMessage('error',"Failure",res.message);
+        }
+        this.retailers = res.data?.result; 
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+      this.isLoading=false;
+      }
+    });
+  }
+
   async onDistributorSelectionChange(event: MatSelectChange): Promise<void> {
-      console.log('on subscription change: ', event);
       this.selectedDistributor = event.value;
   }
+  async onAgentSelectionChange(event: MatSelectChange): Promise<void> {
+    this.selectedAgent = event.value;
+  }
+  async onRetailerSelectionChange(event: MatSelectChange): Promise<void> {
+    this.selectedRetailer = event.value;
+  }
+
   showDistributors(){
     if(this.data.entityType===ASSIGN_DEVICE_TYPE.DISTRIBUTOR){
+      return true;
+    }
+    return false;
+  }
+  showAgentRetailers(){
+    if(this.data.entityType===ASSIGN_DEVICE_TYPE.AGENT_RETAILER){
       return true;
     }
     return false;
@@ -89,6 +146,9 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
     if(!this.selectedFile) return false;
     if(this.data.entityType === ASSIGN_DEVICE_TYPE.DISTRIBUTOR){
       return (this.selectedDistributor)? true:false;
+    }
+    if(this.data.entityType === ASSIGN_DEVICE_TYPE.AGENT_RETAILER){
+      return (this.selectedAgent && this.selectedRetailer)? true:false;
     }
     return true;
   }
@@ -112,15 +172,16 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
       }
     }
   }
+  
   uploadData() {
-    if (this.selectedFile) {
-      switch(this.data.entityType){
-        case ASSIGN_DEVICE_TYPE.AGENT: this.uploadAssignDevicesToSalesAgent(); break;
-        case ASSIGN_DEVICE_TYPE.DISTRIBUTOR: this.uploadAssignDevicesToDistributor(); break;
-
-      }
+    if (!this.isValid()) return;
+    switch(this.data.entityType){
+      case ASSIGN_DEVICE_TYPE.AGENT: this.uploadAssignDevicesToSalesAgent(); break;
+      case ASSIGN_DEVICE_TYPE.DISTRIBUTOR: this.uploadAssignDevicesToDistributor(); break;
+      case ASSIGN_DEVICE_TYPE.AGENT_RETAILER: this.uploadAssignDevicesToAgentRetailer(); break;
     }
   }
+
   uploadAssignDevicesToSalesAgent(){
     if (!this.selectedFile) return;
 
@@ -170,4 +231,31 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
         }
     });
   }
+  uploadAssignDevicesToAgentRetailer(){
+    if (!this.selectedFile) return;
+
+    this.isLoading = true;
+    const formData = new FormData();
+    formData.append('file', this.selectedFile);
+    formData.append('idApp', this.accountService.getAppId()?.toString() as string);
+    formData.append('agentId', this.selectedAgent?.id);
+    formData.append('retailerId', this.selectedRetailer?.id);
+    this.assignService.uploadAssignDevicesToAgentRetailer(formData).subscribe(
+      {
+        next: (res : SingleResponseDto<any>) => {
+          if (!res.success) {
+            this.snackbarService.showMessage("error",res.message, );
+            return;
+          }
+          this.result= res.data?.result;
+          this.snackbarService.showMessage("success",res.message, );
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.snackbarService.showMessage("error","unable to upload data.", );
+          this.isLoading = false;
+        }
+    });
+  }
+
 }

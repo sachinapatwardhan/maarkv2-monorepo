@@ -8,15 +8,14 @@ import { environment } from '@bugz-mono/shared-environments'
   providedIn: 'root', 
 })
 export class AssignDeviceApiService {
+
   private apiUrl= `${environment.apiUrl}/assign`;
-  
   constructor(private http: HttpClient) {
   }
 
   //#region SALES AGENTS  
     AssignDevicesToSalesAgent(dto: AssignDeviceDto): Observable<SingleResponseDto<any>>{
       return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-sales-agent`, dto);  
-      
     }
     downloadAssignedDevicesToSalesAgent(dto?: QueryRequestDto) {
         let params = new HttpParams();
@@ -77,7 +76,7 @@ export class AssignDeviceApiService {
       console.log('agent retailer dto:', dto);
       return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/assign-agent-retailer`, dto);  
     }
-    downloadAssignedDevicesToAgentRetailers(dto?: QueryRequestDto) {
+    downloadAssignedDevicesToAgentRetailer(dto?: QueryRequestDto) {
       let params = new HttpParams();
       if (dto?.filtersJson) {
         params = params.append('filters', dto?.filtersJson);
@@ -88,6 +87,17 @@ export class AssignDeviceApiService {
           return throwError(() => new Error('Failed to download Excel file'));
         })
       );
+    }
+    downloadAssignDevicesToAgentRetailerTemplate() {
+      return this.http.get(`${this.apiUrl}/download-assign-agent-retailer-template`, { responseType: 'blob',}).pipe(
+        catchError((error) => {
+          console.error('Download failed:', error);
+          return throwError(() => new Error('Failed to download Excel file'));
+        })
+      );
+    }
+    uploadAssignDevicesToAgentRetailer(formData: FormData){
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/upload-assigned-agent-retailer`, formData)
     }
   //#endregion
   

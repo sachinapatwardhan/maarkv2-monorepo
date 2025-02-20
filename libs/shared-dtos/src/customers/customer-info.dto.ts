@@ -24,6 +24,8 @@ export class CustomerInfoDto {
     appName?:string;
     vehicleCount?:number;
     vehicles?: CustomerVehicleDto[];
+    lastLogin?: Date | null;
+
 
     
     

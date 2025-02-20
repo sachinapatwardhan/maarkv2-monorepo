@@ -134,6 +134,7 @@ export class ListRolesComponent extends BaseEntityListComponent<any> implements 
   }
   
   async loadData() {
+    if(this.showContent===false) return;
     await this.generateQueryOptions();
     this.isLoading = true;
     this.rolesService.getAll(this.queryOptions).subscribe({

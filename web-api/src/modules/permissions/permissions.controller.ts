@@ -14,7 +14,7 @@ export class PermissionsController {
   }
 
   @Get('generate')
-  async GeeneratePermissions() {
+  async GeneratePermissions() {
     return this.permissionsService.populateTable();
   }
   

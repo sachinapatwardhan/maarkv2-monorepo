@@ -2,13 +2,7 @@
   <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
   <p *ngIf="isLoading"></p> 
 </div>
-<div *ngIf="showContent===false" class="content">
-  <mat-card class="container-parent" style="padding: 0px !important;">
-    <mat-card-content>
-      <mat-card-title>Unauthorized access</mat-card-title>
-    </mat-card-content>
-  </mat-card>
-</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
 
 <div *ngIf="showContent===true" class="content">
   <mat-card class="container-parent" style="padding: 0px !important;">
@@ -93,11 +87,10 @@
       <mat-cell *matCellDef="let element" data-label="profileName">
         <div class="row">
           <div class="col-md-12">
-            {{element?.profileName}} &nbsp;
+            {{element?.profileName}}
           </div>
           <div class="col-md-12">
-            <img *ngIf="element.country" [src]="getCountryFlagByName(element.country)" alt="{{element.country}}" width="20" height="15" style="margin-right: 8px; vertical-align: middle;" />
-            ({{element?.id}})
+            {{element?.username}}
           </div>
         </div>
 
@@ -106,18 +99,21 @@
     <ng-container matColumnDef="email">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Email</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="email" >
-        {{element?.email}}
+        <div class="row">
+          <div class="col-md-12">
+            {{element?.email}}
+          </div>
+          <div class="col-md-12">
+            {{element?.phone}}
+          </div>
+        </div>
       </mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="phone">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Phone</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="phone"
-        >{{element?.phone}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="country">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Country</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="phone"
-        >{{element?.country}}</mat-cell>
+      <mat-cell *matCellDef="let element" data-label="phone">
+        <img *ngIf="element.country" [src]="getCountryFlagByName(element.country)" alt="{{element.country}}" width="20" height="15" style="margin-right: 8px; vertical-align: middle;" />
+        {{element?.country}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="vehicleCount">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Vehicles</mat-header-cell>
@@ -130,30 +126,122 @@
         >{{element?.appName}}</mat-cell>
     </ng-container>
     <ng-container matColumnDef="lastLogin">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Last Login</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="lastLogin" >
-        {{ element?.device?.lastLogin | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      <mat-header-cell *matHeaderCellDef class="date-column" >Last Login</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="lastLogin" class="date-column">
+        {{ element?.lastLogin | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Action" class="mobile-display-header">
-        {{element.action}}
-        <mat-icon  matTooltip="Edit" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element?.id)">edit</mat-icon>
-        <!-- <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon> -->
-        <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
+        <div>
+          <button mat-icon-button [matMenuTriggerFor]="menu" >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <ng-content select="[menuactions]"></ng-content>
+            <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.SHOW-DEVICES')" (click)="gotoShowDevices(element)">
+              <mat-icon>smart_screen</mat-icon>
+              Show Devices
+            </button>
+            <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.RESET-PASSWORD')" (click)="gotoResetPassword(element)">
+              <mat-icon>lock_reset</mat-icon>Reset Password
+            </button>
+            <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.CHANGE-PASSWORD')" (click)="gotoChangePassword(element)">
+              <mat-icon>password</mat-icon>Change Password
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.UPDATE')" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">
+              <mat-icon class="grid-icon-edit">mode_edit</mat-icon>Edit
+            </button>
+            <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.DELETE')" (click)="gotoDeleteCustomer(element)">
+              <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.LOGIN')" (click)="onCustomerLogin(element)"><mat-icon>login</mat-icon>Login</button>
+          </mat-menu>
+        </div>
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" (click)="onRowClick(row)">
+    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" (dblclick)="onRowDoubleClick(row)">
     </mat-row>
   </mat-table>
 </ng-template>
 
 <ng-template #cardViewTemplate>
-  <div class="row mt-2">
+  <div class="row">
     <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
-      <app-customer-card-detail [datasource]="element" (onDataSave)="onDataSaveTriggered($event)"></app-customer-card-detail>
+      <mat-card style="min-height: 170px !important;">
+        <div class="flex-justify w-100">
+          <div style="display: flex;align-items: center;">
+            <img 
+            *ngIf="element.country" [src]="getCountryFlagByName(element.country)" alt="{{element.country}}" 
+            width="20" height="15" 
+            style="margin-right: 2px; vertical-align: middle;" />
+            <span style="font-size: larger;" matBadge="{{element?.vehicleCount}}" matBadgeOverlap="false">{{element?.profileName}}  </span> 
+          </div>
+          <div>
+            <button mat-icon-button [matMenuTriggerFor]="menu" >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <ng-content select="[menuactions]"></ng-content>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.SHOW-DEVICES')" (click)="gotoShowDevices(element)">
+                <mat-icon>smart_screen</mat-icon>
+                Show Devices
+              </button>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.RESET-PASSWORD')" (click)="gotoResetPassword(element)">
+                <mat-icon>lock_reset</mat-icon>Reset Password
+              </button>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.CHANGE-PASSWORD')" (click)="gotoChangePassword(element)">
+                <mat-icon>password</mat-icon>Change Password
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.UPDATE')" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">
+                <mat-icon class="grid-icon-edit">mode_edit</mat-icon>Edit
+              </button>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.DELETE')">
+                <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.LOGIN')"><mat-icon>login</mat-icon>Login</button>
+            </mat-menu>
+          </div>
+        </div>
+        <mat-divider></mat-divider>
+        <mat-card-content>
+          <span style="display: flex;align-items: center;">
+            <mat-icon class="gray-icon" >mail</mat-icon>&nbsp;{{element?.email}}
+          </span>
+          <span style="display: flex; align-items: center;">
+            <mat-icon class="gray-icon" >phone_android</mat-icon>&nbsp;{{element?.phone}}
+          </span>
+        </mat-card-content>
+        <mat-card *ngIf="element?.vehicleCount===1">
+          <div>
+            <div class="row" >
+              <span style="display: flex;align-items: center;">
+                <mat-icon color="primary">{{getVehicleTypeIcon(element?.vehicles[0].vehicleType)}}</mat-icon>&nbsp;{{element?.vehicles[0].name}}</span>
+            </div>
+            <div class="row">
+              <span>Device ID: {{element?.vehicles[0].deviceId}} ({{element?.vehicles[0].deviceType}})</span>
+            </div>
+            <div class="row">
+              <span>Renewal: {{element?.vehicles[0].renewaldate }}</span>
+            </div>
+            <div class="row">
+              <span>status: {{element?.vehicles[0].status }}</span>
+            </div>
+            
+          </div>
+        </mat-card>
+        <mat-card-content *ngIf="element?.lastLogin">
+          Last Login : <span [ngStyle]="{'color': backColor}">{{ element?.lastLogin | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
+        </mat-card-content>
+      </mat-card>
     </div>
   </div>
 </ng-template>
+
+

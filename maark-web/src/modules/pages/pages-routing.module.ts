@@ -60,6 +60,9 @@ const routes: Routes = [
       { path: 'telco', 
         loadChildren: () => import('../telCompanies/telcompany.module').then((m) => m.TelCompanyModule), canActivate: [AuthGuard]
       },
+      { path: 'mail-template', 
+        loadChildren: () => import('../email-templates/email-templates.module').then((m) => m.EmailTemplatesModule), canActivate: [AuthGuard]
+      },
     ]
   }
 ];

@@ -196,10 +196,10 @@
             <button disabled="true" mat-raised-button (click)="goToVehiclesList()" *ngIf="hasPermission('EMAIL-SETTINGS.MENU')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Email settings</span><mat-icon matListItemIcon>contact_mail</mat-icon> 
             </button>
-            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" *ngIf="hasPermission('EMAIL-TEMPLATE.MENU')" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToEmailTemplateList()" *ngIf="hasPermission('EMAIL-TEMPLATE.MENU')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>Email Template</span><mat-icon matListItemIcon>drafts</mat-icon> 
             </button>
-            <button disabled="true" mat-raised-button (click)="goToVehiclesList()" *ngIf="hasPermission('SIM.MENU')" class="w-100" style="display: flex;justify-content: space-between;">
+            <button mat-raised-button (click)="goToSimDetailsList()" *ngIf="hasPermission('SIM.MENU')" class="w-100" style="display: flex;justify-content: space-between;">
               <span>SIM</span><mat-icon matListItemIcon>verified</mat-icon> 
             </button>
             <button disabled="true" mat-raised-button (click)="goToVehiclesList()" *ngIf="hasPermission('UTILITY.MENU')" class="w-100" style="display: flex;justify-content: space-between;">

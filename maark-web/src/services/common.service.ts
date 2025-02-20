@@ -5,6 +5,7 @@ import { Country, State, City } from 'country-state-city';
 @Injectable({
   providedIn: 'root'
 })
+
 export class CommonService {
 
   getTelCompanyTypes() : SelectItemDto[] {
@@ -14,6 +15,17 @@ export class CommonService {
       { id:7, name: "TELKOMSEL"},{ id:8 , name: "VODAFONE"},  { id:9 , name: "XPAX"},
     ];
   }
+  
+  generateRandomPassword(length: number = 6): string {
+    const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let password = '';
+    for (let i = 0; i < length; i++) {
+      const randomIndex = Math.floor(Math.random() * charset.length);
+      password += charset[randomIndex];
+    }
+    return password;
+  }
+
   getCountries() {
     const rawCountries =Country.getAllCountries();
     const countries = rawCountries.map((country) => ({
@@ -57,7 +69,6 @@ export class CommonService {
   combineAndOr(andCombine?:boolean){
     return andCombine?'and':'or';
   }
-
   getVehicleTypeIcon(type:string): string{
     switch(type){
       case 'Car': return 'directions_car'; break;

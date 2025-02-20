@@ -12,14 +12,13 @@ import { CustomersComponent } from './customers.component';
 import { ListCustomersComponent } from './list-customers/list-customers.component';
 import { SearchCustomersComponent } from './search-customer/search-customers.component';
 import { AddEditViewCustomerComponent } from './add-edit-view-customer/add-edit-view-customer.component';
-import { CustomerCardDetailComponent } from './customer-card-detail/customer-card-detail.component';
+
 
 @NgModule({
   declarations: [
     CustomersComponent,
     ListCustomersComponent,
     SearchCustomersComponent,
-    CustomerCardDetailComponent,
     AddEditViewCustomerComponent
   ],
   imports: [
@@ -28,10 +27,11 @@ import { CustomerCardDetailComponent } from './customer-card-detail/customer-car
     ReactiveFormsModule, 
     HttpClientModule,
     RouterModule,
+    CustomersRoutingModule,
     SharedModule,
     SharedServicesModule,
     CustomersMaterialModule,
-    CustomersRoutingModule,
+    
     NgxMatSelectSearchModule,
   ],
   providers: [

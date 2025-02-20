@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AccountsService } from '../../services/account.service';
-
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-custom-header',
@@ -17,7 +17,8 @@ export class CustomHeaderComponent implements OnInit {
 
   constructor( 
     private accountService: AccountsService, 
-    public router: Router
+    public router: Router,
+    private location: Location,
   ) {
 
   }
@@ -41,7 +42,8 @@ export class CustomHeaderComponent implements OnInit {
   }
   async goToUserEdit() {
     const id= localStorage.getItem("userId")
-    return this.router.navigate([`/pages/users/edit/${id}`]);
+    // return this.router.navigate([`/pages/users/edit/${id}`]);
+    this.router.navigate(['pages/users/profile'], { queryParams: { id : id } });
   }
   async logout(){
     await window.localStorage.clear();
@@ -53,6 +55,9 @@ export class CustomHeaderComponent implements OnInit {
     localStorage.removeItem('permissions');
     this.accountService.RefreshMemory();
     return this.router.navigate(['/login']);
+  }
+  async goBack() {
+    await this.location.back();
   }
 
   

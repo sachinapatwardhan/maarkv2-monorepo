@@ -1,3 +1,5 @@
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
+
 <mat-card  class="container-parent" style="padding:0px !important;">
   <app-custom-header>
     <div title>
@@ -72,7 +74,7 @@
   <mat-card class="container-child" appearance="outlined">
     <mat-card-content style="height: 100%;">
       <div class="row">
-        <div class="col-lg-4 col-md-6 col-sm-6 pb-2" *ngFor="let header of distinctTags">
+        <div class="col-lg-3 col-md-3 col-sm-6" *ngFor="let header of distinctTags">
           <mat-card style="padding: 2px !important;" appearance="outlined">
             <mat-card-title class="w-100" style="display: flex; justify-content: space-between; align-items: center;">
               <span>&nbsp;{{header}}</span> 
@@ -81,11 +83,11 @@
             
             <mat-divider></mat-divider>
             <mat-card-content>
-              <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 4px;">
                 <div 
                   (click)="removePermission(permission)" 
                   *ngFor="let permission of filterPermissionsByTag(header)" 
-                  style="flex: 1 1 calc(33.33% - 8px); box-sizing: border-box; text-align: center;">
+                  style="flex: 1 1 calc(100% - 8px); box-sizing: border-box; text-align: center;">
                   <span style="display: flex; font-size: small; align-items: center;">
                     <mat-icon color="accent" style="font-size:medium;">cancel</mat-icon>{{ permission.name }}
                   </span>

@@ -1,0 +1,163 @@
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
+<div *ngIf="showContent===true" >
+  <mat-card class="container-parent" style="padding:0px !important;">
+    <app-custom-header >
+      <div title>
+        <h1 color="primary">Email Templates</h1>
+      </div>
+      <div headeractions>
+        <div>
+          <button mat-icon-button *ngIf="addFlag===true">
+            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+          </button>&nbsp;
+          <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode">
+            <mat-icon>display_settings</mat-icon>
+          </button>
+          <mat-menu #menuDisplayMode="matMenu">
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+              <mat-icon>view_list</mat-icon>
+              <span>List View</span>
+            </button>
+            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+              <mat-icon>grid_view</mat-icon>
+              <span>Card View</span>
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </app-custom-header>
+    <mat-card-content class="container-child">
+      <mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel #panelSearch>
+            <mat-expansion-panel-header>
+              <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;"> 
+                <div style="display: flex; align-items: center;">
+                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
+                      {{ chip }}
+                      <button matChipRemove>
+                        <mat-icon>cancel</mat-icon>
+                      </button>
+                    </mat-chip>
+                  </mat-chip-set>
+                </div> 
+                <span color="accent"><b>{{dataSourceFilteredLength}}</b> Templates found.</span>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <app-search-email-templates [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-email-templates>    
+          </mat-expansion-panel>
+        </mat-accordion>
+        <!-- <ng-container *ngTemplateOutlet="searchForm" ></ng-container> -->
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content>
+    </mat-card-content>
+    <mat-paginator
+        [length]="dataSourceFilteredLength"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="gridChange($event)"
+        aria-label="Select page">
+    </mat-paginator>
+  </mat-card>
+</div>
+
+
+<ng-template #searchForm>
+  
+</ng-template>
+
+<ng-template #tableViewTemplate>
+  <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
+    <ng-container matColumnDef="id">
+      <mat-header-cell *matHeaderCellDef class="id-column">#</mat-header-cell>
+      <mat-cell *matCellDef="let element; let i = index" data-label="#" class="id-column">
+        {{ ((pageNo-1) * +pageSize) + i + 1 }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="emailFrom">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >From</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="emailFrom">
+        {{element?.emailFrom}}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="type">
+      <mat-header-cell *matHeaderCellDef >Type</mat-header-cell> 
+      <mat-cell *matCellDef="let element" data-label="appInfo" >
+        {{element?.type}}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="emailSubject">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Subject</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="emailSubject" 
+      >
+        {{element?.emailSubject}}
+      </mat-cell>
+    </ng-container>
+    <!-- <ng-container matColumnDef="emailBody">
+      <th mat-header-cell *matHeaderCellDef> Content </th>
+      <td mat-cell *matCellDef="let element">
+        <div [innerHTML]="element.emailBody"></div>
+      </td>
+    </ng-container> -->
+    
+    <ng-container matColumnDef="action">
+      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
+        {{element.action}}
+        <mat-icon  matTooltip="Edit Template" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+        <mat-icon  matTooltip="Delete Template" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+      </mat-cell>
+    </ng-container>
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" 
+      (click)="onRowClick(row)"
+      (mouseenter)="showTooltip($event, row?.emailBody)"
+      (mouseleave)="hideTooltip()" >
+    </mat-row>
+  </mat-table>
+</ng-template>
+
+<ng-template #cardViewTemplate>
+  <div class="row">
+    <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
+      <mat-card appearance="outlined">
+        <mat-card-header color="primary">
+          <mat-card-title-group>
+            <div>
+              <mat-card-title>{{element.profileName}}</mat-card-title>
+              <mat-card-subtitle>{{element.email}}</mat-card-subtitle>
+            </div>
+            <span class="example-spacer"></span>
+            <div>
+              <mat-icon mat-mini-fab  matTooltip="Edit User" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+              <mat-icon mat-mini-fab  matTooltip="View User" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>
+              <mat-icon mat-mini-fab color="warn" matTooltip="Delete User" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+              <mat-icon mat-mini-fab  matTooltip="View/Edit User Roles">manage_accounts</mat-icon>
+            </div>
+          </mat-card-title-group>
+        </mat-card-header>
+        
+        <mat-card-content>
+          
+        </mat-card-content>
+        <!-- <mat-card-actions>
+          <mat-icon matTooltip="Edit User" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+          <mat-icon matTooltip="View User" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>
+          <mat-icon matTooltip="Delete User" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+          <mat-icon matTooltip="View/Edit User Roles">manage_accounts</mat-icon>
+        </mat-card-actions> -->
+      </mat-card>
+    </div>
+  </div>
+</ng-template>

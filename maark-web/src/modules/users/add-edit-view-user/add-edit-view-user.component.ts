@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, model, OnInit, signal } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
-import { CreateUserDto, SelectItemDto, SingleResponseDto, UpdatePasswordDto, UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
+import { ChangePasswordDto, CreateUserDto, SelectItemDto, SingleResponseDto,  UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
 import { FormArray, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -17,22 +17,41 @@ import { isContext } from "vm";
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { environment } from "@bugz-mono/shared-environments";
 import { AccountsService } from "../../../services/account.service";
+export enum USER_FORM_MODE {
+  NONE='none',
+  ADD_CUSTOMER = 'add-customer',
+  ADD_USER = 'add-user',
+  EDIT_CUSTOMER = 'edit-customer',
+  EDIT_USER = 'edit-user',
+  CHANGE_PASSWORD = 'change-password',
+  RESET_PASSWORD = 'reset-password',
+  PROFILE='profile'
+}
+
 
 @Component({
   selector: 'app-add-edit-view-user',
   templateUrl:'./add-edit-view-user.component.html',
   styleUrls: ['./add-edit-view-user.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class AddEditViewUserComponent  extends BaseEntityComponent implements OnInit {
+  formMode=USER_FORM_MODE.NONE;
   isLoading=false;
   imageProfileSource?: string | ArrayBuffer | null = null;
   imageProfileFile?: File | null;
 
+  showGeneralInfo:boolean=false;
+  showChangePasswordInfo:boolean=false;
+  showResetPasswordInfo:boolean=false;
+  showAccountInfo:boolean=false;
+
   generalInfoForm!: FormGroup;
   generalInfoDatasource?: UserGeneralInfoDto;
-
+  
   changePasswordForm!: FormGroup;
+  resetPasswordForm!: FormGroup;
+
   userSettingsForm!: FormGroup;
   datasource!: CreateUserDto;
   genders = GENDER;
@@ -55,9 +74,8 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   rolesDatasource?:SelectItemDto[]=[];
 
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private httpClient: HttpClient,
-    private router: Router,
+    activatedRoute: ActivatedRoute,
+    router: Router,
     private location: Location,
     private fb: FormBuilder,
     private readonly snackbarService: SnackbarService,
@@ -67,19 +85,117 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     private readonly commonService: CommonService,
     private readonly dialogService: SharedDialogService,
     accountService: AccountsService,
+    private cdr: ChangeDetectorRef,
   ) {
     super(activatedRoute,accountService);
   }
 
-  ngOnInit(): void {
+  override ngOnInit(): void {
+    super.ngOnInit();
+    console.log('last segment: ',this.urlLastSegment);
+
+    switch(this.urlLastSegment){
+      case 'add-user': 
+        this.mode= ACTION_MODE.ADD;   
+        this.formMode= USER_FORM_MODE.ADD_USER; 
+        this.showGeneralInfo=true;
+        break;
+      case 'add-customer': 
+        this.mode= ACTION_MODE.ADD; 
+        this.formMode= USER_FORM_MODE.ADD_CUSTOMER; 
+        this.showGeneralInfo=true;
+        break;
+      case 'edit-user':
+        this.formMode= USER_FORM_MODE.EDIT_USER; 
+        this.mode= ACTION_MODE.EDIT;
+        this.showGeneralInfo=true; 
+        break;
+      case 'edit-customer':
+        this.formMode= USER_FORM_MODE.EDIT_CUSTOMER; 
+        this.mode= ACTION_MODE.EDIT;
+        this.showGeneralInfo=true; 
+        break;
+      case 'change-password':
+        this.formMode= USER_FORM_MODE.CHANGE_PASSWORD; 
+        this.mode= ACTION_MODE.EDIT;
+        this.showChangePasswordInfo=true; 
+        break;
+      case 'reset-password':
+        this.formMode= USER_FORM_MODE.RESET_PASSWORD; 
+        this.mode= ACTION_MODE.EDIT;
+        this.showResetPasswordInfo=true; 
+        break;
+      case 'profile':
+        this.formMode= USER_FORM_MODE.PROFILE; 
+        this.mode= ACTION_MODE.EDIT;
+        this.showGeneralInfo=true;
+        this.showChangePasswordInfo=true; 
+        break;
+      case 'view': this.mode= ACTION_MODE.VIEW; break;
+    }
+    
+    this.route.queryParams.subscribe(params => {
+      this.id = params['id'];
+      if(this.id){
+        this.loadGeneralInfo();
+        this.loadUserRoles();
+      }
+    });
+
+    console.log('mode',this.mode);
     this.countriesDatasource = Country.getAllCountries(); // this.commonService.getCountries();
     this.loadApps();
     this.loadRoles();
     this.initForms();
-    if(this.id){
-      this.loadGeneralInfo();
-      this.loadUserRoles();
-    }
+    
+    
+  }
+  async initForms(){
+    this.generalInfoForm = this.fb.group({
+      id:[''],
+      username: ['', [Validators.required, Validators.minLength(3)]],
+      email: ['', [Validators.required, Validators.email]],
+      profileName: ['', [Validators.required]],
+      phone: ['', [Validators.required]],
+      gender: ['', Validators.required], 
+      country: ['', Validators.required],
+      image: ['', Validators.required],
+      idApp: ['', Validators.required],
+      platform: ['', Validators.required],
+      appVersion: ['', Validators.required],
+    });
+
+    this.userSettingsForm = this.fb.group({
+      OTP: ['', []],
+      IsMobileVerify: [false,],
+      Type: ['', [Validators.required]],
+      // idApp: ['', [Validators.pattern(/^[0-9]{10}$/)]],
+      Notification: [false, Validators.required], 
+      LastLogin: ['', [Validators.required]],
+      AppVersion: this.fb.array([]),
+      Platform: ['', []],
+      SpeedValue: ['', []],
+      IsIgnition: ['', []],
+      IsEmail: ['', []],
+      IdleMinute:['', []],
+      Amount:[0.00, []],
+    });
+
+    this.changePasswordForm = this.fb.group({
+      newPassword: ['', [Validators.required, Validators.minLength(4)]],
+      confirmPassword: ['', [Validators.required]]
+    }, { validators: this.passwordsMatch });
+
+    this.resetPasswordForm = this.fb.group({
+      newPassword: ['', [Validators.required, Validators.minLength(4)]],
+    });
+  }
+
+  isVersionReadonly(){
+    return (this.mode !== ACTION_MODE.ADD) ? true:false; 
+  }
+  isPlatformDisabled(){
+    return (this.mode!== ACTION_MODE.ADD) ? true:false; 
   }
   loadUserRoles(){
     this.usersService.getOne(this.id).subscribe({
@@ -147,45 +263,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       }
     }
   }
-  async initForms(){
-    this.generalInfoForm = this.fb.group({
-      id:[''],
-      username: ['', [Validators.required, Validators.minLength(3)]],
-      email: ['', [Validators.required, Validators.email]],
-      profileName: ['', [Validators.required]],
-      phone: ['', [Validators.required]],
-      gender: ['', Validators.required], 
-      country: ['', Validators.required],
-      image: ['', Validators.required],
-      idApp: ['', Validators.required],
-      platform: ['', Validators.required],
-      appVersion: ['', Validators.required],
-    });
-
-    this.userSettingsForm = this.fb.group({
-      OTP: ['', []],
-      IsMobileVerify: [false,],
-      Type: ['', [Validators.required]],
-      // idApp: ['', [Validators.pattern(/^[0-9]{10}$/)]],
-      Notification: [false, Validators.required], 
-      LastLogin: ['', [Validators.required]],
-      AppVersion: this.fb.array([]),
-      Platform: ['', []],
-      SpeedValue: ['', []],
-      IsIgnition: ['', []],
-      IsEmail: ['', []],
-      IdleMinute:['', []],
-      Amount:[0.00, []],
-    });
-
-    this.changePasswordForm = this.fb.group({
-      currentPassword: ['', [Validators.required, Validators.minLength(4)]],
-      newPassword: ['', [Validators.required, Validators.minLength(4)]],
-      confirmPassword: ['', [Validators.required]]
-    }, { validators: this.passwordsMatch });
-
-  }
-
+  
   passwordsMatch(group: FormGroup) {
     const newPassword = group.get('newPassword')?.value;
     const confirmPassword = group.get('confirmPassword')?.value;
@@ -398,18 +476,17 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       console.log(error);
     }
   }
-  async onPasswordFormSubmit(){
+  async onChangePasswordFormSubmit(){
     if (!this.changePasswordForm.valid) {
       return;
     }
-    const updatePasswordDto : UpdatePasswordDto = {
+    const updatePasswordDto : ChangePasswordDto = {
       id: this.id,
-      currentPassword: this.changePasswordForm.value.currentPassword,
       newPassword: this.changePasswordForm.value.newPassword,
     };
     console.log('general info dto:', updatePasswordDto);  
     this.isLoading = true;
-    this.usersService.updatePassword(updatePasswordDto).subscribe(
+    this.usersService.changePassword(updatePasswordDto).subscribe(
     {
       next: (res : SingleResponseDto<any>) => {
         if (!res.success) {
@@ -421,12 +498,43 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       },
       error: (err) => {
         console.log('error uploading files',err);
-        this.snackbarService.showMessage("info",'Unable to update User.', );
+        this.snackbarService.showMessage("info",'Unable to update password.', );
       },
       complete: () => {
         this.isLoading=false;
       }
     });
   }
+
+  async onResetPasswordFormSubmit(){
+    // if (!this.changePasswordForm.valid) {
+    //   return;
+    // }
+    // const updatePasswordDto : ChangePasswordDto = {
+    //   id: this.id,
+    //   newPassword: this.changePasswordForm.value.newPassword,
+    // };
+    // console.log('general info dto:', updatePasswordDto);  
+    // this.isLoading = true;
+    // this.usersService.updatePassword(updatePasswordDto).subscribe(
+    // {
+    //   next: (res : SingleResponseDto<any>) => {
+    //     if (!res.success) {
+    //       this.snackbarService.showMessage("success",res.message);
+    //       return;
+    //     }
+    //     console.log('update password response:', res);
+    //     this.snackbarService.showMessage("success",'updated Password.');
+    //   },
+    //   error: (err) => {
+    //     console.log('error uploading files',err);
+    //     this.snackbarService.showMessage("info",'Unable to update User.', );
+    //   },
+    //   complete: () => {
+    //     this.isLoading=false;
+    //   }
+    // });
+  }
+
 
 }

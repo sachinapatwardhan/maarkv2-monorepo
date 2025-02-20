@@ -1,28 +1,24 @@
 <app-custom-header>
   <div title>
-    <div class="heading">{{ mode.toUpperCase()}} USER</div>
+    <!-- <div class="heading">{{ mode.toUpperCase()}} USER</div> -->
   </div>
   <div headeractions>
-    <button mat-icon-button (click)="cancel()">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
   </div>
 </app-custom-header>
 <mat-card class="container-parent">
   <mat-card-content>
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" #tabGroup>
-      <mat-tab label="General">
+      <mat-tab label="General" *ngIf="showGeneralInfo===true">
         <ng-container *ngTemplateOutlet="generalInfoFormTemplate"></ng-container>
       </mat-tab>
-      <mat-tab label="Accounts">
+      <mat-tab label="Accounts" *ngIf="showAccountInfo===true">
         <ng-container *ngTemplateOutlet="accountsFormTemplate"></ng-container>
       </mat-tab>
-      <!-- *ngIf="isLoggedInUser()" -->
-      <mat-tab label="Password" >
-        <ng-container *ngTemplateOutlet="passwordFormTemplate"></ng-container>
+      <mat-tab label="Change Password"  *ngIf="showChangePasswordInfo===true">
+        <ng-container *ngTemplateOutlet="changePasswordTemplate"></ng-container>
       </mat-tab>
-      <mat-tab label="Statistics">
-        <ng-container *ngTemplateOutlet="userSettingsFormTemplate"></ng-container>
+      <mat-tab label="Reset Password" *ngIf="showResetPasswordInfo===true">
+        <ng-container *ngTemplateOutlet="resetPasswordTemplate"></ng-container>
       </mat-tab>
     </mat-tab-group>
   </mat-card-content>
@@ -52,7 +48,6 @@
           </div>  
           <div class="col-lg-8 col-md-6 col-sm-12">
             <mat-card-content>
-              
                 <div class="row">
                   <!-- Name -->
                   <div class="col-lg-6 col-md-6 col-sm-12">
@@ -81,7 +76,7 @@
                   <div class="col-lg-8 col-md-9 col-sm-12">
                     <mat-form-field appearance="fill" class="w-100">
                       <mat-label>Email</mat-label>
-                      <input matInput formControlName="email" placeholder="Enter your email" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
+                      <input matInput formControlName="email" placeholder="Enter your email" />
                       <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
                         Email is required
                       </mat-error>
@@ -172,16 +167,16 @@
                         </mat-option>
                       </mat-select>
                       <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('required')">
-                        Speed value is required
+                        App is required
                       </mat-error>
                     </mat-form-field>
                   </div>
                   <div class="col-lg-4 col-md-4 col-sm-12">
                     <mat-form-field appearance="fill" class="w-100">
                       <mat-label>App. version</mat-label>
-                      <input matInput formControlName="appVersion" placeholder="App. version"/>
+                      <input matInput formControlName="appVersion" placeholder="App. version" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
                       <mat-error *ngIf="generalInfoForm.get('appVersion')?.hasError('required')">
-                        Speed value is required
+                        App version is required
                       </mat-error>
                       <mat-error *ngIf="generalInfoForm.get('appVersion')?.hasError('minlength')">
                         Name must be at least 3 characters long
@@ -190,7 +185,7 @@
                   </div>
                   <div class="col-lg-4 col-md-4 col-sm-12">
                     <mat-form-field appearance="fill" class="w-100">
-                      <mat-select formControlName="platform" (selectionChange)="onPlatformChange($event)">
+                      <mat-select formControlName="platform" (selectionChange)="onPlatformChange($event)" >
                         <mat-select-trigger >
                           <div style="display: flex;align-items: center;">
                             <mat-icon>{{ selectedPlatform ==='android' ? 'android' : 'apple' }}</mat-icon>&nbsp;
@@ -207,26 +202,28 @@
                     </mat-form-field>
                   </div>
                 </div>
-                <div class="row"><mat-divider></mat-divider></div>
+                <div class="row">
+                  <mat-divider></mat-divider>
+                </div>
+                <div class="row pt-2">
+                  <div class="flex-justify">
+                    <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
+                      <mat-icon>save</mat-icon>&nbsp;Update General Info.
+                    </button>
+                    <button mat-icon-button  (click)="cancel()">
+                      <mat-icon>navigate_before</mat-icon>
+                    </button>
+                  </div>
+                </div>
             </mat-card-content>
           </div>
         </div>
       </form>    
-      <div class="row mt-2">
-        <div class="col-lg-6 col-md-6 col-sm-12">
+      <!-- <div class="row mt-2">
+        <div class="col-lg-12 col-md-12 col-sm-12">
           <mat-label color="primary">Last Login: {{generalInfoForm.value.lastLogin}}</mat-label>
         </div>
-        <div class="col-lg-6 col-md-6 col-sm-12">
-          <mat-card-actions align="end">
-            <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
-              <mat-icon>save</mat-icon>&nbsp;Update General Info.
-            </button>&nbsp;
-            <button mat-icon-button [disabled]="!generalInfoForm.valid" (click)="goToNextTab(tabGroup)">
-              <mat-icon>navigate_next</mat-icon>
-            </button>
-          </mat-card-actions>
-        </div>
-      </div>
+      </div> -->
     </mat-card-content>
   </mat-card>
 </ng-template>
@@ -277,18 +274,14 @@
   </mat-card>
 
 </ng-template>
-<ng-template #passwordFormTemplate>
+<ng-template #changePasswordTemplate>
   <mat-card>
     <mat-card-content>
       <form [formGroup]="changePasswordForm" >
         <mat-card-content>
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Current Password</mat-label>
-            <input matInput type="password" formControlName="currentPassword">
-            <mat-error *ngIf="changePasswordForm.get('currentPassword')?.hasError('required')">
-              Current password is required
-            </mat-error>
-          </mat-form-field>
+          <mat-card-title>
+            {{ generalInfoDatasource?.email}}
+          </mat-card-title>
         </mat-card-content>
         <mat-card-content>
           <div class="row">
@@ -319,17 +312,73 @@
           </div>
         </mat-card-content>
         <mat-divider></mat-divider>
-        <mat-card-content align="end">
-          <button mat-raised-button type="submit" [disabled]="changePasswordForm.invalid" (click)="onPasswordFormSubmit()">
-            <mat-icon>save</mat-icon>&nbsp;Change Password
-          </button>
-        </mat-card-content>
+        <div class="row">
+          <mat-divider></mat-divider>
+        </div>
+        <div class="row pt-2">
+          <div class="flex-justify">
+            <button mat-raised-button [disabled]="changePasswordForm.invalid" (click)="onChangePasswordFormSubmit()">
+              <mat-icon>save</mat-icon>&nbsp;change password
+            </button>
+            <button mat-icon-button (click)="cancel()">
+              <mat-icon>navigate_before</mat-icon>
+            </button>
+          </div>
+        </div>
       </form>
     </mat-card-content>
   </mat-card>
 </ng-template>
-<ng-template #userSettingsFormTemplate>
-  
+<ng-template #resetPasswordTemplate>
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="resetPasswordForm" >
+        <mat-card-content>
+          <mat-card-title>
+            Password will be sent to customer's email
+          </mat-card-title>
+          <mat-card-subtitle>
+             Are you sure to Reset Password of {{ generalInfoDatasource?.email}} ?
+          </mat-card-subtitle>
+        </mat-card-content>
+        <mat-card-content>
+          <div class="row">
+            <div class="col-md-6 col-ms-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>New Password</mat-label>
+                <input matInput type="password" formControlName="newPassword">
+                <mat-error *ngIf="changePasswordForm.get('newPassword')?.hasError('required')">
+                  New password is required
+                </mat-error>
+                <mat-error *ngIf="changePasswordForm.get('newPassword')?.hasError('minlength')">
+                  Password must be at least 4 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-divider></mat-divider>
+        <div class="row">
+          <mat-divider></mat-divider>
+        </div>
+        <div class="row pt-2">
+          <div class="flex-justify">
+            <button mat-raised-button [disabled]="resetPasswordForm.invalid" (click)="onResetPasswordFormSubmit()">
+              <mat-icon>save</mat-icon>&nbsp;change password
+            </button>
+            <button mat-icon-button (click)="cancel()">
+              <mat-icon>navigate_before</mat-icon>
+            </button>
+          </div>
+        </div>
+        <!-- <mat-card-content align="end">
+          <button mat-raised-button type="submit" [disabled]="changePasswordForm.invalid" (click)="onPasswordFormSubmit()">
+            <mat-icon>save</mat-icon>&nbsp;Change Password
+          </button>
+        </mat-card-content> -->
+      </form>
+    </mat-card-content>
+  </mat-card>
 </ng-template>
 
 

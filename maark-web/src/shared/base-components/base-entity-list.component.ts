@@ -29,7 +29,7 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
     sortField = 'id';
     sortOrder = 'asc';
     
-    addFlag = false; editFlag = false; deleteFlag = false; viewFlag=false; showContent= true;
+    addFlag = false; editFlag = false; deleteFlag = false; viewFlag=false; showContent= false;
 
     displayMode: DISPLAY_MODE= DISPLAY_MODE.LIST_VIEW;
     SHOW_LIST_MODE= false;
