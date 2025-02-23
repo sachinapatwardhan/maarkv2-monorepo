@@ -22,7 +22,7 @@ import { SearchAssignDeviceModel } from '../../../models/search/search-assign-de
   selector: 'app-assign-device-main',
   templateUrl: './assign-device-main.component.html',
   styleUrl: './assign-device-main.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 
 export class AssignDeviceMainComponent extends BaseEntityListComponent<any> implements OnInit  {
@@ -110,7 +110,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
         this.entityType= ASSIGN_DEVICE_TYPE.LICENCE; break;
     }
     this.isLoading=false;
-    this.cdr.detectChanges();
+    // this.cdr.detectChanges();
 
   }
 
@@ -344,7 +344,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       },
       complete: () => {
        this.isLoading=false;
-       this.cdr.detectChanges();
+      //  this.cdr.detectChanges();
       }
     });
   }
@@ -453,7 +453,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.assignService.downloadAssignedDevicesToSalesAgent(this.queryOptions).subscribe({
         next: (blob) => {
           this.isLoading=false;
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -476,7 +476,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.assignService.downloadAssignedDevicesToDistributor(this.queryOptions).subscribe({
         next: (blob) => {
           this.isLoading=false;
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -499,7 +499,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.assignService.downloadAssignedDevicesToAgentRetailer(this.queryOptions).subscribe({
         next: (blob) => {
           this.isLoading=false;
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -538,7 +538,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.assignService.downloadAssignDevicesToSalesAgentTemplate().subscribe({
         next: (blob) => {
           this.isLoading=false;
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -561,7 +561,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.assignService.downloadAssignDevicesToDistributorTemplate().subscribe({
         next: (blob) => {
           this.isLoading=false;
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -584,7 +584,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       this.assignService.downloadAssignDevicesToAgentRetailerTemplate().subscribe({
         next: (blob) => {
           this.isLoading=false;
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;

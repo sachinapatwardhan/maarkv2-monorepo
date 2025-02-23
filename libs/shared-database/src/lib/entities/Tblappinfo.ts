@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, OneToMany, PrimaryGeneratedColumn } from "t
 import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tbllicencemanager } from "./Tbllicencemanager";
 import { Tbluserinformation } from "./Tbluserinformation";
+import { Tblvehicle } from "./Tblvehicle";
 
 @Entity("tblappinfo", { schema: "maarkdb" })
 export class Tblappinfo {
@@ -69,5 +70,9 @@ export class Tblappinfo {
 
   @OneToMany(() => Tbluserinformation, (tbluserinformation) => tbluserinformation.app)
   users?: Tbluserinformation[];
+
+  @OneToMany(() => Tblvehicle, (tblvehicle) => tblvehicle.app)
+  vehicles?: Tblvehicle[];
+
 
 }

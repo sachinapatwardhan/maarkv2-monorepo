@@ -2,21 +2,27 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGenerate
 import { Tbluserinformation } from "./Tbluserinformation";
 import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tblvehicletype } from "./Tblvehicletype";
+import { Tblappinfo } from "./Tblappinfo";
+import { TblVehicleGroup } from "./Tblvehiclegroup";
 
 @Entity("tblvehicle")
 export class Tblvehicle {
   @PrimaryGeneratedColumn({ type: "int", name: "id" })
   id?: number;
 
+  @Column("varchar", { name: "iduser", nullable: true })
+  idUser?: string | null;
+
+
   @ManyToOne(() => Tbluserinformation, (tbluserinformation) => tbluserinformation.vehicles)
   @JoinColumn([{ name: "iduser", referencedColumnName: "id"}])
   user?: Tbluserinformation;
 
-  // @Column("varchar", { name: "deviceId", nullable: true })
-  // deviceId?: string | null;
+  @Column("varchar", { name: "deviceid", nullable: true })
+  deviceId?: string | null;
 
   @OneToOne(() => Tblgpsdevice, (device) => device.vehicle)
-  @JoinColumn({name: "deviceId", referencedColumnName: "deviceId"})
+  @JoinColumn({name: "deviceid", referencedColumnName: "deviceId"})
   device?: Tblgpsdevice;
   
   @Column("varchar", { name: "Name", nullable: true, length: 200 })
@@ -157,8 +163,7 @@ export class Tblvehicle {
   @Column("varchar", { name: "ShareCode", nullable: true, length: 45 })
   shareCode?: string | null;
 
-  @Column("int", { name: "IdGroup", nullable: true })
-  idGroup?: number | null;
+
 
   @Column("tinyint", {
     name: "IsPowercutoff",
@@ -318,6 +323,22 @@ export class Tblvehicle {
     default: () => "'0'",
   })
   average?: string | null;
+
+  @Column("int", { name: "idApp", nullable: true })
+  idApp!: number | null;
+
+  @ManyToOne(() => Tblappinfo, (tblappinfo) => tblappinfo.users)
+  @JoinColumn([{ name: "idApp", referencedColumnName: "id"}])
+  app?: Tblappinfo;
+
+
+  @Column("int", { name: "IdGroup", nullable: true })
+  idGroup?: number | null;
+
+  @ManyToOne(() => TblVehicleGroup, (vehiclegroup) => vehiclegroup.vehicles)
+  @JoinColumn([{ name: "IdGroup", referencedColumnName: "id"}])
+  group?: TblVehicleGroup;
+
 
 
 

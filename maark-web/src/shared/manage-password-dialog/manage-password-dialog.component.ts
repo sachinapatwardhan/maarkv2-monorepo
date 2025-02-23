@@ -72,7 +72,7 @@ export class ManagePasswordDialogComponent implements OnInit  {
             }
             this.response= res.message;
             this.snackbarService.showMessage("success",res.message);
-            this.cdr.detectChanges();
+            // this.cdr.detectChanges();
             this.dialogRef.close(true);
           },
           error: (err) => {

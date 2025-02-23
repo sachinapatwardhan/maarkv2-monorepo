@@ -14,8 +14,8 @@
       <div headeractions>
         <div>
           <button mat-icon-button *ngIf="addFlag===true">
-            <mat-icon class="image-icon" matTooltip="export to Excel" (click)="downloadExcel()">file_download</mat-icon>
-          </button>&nbsp;
+            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+          </button>
           <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
             <mat-icon>display_settings</mat-icon>
           </button>
@@ -68,6 +68,9 @@
       <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW">
         <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
       </mat-card-content>
+      <mat-card-content *ngIf="displayMode===DISPLAY_MODE.BROWSER_VIEW" class="pt-2">
+        <ng-container *ngTemplateOutlet="browseViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      </mat-card-content> 
     </mat-card-content>
     <mat-paginator
             [length]="dataSourceFilteredLength"
@@ -88,13 +91,14 @@
     <ng-container matColumnDef="id">
       <mat-header-cell *matHeaderCellDef class="fixed-column" style="width: 30px !important;">#</mat-header-cell>
       <mat-cell *matCellDef="let element; let i = index" data-label="#" class="fixed-column">
-        <mat-icon [class]="element.device?.status" [matTooltip]="getStatusTooltip(element.device)" matTooltipPosition="above" matTooltipShowDelay="500" style="cursor: pointer;">label</mat-icon>
-        {{ ((pageNo-1) * +pageSize) + i + 1 }}
+        <span *ngIf="element.isOnline===0" class="material-icons grid-icon-delete">location_off</span> 
+            <span *ngIf="element.isOnline===1" class="material-icons grid-icon-edit">location_on</span> 
+            <span>{{ ((pageNo-1) * +pageSize) + i + 1 }}</span>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="user.email">
+    <ng-container matColumnDef="user">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >User</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="user.email">
+      <mat-cell *matCellDef="let element" data-label="user">
         <div class="row">
           <div class="col-md-12">
             {{element?.user?.profileName}}
@@ -105,59 +109,80 @@
         </div>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="name">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Name</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="name" >
-        <mat-icon color="primary">{{getVehicleTypeIcon(element.vehicleType?.type)}}</mat-icon>&nbsp;{{element?.name}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="device.imei">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >IMEI</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="device.imei"
-        >{{element?.device?.imei}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="deviceType">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device Type</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="deviceType">
-        <mat-icon [color]="(element.isOnline)?'primary':'accent'">{{getIsOnlineIcon(element.isOnline)}}</mat-icon>&nbsp;
-        {{element?.deviceType}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="vehicleType.type">
+    <ng-container matColumnDef="vehicle">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Vehicle</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="vehicleType.type"
-        >{{element?.vehicleType?.type}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="device.activationDate">
-      <mat-header-cell *matHeaderCellDef class="date-column" >Activation</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="device.activationDate" class="date-column" >
-        {{ element?.device?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      <mat-cell *matCellDef="let element" data-label="vehicle" >
+        <div class="row">
+          <div class="col-md-12" style="display: flex;align-items: center;">
+            <mat-icon color="primary">{{getVehicleTypeIcon(element.vehicleType?.type)}}</mat-icon>&nbsp;{{element?.name}}
+          </div>
+          <div class="col-md-12">
+            {{element?.group?.groupName}}
+          </div>
+        </div>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="device.expiryDate">
+    <ng-container matColumnDef="device">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="device">
+        <div class="row">
+          <div class="col-md-12">
+            IMEI:&nbsp;{{element?.device?.imei}}
+          </div>
+          <div class="col-md-12">
+            Device:&nbsp;{{element?.device?.deviceId}}
+          </div>
+          <div class="col-md-12">
+            {{element.deviceCompany}} ({{element?.deviceType}})
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="activationDate">
+      <mat-header-cell *matHeaderCellDef class="date-column" >Activation</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="activationDate" class="date-column" >
+        {{ element?.device?.licences[0]?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="expiryDate">
       <mat-header-cell *matHeaderCellDef class="date-column" >Expiry</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="device.expiryDate" class="date-column" >
-        {{ element?.device?.expiryDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+      <mat-cell *matCellDef="let element" data-label="renewaldate" class="date-column" >
+        {{ element?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="handshakDatetime">
       <mat-header-cell *matHeaderCellDef class="date-column" >Handshake Datetime</mat-header-cell>
       <mat-cell *matCellDef="let element" class="date-column" >
-        {{ element?.device?.handshakDatetime | date: 'dd-MM-yyyy hh:mm:ss a' }}
-      </mat-cell>
-    </ng-container>
-    createdBy
-    <ng-container matColumnDef="isOnline">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Is Online</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="isOnline" >
-        {{element?.isOnline}}
+        {{ element?.handshakDatetime | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
       <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
-        {{element.action}}
-        <!-- <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-        <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon> -->
-        <mat-icon  matTooltip="Delete" color="warn" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+        <div>
+          <button mat-icon-button [matMenuTriggerFor]="menu" >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <ng-content select="[menuactions]"></ng-content>
+            <button *ngIf="hasPermission('VEHICLES.VIEW-DETAILS')" (click)="gotoViewDetails(element)"mat-menu-item >
+              <mat-icon>settings_suggest</mat-icon>View Details
+            </button>
+            <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-LOCATION')" (click)="gotoViewLocation(element)">
+              <mat-icon>my_location</mat-icon>Location
+            </button>
+            <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-GPS-DATA')" (click)="gotoViewGpsData(element)">
+              <mat-icon>view_list</mat-icon>GPS Data
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item *ngIf="hasPermission('VEHICLES.UPDATE')" (click)="gotoEditVehicle(element)">
+              <mat-icon class="grid-icon-edit">mode_edit</mat-icon>Edit
+            </button>
+            <button mat-menu-item *ngIf="hasPermission('VEHICLES.DELETE')" (click)="gotoDeleteVehicle(element)">
+              <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
+            </button>
+          </mat-menu>
+        </div>
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
@@ -170,17 +195,98 @@
   <div class="row">
     <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
       <mat-card appearance="outlined" (click)="onRowClick(element)">
+        <div class="w-100" style="display: flex;justify-content: space-between;">
+          <div style="display: flex;align-items: center;">
+            <span *ngIf="element.isOnline===0" class="material-icons grid-icon-delete">location_off</span> 
+            <span *ngIf="element.isOnline===1" class="material-icons grid-icon-edit">location_on</span> 
+            {{element?.name}}
+          </div>
+          <div>
+            <button mat-icon-button [matMenuTriggerFor]="menu" >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <ng-content select="[menuactions]"></ng-content>
+              <!-- *ngIf="hasPermission('CUSTOMERS.SHOW-DEVICES')" (click)="gotoShowDevices(element)" -->
+              <button mat-menu-item >
+                <mat-icon>settings_suggest</mat-icon>View Details
+              </button>
+              <!-- *ngIf="hasPermission('CUSTOMERS.RESET-PASSWORD')" (click)="gotoResetPassword(element)" -->
+              <button mat-menu-item >
+                <mat-icon>my_location</mat-icon>Location
+              </button>
+              <!-- *ngIf="hasPermission('CUSTOMERS.CHANGE-PASSWORD')" (click)="gotoChangePassword(element)" -->
+              <button mat-menu-item >
+                <mat-icon>view_list</mat-icon>GPS Data
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.UPDATE')" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">
+                <mat-icon class="grid-icon-edit">mode_edit</mat-icon>Edit
+              </button>
+              <!-- *ngIf="hasPermission('CUSTOMERS.DELETE')" (click)="gotoDeleteCustomer(element)" -->
+              <button mat-menu-item >
+                <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
+              </button>
+              
+            </mat-menu>
+          </div>
+        </div>
+        <mat-card-content>
+          <mat-divider></mat-divider>
+          <mat-card-content *ngIf="element.group" style="display: flex;align-items: center;justify-content:flex-start;">
+            <span>Group: {{element.group?.groupName}}</span> 
+          </mat-card-content>  
+          <mat-card-content style="display: flex;align-items: center;justify-content:flex-start;">
+            <mat-icon>{{getVehicleTypeIcon(element.vehicleType?.type)}}</mat-icon> &nbsp;
+            <span>{{element.user?.email}}</span> 
+          </mat-card-content>  
+          <mat-card-content>
+            <div class="row">
+              <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
+                <span>IMEI:</span>  
+                <span>{{element.device?.imei}}</span>
+              </div>
+              <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
+                <span>Device ID:</span>  
+                <span>{{element.device?.deviceId}}</span>
+              </div>
+              <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
+                <span>Company/Type:</span>
+                <span>{{element.deviceCompany}} ({{element.deviceType}})</span> 
+              </div>
+            </div>
+          </mat-card-content>
+          <mat-divider></mat-divider>
+          <mat-card-content>
+            <div class="row">
+              <div class="col-md-12" *ngIf="element?.device?.licences[0]?.createdDate" style="display: flex;align-items: center;justify-content:space-between;">
+                <span>Activation</span> 
+                <span>{{ element?.device?.licences[0]?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
+              </div>  
+              <div class="col-md-12" *ngIf="element?.device?.licences[0]?.expiryDate" style="display: flex;align-items: center;justify-content:space-between;">
+                <span>Expiry</span> 
+                {{element?.device?.licences[0]?.expiryDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+              </div>  
+              <div class="col-md-12" *ngIf="element?.handshakDatetime" style="display: flex;align-items: center;justify-content:space-between;">
+                <span>Handshake </span> 
+                {{ element?.handshakDatetime | date: 'dd-MM-yyyy hh:mm:ss a' }}
+              </div>  
+            </div>
+          </mat-card-content>
+          
+        </mat-card-content>
         <mat-card-header color="primary">
           <mat-card-title-group>
             <div>
-              <mat-card-title>{{element?.name}}</mat-card-title>
-              <mat-card-subtitle>{{element.name}</mat-card-subtitle>
+              
+              
             </div>
             <span class="example-spacer"></span>
             <div>
-              <mat-icon mat-mini-fab  matTooltip="Edit Device" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
+              
+              <!-- <mat-icon mat-mini-fab  matTooltip="Edit Device" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
               <mat-icon mat-mini-fab  matTooltip="View Device" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>
-              <mat-icon mat-mini-fab color="warn" matTooltip="Delete Device" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+              <mat-icon mat-mini-fab color="warn" matTooltip="Delete Device" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon> -->
             </div>
           </mat-card-title-group>
         </mat-card-header>
@@ -189,6 +295,10 @@
       </mat-card>
     </div>
   </div>
+</ng-template>
+
+<ng-template #browseViewTemplate>
+  <div #mapContainer style="width: 100%; height: 700px;"></div>
 </ng-template>
 
 

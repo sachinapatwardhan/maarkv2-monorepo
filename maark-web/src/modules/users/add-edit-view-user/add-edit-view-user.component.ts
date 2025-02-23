@@ -1,19 +1,18 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, model, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component,  OnInit, signal } from "@angular/core";
 import { BaseEntityComponent } from "../../../shared/base-components/base-entity.component";
 import { ChangePasswordDto, CreateUserDto, SelectItemDto, SingleResponseDto,  UserGeneralInfoDto, UserInfoDto } from "@bugz-mono/shared-dtos";
 import { ActivatedRoute, Router } from "@angular/router";
-import { FormArray, FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { HttpClient } from "@angular/common/http";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+
 import { AppInfoApiService, RolesApiService, UsersApiService } from "@bugz-mono/shared-services";
 import { ACTION_MODE, PLATFORM, USER_TYPE } from "../../../shared/common.enum";
 import { Location } from '@angular/common'
 import { CommonService } from "../../../services/common.service";
 import { GENDER } from "../../../shared/common.enum";
 import { SnackbarService } from "../../../services/snackbar.service";
-// import {LiveAnnouncer} from '@angular/cdk/a11y';
 import { MatTabGroup } from "@angular/material/tabs";
 import { City, Country, ICity, ICountry, IState, State } from "country-state-city";
-import { isContext } from "vm";
+
 import { SharedDialogService } from "@bugz-mono/shared-web-dialogs";
 import { environment } from "@bugz-mono/shared-environments";
 import { AccountsService } from "../../../services/account.service";
@@ -40,10 +39,13 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   isLoading=false;
   imageProfileSource?: string | ArrayBuffer | null = null;
   imageProfileFile?: File | null;
+  selectedAppId?: number |null|undefined = 0;
+  isDropdownDisabled: boolean = true;
+
+  readonly passwordPanelOpenState = signal(true);
 
   showGeneralInfo:boolean=false;
   showChangePasswordInfo:boolean=false;
-  showResetPasswordInfo:boolean=false;
   showAccountInfo:boolean=false;
 
   generalInfoForm!: FormGroup;
@@ -85,15 +87,39 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     private readonly commonService: CommonService,
     private readonly dialogService: SharedDialogService,
     accountService: AccountsService,
-    private cdr: ChangeDetectorRef,
   ) {
     super(activatedRoute,accountService);
   }
 
   override ngOnInit(): void {
     super.ngOnInit();
-    console.log('last segment: ',this.urlLastSegment);
+    this.setForModeByURL();
+    this.route.queryParams.subscribe(params => {
+      this.id = params['id'];
+      if(this.id){
+        this.loadGeneralInfo();
+        this.loadUserRoles();
+      }
+    });
+    
+    console.log('mode',this.mode);
+    this.countriesDatasource = Country.getAllCountries(); // this.commonService.getCountries();
+    this.loadApps();
+    this.loadRoles();
+    this.initForms();
 
+    if (this.currentRole === 'Super Admin') {
+      this.generalInfoForm.get('idApp')?.enable();
+    } else {
+      this.generalInfoForm.get('idApp')?.setValue(this.accountService.getAppId());
+      this.generalInfoForm.get('idApp')?.disable();
+    }
+    
+    
+
+  }
+
+  async setForModeByURL(){
     switch(this.urlLastSegment){
       case 'add-user': 
         this.mode= ACTION_MODE.ADD;   
@@ -115,16 +141,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         this.mode= ACTION_MODE.EDIT;
         this.showGeneralInfo=true; 
         break;
-      case 'change-password':
-        this.formMode= USER_FORM_MODE.CHANGE_PASSWORD; 
-        this.mode= ACTION_MODE.EDIT;
-        this.showChangePasswordInfo=true; 
-        break;
-      case 'reset-password':
-        this.formMode= USER_FORM_MODE.RESET_PASSWORD; 
-        this.mode= ACTION_MODE.EDIT;
-        this.showResetPasswordInfo=true; 
-        break;
       case 'profile':
         this.formMode= USER_FORM_MODE.PROFILE; 
         this.mode= ACTION_MODE.EDIT;
@@ -134,36 +150,40 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       case 'view': this.mode= ACTION_MODE.VIEW; break;
     }
     
-    this.route.queryParams.subscribe(params => {
-      this.id = params['id'];
-      if(this.id){
-        this.loadGeneralInfo();
-        this.loadUserRoles();
-      }
-    });
-
-    console.log('mode',this.mode);
-    this.countriesDatasource = Country.getAllCountries(); // this.commonService.getCountries();
-    this.loadApps();
-    this.loadRoles();
-    this.initForms();
-    
-    
   }
   async initForms(){
-    this.generalInfoForm = this.fb.group({
-      id:[''],
-      username: ['', [Validators.required, Validators.minLength(3)]],
-      email: ['', [Validators.required, Validators.email]],
-      profileName: ['', [Validators.required]],
-      phone: ['', [Validators.required]],
-      gender: ['', Validators.required], 
-      country: ['', Validators.required],
-      image: ['', Validators.required],
-      idApp: ['', Validators.required],
-      platform: ['', Validators.required],
-      appVersion: ['', Validators.required],
-    });
+    if(this.mode=== ACTION_MODE.ADD){
+      this.generalInfoForm = this.fb.group({
+        id:[''],
+        username: ['Customer 1', [Validators.required, Validators.minLength(3)]],
+        email: ['customer1@itcdtracking.com', [Validators.required, Validators.email]],
+        profileName: [' First Customer', [Validators.required]],
+        phone: ['8888888888', [Validators.required]],
+        gender: ['Male', Validators.required], 
+        country: ['India', Validators.required],
+        image: ['', ],
+        idApp: [{ value: '', }],
+        platform: ['', Validators.required],
+        appVersion: ['vII', Validators.required],
+        newPassword: ['', [Validators.required, Validators.minLength(4)]],
+        confirmPassword: ['', [Validators.required]]
+      }, { validators: this.passwordsMatch });
+    }
+    else{
+      this.generalInfoForm = this.fb.group({
+        id:[''],
+        username: ['Customer 1', [Validators.required, Validators.minLength(3)]],
+        email: ['customer1@itcdtracking.com', [Validators.required, Validators.email]],
+        profileName: [' First Customer', [Validators.required]],
+        phone: ['8888888888', [Validators.required]],
+        gender: ['Male', Validators.required], 
+        country: ['India', Validators.required],
+        image: ['', ],
+        idApp: [{ value: '', }],
+        platform: ['', Validators.required],
+        appVersion: ['vII', Validators.required],
+      });
+    }
 
     this.userSettingsForm = this.fb.group({
       OTP: ['', []],
@@ -183,12 +203,18 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
 
     this.changePasswordForm = this.fb.group({
       newPassword: ['', [Validators.required, Validators.minLength(4)]],
-      confirmPassword: ['', [Validators.required]]
+      confirmPassword: ['', [Validators.required]],
+      currentPassword: ['', [Validators.required, Validators.minLength(4)]],
     }, { validators: this.passwordsMatch });
 
-    this.resetPasswordForm = this.fb.group({
-      newPassword: ['', [Validators.required, Validators.minLength(4)]],
-    });
+    
+   
+  }
+  onAppChange(event: any): void {
+    console.log('on app change: ',event);
+    if (!this.isDropdownDisabled) {
+      this.selectedAppId= event.value;
+    }
   }
 
   isVersionReadonly(){
@@ -369,6 +395,15 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         platform: this.generalInfoForm.value.platform,
         appVersion: this.generalInfoForm.value.appVersion,
       };
+      if (this.generalInfoForm.get('idApp')?.disabled) {
+        generalInfoDto.idApp = this.accountService.getAppId();
+      } 
+      switch(this.formMode){
+        case USER_FORM_MODE.ADD_CUSTOMER:
+          generalInfoDto.password= this.generalInfoForm.value.newPassword;
+          generalInfoDto.defaultRoleId=3; break;
+      
+      }
       console.log('general info dto:', generalInfoDto);  
       const formData = new FormData();
       if(this.imageProfileFile){
@@ -398,7 +433,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
             return;
           }
           console.log('create response:', res.data?.result);
-          this.dialogService.openAlertDialog('success',"Success",`created user/customer ${this.generalInfoForm.value.username}`);
+          this.dialogService.openAlertDialog('success',"Success",`created  ${this.generalInfoForm.value.username}`);
         },
         error: (err) => {
           console.log('error creating app.',err);
@@ -483,6 +518,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     const updatePasswordDto : ChangePasswordDto = {
       id: this.id,
       newPassword: this.changePasswordForm.value.newPassword,
+      currentPassword : this.changePasswordForm.value.currentPassword
     };
     console.log('general info dto:', updatePasswordDto);  
     this.isLoading = true;
@@ -490,11 +526,11 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     {
       next: (res : SingleResponseDto<any>) => {
         if (!res.success) {
-          this.snackbarService.showMessage("success",res.message);
+          this.snackbarService.showMessage("error",res.message);
           return;
         }
         console.log('update password response:', res);
-        this.snackbarService.showMessage("success",'updated Password.');
+        this.snackbarService.showMessage("success",'success','Password changed.',);
       },
       error: (err) => {
         console.log('error uploading files',err);

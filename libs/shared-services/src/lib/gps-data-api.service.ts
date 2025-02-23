@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
-import { catchError, Observable, of, throwError, } from 'rxjs';
+import { Observable, of,  } from 'rxjs';
 import { QueryRequestDto, MultiResponseDto, SingleResponseDto, GetByIdDto,  } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
@@ -36,6 +36,13 @@ export class GpsDataApiService {
       params = params.append('pagination', dto?.paginationJson);
     }
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getAll`, {params});  
+  }
+  getLatestLocation(deviceId:string){
+    let params = new HttpParams();
+    if (deviceId) {
+      params = params.append('deviceId', deviceId);
+    }
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/latest`, {params});  
   }
   
 }

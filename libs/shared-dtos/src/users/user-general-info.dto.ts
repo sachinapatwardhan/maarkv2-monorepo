@@ -8,12 +8,14 @@ export class UserGeneralInfoDto {
     gender?: string;
     country?: string;
     roleNames?: string[];
-    idApp?: number;
+    idApp?: number|null|undefined;
     nameApp?: string;
     logoApp?: string;
     appVersion?: string;
     platform?: string;
     lastLogin?: Date;
     vehicleCount?: number;
+    defaultRoleId?:number;
+    password?:string;
 }
 

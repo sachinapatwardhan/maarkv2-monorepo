@@ -50,6 +50,27 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('get-customers')
+  async getAllCustomers(@Query('idApp') idApp?: number): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.usersService.getAllCustomers(idApp);
+      return {
+        success: true,
+        message: 'Customer(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Users.',
+      };
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get('get-sales-agents')
   async getAllSalesAgents(): Promise<MultiResponseDto<any>> {
     try {
@@ -123,7 +144,7 @@ export class UsersController {
           generalInfoDto.image= file.filename;
         }
       });
-      this.logger.error(`request made by user: ${req.user.username}`); 
+      
       const result = await this.usersService.createGeneralInfo(generalInfoDto,req.user.userId);
       return { success:true, message: 'User created successfully!', data:{result : result} };
 

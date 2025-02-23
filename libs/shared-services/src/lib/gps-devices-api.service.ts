@@ -70,6 +70,15 @@ export class GPSDevicesApiService {
     
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/find`, {params});  
   }
+  getDevicesList(idApp?:number): Observable<MultiResponseDto<any>> {
+    if(idApp){
+      let params = new HttpParams();
+      params = params.append('idApp', idApp);
+      return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getList`,{ params});  
+    }
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getList`);  
+    
+  }
   getDeviceTypes(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<string>>(`${this.apiUrl}/types`);  
   }

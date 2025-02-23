@@ -203,12 +203,12 @@ export class ListGpsDataComponent extends BaseEntityListComponent<any> implement
     }
     if(this.filter.startDate){
       const startDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.startDate);
-      console.log('formatted date:', startDate);
+      // console.log('formatted date:', startDate);
       searchStartDateJson =`{"field":"datetime","operator":"gte","value":"${startDate}","combine":"and"}`;
     }
     if(this.filter.endDate){
       const endDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.endDate);
-      console.log('formatted date:', endDate);
+      // console.log('formatted date:', endDate);
       searchEndDateJson =`{"field":"datetime","operator":"lte","value":"${endDate}","combine":"and"}`;
     }
     this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchDeviceJson, searchStartDateJson, searchEndDateJson,)}]`;

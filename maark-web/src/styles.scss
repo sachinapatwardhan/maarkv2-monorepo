@@ -44,7 +44,10 @@ color: var(--primary-color) !important;;
 .mat-checkbox-indeterminate .mat-checkbox-background {
   background-color: var(--primary-color) !important;
 }
-
+.mdc-switch {
+  align-items: center;
+  // background: var(--primary-color) !important;
+}
 /* Optionally override the border or other elements */
 .mat-checkbox-frame {
   border-color: var(--primary-color) !important;
@@ -57,8 +60,7 @@ color: var(--primary-color) !important;;
   --mat-fab-small-ripple-color: rgba(255, 255, 255, 0.1);
 }
 .mat-mdc-icon-button {
-  color: var(--accent-color) !important;
-
+  color: var(--primary-color) !important;
 }
 .mat-mdc-option .mat-pseudo-checkbox {
   --mat-minimal-pseudo-checkbox-selected-checkmark-color: var(--primary-color, var(--mat-app-on-secondary-container));
@@ -79,12 +81,12 @@ color: var(--primary-color) !important;;
   --mat-tab-header-active-hover-indicator-color: var(--primary-color) !important;
 }
 .mat-accent {
-  --mdc-slider-handle-color: var(--accent-color) !important;
-  --mdc-slider-focus-handle-color: var(--accent-color) !important;
-  --mdc-slider-hover-handle-color: var(--accent-color) !important;
-  --mdc-slider-active-track-color: var(--accent-color) !important;
-  --mdc-slider-inactive-track-color: var(--accent-color) !important;
-  --mdc-slider-with-tick-marks-inactive-container-color: var(--accent-color) !important;
+  --mdc-slider-handle-color: var(--primary-color) !important;
+  --mdc-slider-focus-handle-color: var(--primary-color) !important;
+  --mdc-slider-hover-handle-color: var(--primary-color) !important;
+  --mdc-slider-active-track-color: var(--primary-color) !important;
+  --mdc-slider-inactive-track-color: var(--primary-color) !important;
+  --mdc-slider-with-tick-marks-inactive-container-color: var(--primary-color) !important;
   --mdc-slider-with-tick-marks-active-container-color: white;
   --mat-slider-ripple-color: var(--accent-color) !important;
   --mat-slider-hover-state-layer-color: rgba(255, 64, 129, 0.05);
@@ -121,6 +123,7 @@ color: var(--primary-color) !important;;
   justify-content: space-between;
   overflow-y: scroll !important;
   height: 100vh; 
+  border-color: var(--primary-color) !important;
   border: 0px solid var(--primary-color) !important;
   box-sizing: border-box; 
 }
@@ -130,10 +133,10 @@ color: var(--primary-color) !important;;
 }
 
 .snackbar-success {
-  background-color: var(--mat-badge-background-color) !important; // Green
+  background-color: green; // Green
   color: white !important;
   .mat-mdc-snackbar-surface{
-    background:var(--mat-badge-background-color) !important;
+    background: green !important;
     color: white !important;
   }
   .mat-mdc-button.mat-mdc-snack-bar-action{
@@ -203,8 +206,8 @@ mat-paginator {
 }
 
 .date-column{
-  width: 125px; /* Set a fixed width for the first column */
-  max-width: 125px; /* Prevent it from stretching */
+  width: 115px; /* Set a fixed width for the first column */
+  max-width: 115px; /* Prevent it from stretching */
 }
 .flex-justify{
   display: flex;

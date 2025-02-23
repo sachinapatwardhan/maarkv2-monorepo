@@ -12,6 +12,8 @@ export abstract class BaseEntityComponent {
   ACTION_MODE= ACTION_MODE;
   mode: ACTION_MODE =ACTION_MODE.NONE;
   id!:number;
+  currentRole?:string|null =null;
+
 
 
   constructor(
@@ -23,6 +25,7 @@ export abstract class BaseEntityComponent {
   }
 
   ngOnInit(): void {
+    this.currentRole= this.accountService.getRoleName();
     const segments: UrlSegment[] = this.route.snapshot.url;
     if (segments.length > 0) {
       this.urlLastSegment = segments[segments.length - 1].path;

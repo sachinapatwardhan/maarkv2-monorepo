@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { Tblalarm, Tblappinfo, TblAuditLog, Tblcountrymgmt, Tbldeviceagentretailer, TblEmailTemplate, TblGpsData2, TblGpsDeleteCash, Tblgpsdevice, Tbllicencemanager, Tblpermission, Tblrole, Tblrolepermission, Tblsimdetails, Tbltelco, Tbluserinformation, Tblvehicle, Tblvehicletype } from './entities';
+import { Tblalarm, Tblappinfo, TblAuditLog, Tblcountrymgmt, Tbldeviceagentretailer, TblEmailTemplate, TblGpsData2, TblGpsDeleteCash, Tblgpsdevice, Tbllicencemanager, Tblpermission, Tblrole, Tblrolepermission, Tblsimdetails, Tbltelco, Tbluserinformation, Tblvehicle, TblVehicleGroup, Tblvehicletype } from './entities';
 import { Tbluserinrole } from './entities/Tbluserinrole';
 @Module({
   imports: [
@@ -34,10 +34,12 @@ import { Tbluserinrole } from './entities/Tbluserinrole';
           Tbluserinrole,
           Tblvehicle,
           Tblvehicletype,
+          TblVehicleGroup,
           TblGpsData2,
           TblEmailTemplate,
           TblGpsDeleteCash,
-          TblAuditLog
+          TblAuditLog,
+
         ],
         // autoLoadEntities: true,
         // 'query',

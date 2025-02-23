@@ -138,7 +138,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     let searchPhoneJson='';
     let searchCountryJson='';
     let searchAppJson='';
-    // const searchRoleJson=`{"field":"roles.id","operator":"eq","value":"3","combine":"and"}`;
     if(this.accountService.getRoleName()!==USER_ROLE.SUPER_ADMIN){
       searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
     }
@@ -255,13 +254,8 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         console.log('Password change request:', result);
-        // Call your API to change the password
       }
     });
-    // this.selectedCustomer= customer;
-    // if(this.selectedCustomer?.id){
-    //   this.router.navigate(['pages/users/change-password'], { queryParams: { id : this.selectedCustomer?.id } });
-    // }
   }
   async gotoResetPassword(customer:any){
     console.log('selected customer :', customer);
@@ -274,13 +268,8 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         console.log('Password change request:', result);
-        // Call your API to change the password
       }
     });
-    // this.selectedCustomer= customer;
-    // if(this.selectedCustomer?.id){
-    //   this.router.navigate(['pages/users/reset-password'], { queryParams: { id : this.selectedCustomer?.id } });
-    // }
   }
   async gotoDeleteCustomer(customer:any){
     console.log('selected customer :', customer);

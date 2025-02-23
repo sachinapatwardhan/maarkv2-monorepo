@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { Tblgpsdevice, Tbluserinformation, Tblvehicle,Tblvehicletype } from '@bugz-mono/shared-database';
-import { AddEditVehicleDto, FilterCriteria, GetByIdDto, } from '@bugz-mono/shared-dtos';
+import { AddEditVehicleDto, FilterCriteria, GetByIdDto, SingleResponseDto, VehicleGeneralInfoDto, } from '@bugz-mono/shared-dtos';
 import { Injectable, Logger, NotFoundException, } from '@nestjs/common';
 import { GenericQueryService } from '../../services/generic-query.service';
 import { DataSource, QueryRunner, Repository } from 'typeorm';
@@ -45,9 +45,18 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
     try {
       const queryBuilder = await this.vehicleRepository.createQueryBuilder(this.alias)
         .where(`${this.alias}.IsDelete= :deleted`, { deleted: 0 })
+        .leftJoinAndSelect(`${this.alias}.app`, "app")
+        .leftJoinAndSelect(`${this.alias}.group`, "group")
         .leftJoinAndSelect(`${this.alias}.user`, "user")
         .leftJoinAndSelect(`${this.alias}.device`, "device")
-        .leftJoinAndSelect(`${this.alias}.vehicleType`, "vehicleType");
+        .leftJoinAndSelect(`device.licences`, "licences")
+        .leftJoinAndSelect(`${this.alias}.vehicleType`, "vehicleType")
+        // .leftJoinAndSelect(
+        //   `${this.alias}.tblgpsdata2`,
+        //   `tblgpsdata2`,
+        //   `tblgpsdata2.deviceId = (SELECT c.deviceId FROM tblgpsdata2 c WHERE c.deviceId = ${this.alias}.deviceId ORDER BY c.datetime DESC LIMIT 1)`
+        // )
+        .orderBy(`${this.alias}.createdDate`, "DESC") ;
 
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
@@ -64,6 +73,45 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
       this.logger.error('getAll=>', error);
     }
   }
+  async getGeneralInfo(dto: GetByIdDto): Promise<SingleResponseDto<any>> {
+    try {
+  
+      const entity = await this.vehicleRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.id= :vehicleId`, { vehicleId: dto.id })
+      .leftJoinAndSelect(`${this.alias}.app`, "app")
+      .leftJoinAndSelect(`${this.alias}.user`, "user")
+      .leftJoinAndSelect(`${this.alias}.device`, "device")
+      .getOne();
+      if (!entity) {
+        return {
+          success: false,
+          message: 'User not found.',
+        };
+      }
+      const vehicle =  {
+        id: entity.id,
+        email: entity.user?.email,
+        imei: entity.device?.imei,
+        deviceId: entity.deviceId,
+        idApp: entity.idApp,
+        userId: entity.idUser
+       
+      };
+      return {
+        success: true,
+        message: 'vehicle found.',
+        data: {
+          result: vehicle,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: `Error fetching User. ${error}`,
+      };  
+    }
+  }
+
   async getVehicleTypes(): Promise<Tblvehicletype[]>{
     try {
       return await this.dataSource.getRepository(Tblvehicletype).createQueryBuilder(this.alias)

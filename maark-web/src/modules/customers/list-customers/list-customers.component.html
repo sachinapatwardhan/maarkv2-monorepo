@@ -12,7 +12,7 @@
           Customers
         </h1>
       </div>
-      <div headeractions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
           <button mat-icon-button *ngIf="hasPermission('CUSTOMERS.CREATE')">
             <mat-icon (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
@@ -31,6 +31,21 @@
             </button>
           </mat-menu>
         </div>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.CREATE')">
+          <mat-icon (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>Add Customer
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+          <mat-icon>view_list</mat-icon>
+          <span>List View</span>
+          
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+          <mat-icon>grid_view</mat-icon>
+          <span>Card View</span>
+        </button>
+        <mat-divider></mat-divider>  
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">

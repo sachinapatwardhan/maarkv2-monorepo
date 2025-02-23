@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {  BadRequestException, Body, Controller, Get, Request, HttpStatus, Logger, Post, Query, Res, UploadedFile, UseGuards, UseInterceptors,  } from '@nestjs/common';
+import {  BadRequestException, Body, Controller, Get, Request, HttpStatus, Logger, Post, Query, Res, UploadedFile, UseGuards, UseInterceptors, Param,  } from '@nestjs/common';
 import { SingleResponseDto, MultiResponseDto, GetByIdDto, AddEditDeviceDto, UploadDeviceDto,  } from '@bugz-mono/shared-dtos';
 import { GpsDataService } from './gpsData.service';
 import { createReadStream } from 'fs';
@@ -99,6 +99,33 @@ export class GpsDataController {
       };
     }
 
+  }
+
+  @Get('latest/:deviceId')
+  async getLatestLocation(@Param('deviceId') deviceId: string): Promise<SingleResponseDto<any> | null> {
+    try {
+      const gpsData = await this.dataService.getLatestLocation(deviceId);
+      if(gpsData){
+        return {
+          success:true, 
+          message:'latest location fetched',
+          data :{
+            result: gpsData
+          }
+        };
+      }
+      return {
+        success: false, 
+        message: 'location fetch failed',
+        error: 'location fetch failed',
+      };
+    } catch (error) {
+      return {
+        success: false, 
+        message: 'location fetch failed',
+        error: error,
+      };
+    }
   }
   
 

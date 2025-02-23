@@ -8,7 +8,6 @@ import { UsersRoutingModule } from './users-routing.module';
 import { RouterModule } from '@angular/router';
 import { AddEditViewUserComponent } from './add-edit-view-user/add-edit-view-user.component';
 import { SharedModule } from '../../shared/shared.module';
-import { HttpClientModule } from '@angular/common/http';
 import { SharedServicesModule } from '@bugz-mono/shared-services';
 import { UsersComponent } from './users.component';
 import { SearchUsersComponent } from './search-users/search-users.component';
@@ -24,7 +23,6 @@ import { SearchUsersComponent } from './search-users/search-users.component';
     CommonModule,
     FormsModule,
     ReactiveFormsModule, 
-    HttpClientModule,
     UsersRoutingModule,
     RouterModule,
     SharedModule,

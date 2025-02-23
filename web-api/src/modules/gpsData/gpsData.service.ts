@@ -80,6 +80,12 @@ export class GpsDataService extends GenericQueryService<TblGpsData2>{
       .orderBy(`${this.alias}.Datetime`, 'ASC')
       .getMany();
   }
+  async getLatestLocation(deviceId: string): Promise<TblGpsData2 | null> {
+    return await this.dataRepository.findOne({
+      where: { deviceId },
+      order: { datetime: 'DESC' },
+    });
+  }
   
  
 }

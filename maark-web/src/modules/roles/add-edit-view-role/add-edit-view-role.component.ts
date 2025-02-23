@@ -156,7 +156,7 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
       if (result) {
         this.selectedPermissions = this.selectedPermissions?.filter(permission => !permission.name?.includes(group));
         this.refreshPermissions();
-        this.cdr.detectChanges();
+        // this.cdr.detectChanges();
       }
     });
   }
@@ -240,7 +240,7 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
             case this.ACTION_MODE.EDIT:
               this.updateRole(roleInfoDto); break;
           }
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
         }
       });
         

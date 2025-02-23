@@ -28,11 +28,13 @@ ALTER TABLE `maarkdb`.`tblappinfo`
 ADD COLUMN `BackColor` VARCHAR(100) NULL DEFAULT NULL AFTER `WebAppHeaderLogo`,
 ADD COLUMN `ForeColor` VARCHAR(100) NULL DEFAULT NULL AFTER `BackColor`;
 
-ALTER TABLE `maarkdb`.`tblgpsdevice` 
-ADD COLUMN `idApp` INT(11) NULL DEFAULT NULL AFTER `Remark`;
-
-
+ALTER TABLE `maarkdb`.`tblgpsdevice` ADD COLUMN `idApp` INT(11) NULL DEFAULT NULL AFTER `Remark`;
 UPDATE tblgpsdevice g JOIN tblappinfo a ON g.AppName = a.AppName SET g.idApp = a.id;
+
+ALTER TABLE `maarkdb`.`tblvehicle` ADD COLUMN `idApp` INT NULL AFTER `Average`;
+UPDATE `maarkdb`.`tblvehicle` v JOIN `maarkdb`.`tbluserinformation` u ON v.iduser = u.id SET v.idApp = u.idApp;
+
+
 
 
 

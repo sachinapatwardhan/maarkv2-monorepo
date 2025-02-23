@@ -79,7 +79,28 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       this.logger.error('getAll=>', error);
     }
   }
-
+  async getList(idApp?:number): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = this.deviceRepository.createQueryBuilder(this.alias)
+      .orderBy(`${this.alias}.imei`, "ASC") ;
+      if(idApp){
+        queryBuilder.andWhere(`${this.alias}.idApp= :idApp`, { idApp: idApp})
+      }
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      const devices = result.map(entity => {
+        return {
+          id: entity.id,
+          name: entity.imei,
+          tag: entity.deviceId
+        };
+      });
+      return {result:devices, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
   async getAllWithSalesAgents(filtersJson?: string,paginationJson?: string, joinsJson?: string): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = await this.deviceRepository.createQueryBuilder(this.alias)

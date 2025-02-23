@@ -28,6 +28,7 @@ import { EmailTemplateModule } from '../modules/emailTemplate/emailTemplate.modu
 import { MailModule } from '../modules/mailerModule/mail.module';
 import { GpsDeleteCashModule } from '../modules/gpsDeleteCash/gpsDeleteCash.module';
 import { AuditLogModule } from '../modules/auditLog/auditLog.module';
+import { VehicleGroupsModule } from '../modules/vehicleGroups/vehicleGroups.module';
 
 
 @Module({
@@ -63,6 +64,7 @@ import { AuditLogModule } from '../modules/auditLog/auditLog.module';
     MailModule,
     GpsDeleteCashModule,
     AuditLogModule,
+    VehicleGroupsModule,
     ServeStaticModule.forRoot(
       {
       rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically

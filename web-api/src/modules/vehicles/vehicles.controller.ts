@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {  Body, Controller, Get, Logger, Post, Query, UseGuards,   } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto, AddEditVehicleDto,  } from '@bugz-mono/shared-dtos';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, AddEditVehicleDto, VehicleGeneralInfoDto,  } from '@bugz-mono/shared-dtos';
 import { VehiclesService } from './vehicles.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
@@ -58,6 +58,12 @@ export class VehiclesController {
         message: 'Error fetching Vehicles.',
       };
     }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('getGeneralInfo')
+  async getGeneralInfo(@Query() dto: GetByIdDto): Promise<SingleResponseDto<VehicleGeneralInfoDto>> {
+    return this.vehiclesService.getGeneralInfo(dto);
   }
 
   @UseGuards(JwtAuthGuard)

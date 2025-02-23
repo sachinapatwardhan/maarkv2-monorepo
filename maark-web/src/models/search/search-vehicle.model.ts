@@ -1,4 +1,11 @@
 export class SearchVehicleModel { 
+    app?=[];  
+    andApp?=true;
+    appNames?:string;
+    
+    startDate?: Date |null= null;
+    endDate?: Date |null= null;
+    
     email?: string = ''; 
     anddEmail? = true;
 
@@ -9,7 +16,14 @@ export class SearchVehicleModel {
     andDeviceType? = true; 
 
     vehicleType?: any=''; 
-    andvehicleType? = true; 
-    
+    andVehicleType? = true; 
+
+    vehicleState?: any='all'; 
+    andVehicleState? = true;
+
+    vehicleGroup?=[];  
+    andVehicleGroup?=true;
+    vehicleGroups?:string;
+
     close?: boolean=true; 
 }

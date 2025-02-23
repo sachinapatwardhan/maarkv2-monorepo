@@ -38,10 +38,19 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
       for (const value of combinedValues) {
         await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, [value]);
       }
+      //#region CUSTOMERS
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.SHOW-DEVICES']);
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.RESET-PASSWORD']);
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.CHANGE-PASSWORD']);
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.LOGIN']);
+      //#endregion
+      //#region   VEHICLES
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.VIEW-DETAILS']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.VIEW-LOCATION']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.VIEW-GPS-DATA']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.LOGIN']);
+      //#endregion
+
       await queryRunner.commitTransaction();
       console.log('Records inserted successfully!');
     } catch (error) {

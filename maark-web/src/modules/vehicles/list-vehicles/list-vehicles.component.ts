@@ -3,7 +3,7 @@ import { VehiclesApiService, } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
+import { ACTION_MODE, DISPLAY_MODE, USER_ROLE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
 import { QueryRequestDto, } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -35,10 +35,15 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   queryOptions : QueryRequestDto={};
   selectedVehicle?: Tblvehicle;
   deviceDetails:any;
+
+  @ViewChild('mapContainer', { static: false }) mapContainer!: any;
+  map!: google.maps.Map;
+  polyline!: google.maps.Polyline;
+
   constructor(
     breakpointObserver: BreakpointObserver,
     private location: Location,
-    private readonly commonServie: CommonService,
+    private readonly commonService: CommonService,
     private readonly vehicleService: VehiclesApiService,
     private router: Router,
     private route: ActivatedRoute,
@@ -59,7 +64,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     this.deleteFlag= this.hasPermission('VEHICLES.DELETE');
 
     this.showContent=true;
-    this.displayedColumns=['id','user.email','name','device.imei','deviceType','device.activationDate','device.expiryDate','handshakDatetime','action'];
+    this.displayedColumns=['id','user','vehicle','device','activationDate','expiryDate','handshakDatetime','action'];
     this.loadData();
     
   }
@@ -79,7 +84,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   getStatusTooltip(element?: any): string {
     let str='';
     if(element && element.status){
-      str+=`Device Status:${element.status} `;
+      str+=`Vehicle Status:${element.status} `;
     }
     if(element && element.remark){
       str+=`Remark:${element.remark}`;
@@ -87,7 +92,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     return str;
   }
   getVehicleTypeIcon(type:string): string{
-    return this.commonServie.getVehicleTypeIcon(type);
+    return this.commonService.getVehicleTypeIcon(type);
   }
   getIsOnlineIcon(type:any): string{
     switch(type){
@@ -112,6 +117,12 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   }
   async generateDescription(){
     this.filterDescription=[];
+    if(this.filter?.app && this.filter.app.length>0){
+      this.filterDescription.push(`app: '${this.filter?.appNames}'`);
+    }
+    if(this.filter?.vehicleGroup && this.filter.vehicleGroup.length>0){
+      this.filterDescription.push(`group: '${this.filter?.vehicleGroups}'`);
+    }
     if(this.filter.VehicleNo && this.filter.VehicleNo.length>0 ){
       this.filterDescription.push(`vehicle: '${this.filter?.VehicleNo}'`);
     }
@@ -124,6 +135,11 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     if(this.filter?.vehicleType && this.filter.vehicleType.length>0){
       this.filterDescription.push(`type: '${this.filter?.vehicleType}'`);
     }
+    if(this.filter.startDate && this.filter.endDate){
+      const startDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.startDate);
+      const endDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.endDate);
+      this.filterDescription.push(`exp.date: '${startDate}'-'${endDate}'`);
+    }
     return; 
   }
   removeFilter(chip: string): void {
@@ -135,6 +151,9 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
         case "vehicle:": this.filter.VehicleNo=""; break;
         case "type:": this.filter.vehicleType=""; break;
         case "email:": this.filter.email=""; break;
+        case "exp.date:": this.filter.startDate=null;this.filter.endDate=null; break;
+        case "group:": this.filter.vehicleGroup=[]; break;
+        case "app:": this.filter.app=[]; break;
         default: return;
       }
       this.paginator.firstPage();
@@ -146,31 +165,70 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     if(!this.filter){
       return;
     }
-
+    let searchAppJson='';
+    let searchVehicleStateJson='';
+    let searchStartDateJson='';
+    let searchEndDateJson='';
     let searchEmailJson='';
     let searchVehicleJson='';
     let searchDeviceTypeJson='';
     let searchVehicleTypeJson='';
-    
-    let searchAppJson =`{"field":"user.idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    let searchVehicleGroupJson='';
+    if(this.accountService.getRoleName()!==USER_ROLE.SUPER_ADMIN){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    }
+    if(this.filter.app && this.filter.app.length>0){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
+    }
+    if(this.filter.startDate){
+      const startDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.startDate);
+      console.log('formatted date:', startDate);
+      searchStartDateJson =`{"field":"renewaldate","operator":"gte","value":"${startDate}","combine":"and"}`;
+    }
+    if(this.filter.endDate){
+      const endDate = new Intl.DateTimeFormat('en-CA', {year: 'numeric',month: '2-digit',day: '2-digit' }).format(this.filter.endDate);
+      console.log('formatted date:', endDate);
+      searchEndDateJson =`{"field":"renewaldate","operator":"lte","value":"${endDate}","combine":"and"}`;
+    }
+
+    if(this.filter.vehicleState && this.filter.vehicleState.length>0){
+      if(this.filter.vehicleState==='online'){
+        searchVehicleStateJson=`{"field":"IsOnline","operator":"eq","value":"1","combine":"${this.commonService.combineAndOr(this.filter.andVehicleState)}"}`;
+      }
+      if(this.filter.vehicleState==='offline'){
+        searchVehicleStateJson=`{"field":"IsOnline","operator":"eq","value":"0","combine":"${this.commonService.combineAndOr(this.filter.andVehicleState)}"}`;
+      }
+      
+    }
     if(this.filter.email && this.filter.email.length>0){
-      searchEmailJson =`{"field":"user.email","operator":"like","value":"${this.filter.email}","combine":"${this.commonServie.combineAndOr(this.filter.anddEmail)}"}`;
+      searchEmailJson =`{"field":"user.email","operator":"like","value":"${this.filter.email}","combine":"${this.commonService.combineAndOr(this.filter.anddEmail)}"}`;
     }
     if(this.filter.VehicleNo && this.filter.VehicleNo.length>0){
-      searchVehicleJson =`{"field":"name","operator":"like","value":"${this.filter.VehicleNo}","combine":"${this.commonServie.combineAndOr(this.filter.andVehicleNo)}"}`;
+      searchVehicleJson =`{"field":"name","operator":"like","value":"${this.filter.VehicleNo}","combine":"${this.commonService.combineAndOr(this.filter.andVehicleNo)}"}`;
     }
     if(this.filter.deviceType && this.filter.deviceType.length>0){
-      searchDeviceTypeJson =`{"field":"deviceType","operator":"in","value":"${this.filter.deviceType}","combine":"${this.commonServie.combineAndOr(this.filter.andDeviceType)}"}`;
+      searchDeviceTypeJson =`{"field":"deviceType","operator":"in","value":"${this.filter.deviceType}","combine":"${this.commonService.combineAndOr(this.filter.andDeviceType)}"}`;
     }
     if(this.filter.vehicleType && this.filter.vehicleType.length>0){
-      searchVehicleTypeJson =`{"field":"vehicleType.type","operator":"in","value":"${this.filter.vehicleType}","combine":"${this.commonServie.combineAndOr(this.filter.andvehicleType)}"}`;
+      searchVehicleTypeJson =`{"field":"vehicleType.type","operator":"in","value":"${this.filter.vehicleType}","combine":"${this.commonService.combineAndOr(this.filter.andVehicleType)}"}`;
     }
-    
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchEmailJson, searchVehicleJson,searchDeviceTypeJson,searchVehicleTypeJson)}]`;
+    if(this.filter.vehicleGroup && this.filter.vehicleGroup.length>0){
+      searchVehicleGroupJson =`{"field":"idGroup","operator":"in","value":"${this.filter.vehicleGroup}","combine":"${this.commonService.combineAndOr(this.filter.andVehicleGroup)}"}`;
+    }
+    this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(
+      searchAppJson,
+      searchEmailJson, 
+      searchVehicleJson,
+      searchDeviceTypeJson,
+      searchVehicleTypeJson,
+      searchVehicleStateJson,
+      searchStartDateJson, 
+      searchEndDateJson,
+      searchVehicleGroupJson)}]`;
 
     this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    
+    console.log('query options: ', this.queryOptions);
   }
   async loadData() {
     if(this.showContent===false) return;
@@ -183,6 +241,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
+        console.log('vehicle repsonse:', res);
         return this.reapplyDataSource(res);
       },
       error: (err) => {
@@ -212,17 +271,65 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     this.selectedVehicle= vehicle;
     this.openSidenav();
   }
-  downloadExcel() {
-    // this.generateQueryOptions();
-    // this.vehicleService.downloadExcel(this.queryOptions).subscribe((blob) => {
-    //   const url = window.URL.createObjectURL(blob);
-    //   const a = document.createElement('a');
-    //   a.href = url;
-    //   a.download = 'gpsDevices.xlsx';
-    //   a.click();
-    //   window.URL.revokeObjectURL(url);
-    // });
-  }
+
+  //#region MAP FOR CURRENT LOCATIONS DISPLAY
+    ngAfterViewInit(): void {
+      this.loadMap();
+    }
+    waypoints? :{lat:any, lng:any}[]=[];
+    loadMap(): void {
+      if (!this.mapContainer?.nativeElement) {
+        return;
+      }
+      if(!this.waypoints) return;
+      
+      this.map = new google.maps.Map(this.mapContainer.nativeElement, {
+        center: this.commonService.getCenter(this.waypoints),
+        zoom: 15,
+      });
+      this.drawRoute();
+      this.fitBoundsToMarkers();
+    }
+    drawRoute(): void {
+      if(!this.waypoints) return;
+      if (this.waypoints.length < 2) return;
+      const cnt=this.waypoints.length-1;
+
+      this.polyline = new google.maps.Polyline({
+        path: this.waypoints,
+        geodesic: true,
+        strokeColor: 'blue', // Route color
+        strokeOpacity: 1.0,
+        strokeWeight: 4,
+      });
+      this.polyline.setMap(this.map);
+      
+      new google.maps.Marker({
+        position: { lat: this.waypoints[0].lat, lng: this.waypoints[0].lng },
+        map: this.map,
+        title: 'Start Point',
+        icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png',
+      });
+      new google.maps.Marker({
+        position: { lat: this.waypoints[cnt].lat, lng: this.waypoints[cnt].lng },
+        map: this.map,
+        title: 'End Point',
+        icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+      });
+    }
+    fitBoundsToMarkers(): void {
+      if(!this.waypoints) return;
+      if (this.waypoints.length === 0) return;
+      const bounds = new google.maps.LatLngBounds();
+      this.waypoints.forEach(location => {
+        bounds.extend(new google.maps.LatLng(location.lat, location.lng));
+      });
+      this.map.fitBounds(bounds);
+    }
+  //#endregion
+
+  
+
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
       case ACTION_MODE.ADD: 
@@ -239,7 +346,20 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
       this.showDetails=status;
       this.drawer.toggle();
   }
-  async gpBack() {
+
+  async gotoViewDetails(vehicle:any){
+  }
+  async gotoViewLocation(vehicle:any){
+  }
+  async gotoViewGpsData(vehicle:any){
+  }
+  async gotoEditVehicle(vehicle:any){
+    this.router.navigate([`pages/vehicles/edit-generalinfo`, vehicle.id]);
+  }
+  async gotoDeleteVehicle(vehicle:any){
+  }
+
+  async goBack() {
     await this.location.back();
   }
  

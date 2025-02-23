@@ -16,7 +16,7 @@ import { AccountsService } from "../../../services/account.service";
   selector: 'app-add-edit-view-permission',
   templateUrl:'./add-edit-view-permission.component.html',
   styleUrls: ['./add-edit-view-permission.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 
 export class AddEditViewPermissionComponent  extends BaseEntityComponent implements OnInit {
@@ -113,7 +113,7 @@ export class AddEditViewPermissionComponent  extends BaseEntityComponent impleme
             case this.ACTION_MODE.EDIT:
               this.updatePermission(permissionInfoDto); break;
           }
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
         }
       });
         

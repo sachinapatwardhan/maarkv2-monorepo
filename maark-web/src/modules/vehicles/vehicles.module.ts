@@ -12,13 +12,13 @@ import { SearchVehiclesComponent } from './search-vehicles/search-vehicles.compo
 import { AddEditViewVehicleComponent } from './add-edit-view-vehicle/add-edit-view-vehicle.component';
 import { VehiclesMaterialModule } from './vehicle-material.module';
 import { VehiclesRoutingModule } from './vehicles-routing.module';
-import { VehicleDetailComponent } from './vehicle-detail/vehicle-detail.component';
+
+import { provideNativeDateAdapter } from '@angular/material/core';
 @NgModule({
   declarations: [
     VehiclesComponent,
     ListVehiclesComponent,
     SearchVehiclesComponent,
-    VehicleDetailComponent,
     AddEditViewVehicleComponent
    
   ],
@@ -36,7 +36,7 @@ import { VehicleDetailComponent } from './vehicle-detail/vehicle-detail.componen
 
   ],
   providers: [
-    
+    provideNativeDateAdapter()
   ],
 
 })

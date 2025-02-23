@@ -88,8 +88,6 @@ export class AddEditViewEmailTemplateComponent  extends BaseEntityComponent impl
 
   override ngOnInit(): void {
     super.ngOnInit();
-    console.log('last segment: ',this.urlLastSegment);
-
     switch(this.urlLastSegment){
       case 'add-user': 
         this.mode= ACTION_MODE.ADD;   

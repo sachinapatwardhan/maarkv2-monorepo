@@ -41,6 +41,9 @@ export class ThemeService {
     document.documentElement.style.setProperty('--mdc-tab-indicator-active-indicator-color', bgColor);
     document.documentElement.style.setProperty('--mat-expansion-header-text-color', bgColor);
     document.documentElement.style.setProperty('--mat-minimal-pseudo-checkbox-selected-checkmark-color', bgColor);
+    document.documentElement.style.setProperty('--mat-checkbox-label-text-color', bgColor);
+    document.documentElement.style.setProperty('--mdc-checkbox-selected-icon-color', bgColor);
+    document.documentElement.style.setProperty('--mdc-switch-selected-handle-color', bgColor);
     // Save to local storage
     localStorage.setItem(this.themeKey, JSON.stringify({ primary, accent }));
   }

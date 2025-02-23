@@ -9,7 +9,7 @@
       <div title>
         <h1 color="primary">Users</h1>
       </div>
-      <div headeractions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
           <button mat-icon-button *ngIf="addFlag===true">
             <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>

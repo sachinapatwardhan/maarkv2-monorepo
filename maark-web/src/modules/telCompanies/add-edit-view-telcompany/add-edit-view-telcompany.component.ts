@@ -144,7 +144,7 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
             case this.ACTION_MODE.EDIT:
               this.updateTelCompany(telCompanyInfoDto);  this.isLoading=false; break;
           }
-          this.cdr.detectChanges();
+          // this.cdr.detectChanges();
         }
       });
         

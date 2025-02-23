@@ -1,5 +1,5 @@
 
-import { TblAuditLog, TblGpsDeleteCash, Tbluserinformation, Tbluserinrole } from '@bugz-mono/shared-database';
+import { TblAuditLog, TblGpsDeleteCash, Tblrole, Tbluserinformation, Tbluserinrole } from '@bugz-mono/shared-database';
 import {  ChangePasswordDto, FilterCriteria, GetByIdDto, LoginRequestDto, SelectItemDto, SingleResponseDto, UserGeneralInfoDto, UserInfoDto, } from '@bugz-mono/shared-dtos';
 import { BadRequestException,  ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException,  } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
@@ -158,6 +158,33 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       this.logger.error('getAll=>', error);
     }
   }
+  async getAllCustomers(idApp?:number): Promise<{result:any[], total:number}> {
+    try {
+      const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
+      .where(`role.id= :roleId`, { roleId: 3})
+      .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+      .leftJoinAndSelect('userRoles.role', "role")
+      .leftJoinAndSelect(`${this.alias}.app`, 'app')
+      .orderBy(`${this.alias}.email`, "ASC") ;
+      if(idApp){
+        queryBuilder.andWhere(`${this.alias}.idApp= :idApp`, { idApp: idApp})
+      }
+
+      const total = await queryBuilder.getCount(); 
+      const result= await queryBuilder.getMany();
+      const customers = result.map(entity => {
+        return {
+          id: entity.id,
+          name: entity.email,
+          tag: entity.phone
+        };
+      });
+      return {result:customers, total }
+      
+    } catch (error) {
+      this.logger.error('getAll=>', error);
+    }
+  }
   async getAllSalesAgents(): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
@@ -267,9 +294,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
-      const user = await queryRunner.manager.findOne(Tbluserinformation, {
-        where: [{ username: username }, { email: username }]
-      });
+      const user = await queryRunner.manager.findOne(Tbluserinformation, { where: [{ username: username }, { email: username }]});
       if (!user) {
         return;
       }
@@ -289,6 +314,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.release();
     }
   }
+  
   async validateRefreshToken(userId: number, refreshToken: string) {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
@@ -321,11 +347,17 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       await queryRunner.release();
     }  
   }
-  async createGeneralInfo(dto: UserGeneralInfoDto, userId: number){
-      const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
-      await queryRunner.connect();
+  async createGeneralInfo(dto: UserGeneralInfoDto, userId: number, queryRunner?: QueryRunner){
+    const runner = queryRunner || this.dataSource.createQueryRunner();
+    let ownTransaction = false;
+
+    if (!queryRunner) {
+      await runner.connect();
+      await runner.startTransaction();
+      ownTransaction = true;
+    }
       try { 
-        const duplicateUser = await queryRunner.manager.findOne(Tbluserinformation, 
+        const duplicateUser = await runner.manager.findOne(Tbluserinformation, 
           { where: [ { username: dto.username }, { email: dto.email } ] });
         if (duplicateUser) {
           if (duplicateUser.username === dto.username) {
@@ -335,24 +367,28 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
             throw new ConflictException('Email is already in use.');
           }
         }
-        const creator = await queryRunner.manager.findOne(Tbluserinformation, { where: { id: userId } });
-        await queryRunner.startTransaction();
+        const creator = await runner.manager.findOne(Tbluserinformation, { where: { id: userId } });
+        
+        const newUser= runner.manager.create(Tbluserinformation, dto);
 
-        const newUser= queryRunner.manager.create(Tbluserinformation, dto);
-        const hashedPassword = await bcrypt.hash("passowrd@123", 10);
+        const hashedPassword = await bcrypt.hash(dto.password, 10);
         newUser.newPassword = hashedPassword;
         newUser.createdby= creator.username;
         newUser.createdDate = new Date();
-        const newlyCreatedUser = await queryRunner.manager.save(newUser);
-
-        await queryRunner.commitTransaction();
+        const newlyCreatedUser = await runner.manager.save(newUser);
+        const role = await runner.manager.findOne(Tblrole, { where: { id: dto.defaultRoleId } });
+        if(newlyCreatedUser && role){
+          const newUserRole = runner.manager.create(Tbluserinrole, { userId: newUser.id, roleId: role.id });
+          await runner.manager.save(Tbluserinrole, newUserRole);
+        }
+        if (ownTransaction) await runner.commitTransaction();
         return newlyCreatedUser;
       } catch (error) {
-        await queryRunner.rollbackTransaction();
+        if (ownTransaction) await runner.rollbackTransaction();
         this.logger.error("createGeneralInfo=>",error);
         throw error;
       } finally {
-        await queryRunner.release();
+        if (ownTransaction) await runner.release();
       }  
     }
   async updateGeneralInfo(dto:UserGeneralInfoDto){
@@ -460,7 +496,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       
     }  
   }
-
   async deleteCustomer(deletedByID:number,deletedUserID:number, queryRunner?: QueryRunner):Promise<any> {
     const runner = queryRunner || this.dataSource.createQueryRunner();
     let ownTransaction = false;

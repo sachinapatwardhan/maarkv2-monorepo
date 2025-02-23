@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { catchError, Observable, of, throwError } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, AddEditDeviceDto, VehicleInfoDto, AddEditVehicleDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, AddEditDeviceDto, VehicleInfoDto, AddEditVehicleDto, VehicleGeneralInfoDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -37,20 +37,39 @@ export class VehiclesApiService {
     }
     return this.http.get<MultiResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getAll`, {params});  
   }
+  downloadVehicles() {
+    return this.http.get(`${this.apiUrl}/download-assign-sales-agent-template`, { responseType: 'blob',}).pipe(
+      catchError((error) => {
+        console.error('Download failed:', error);
+        return throwError(() => new Error('Failed to download Excel file'));
+      })
+    );
+}
+  getGeneralInfo(id:number) :Observable<SingleResponseDto<VehicleGeneralInfoDto>>{
+      try {
+        return this.http.get<SingleResponseDto<VehicleGeneralInfoDto>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  
+      } catch (error) {
+        console.log(error);
+        return of( {
+          success:false,
+          message: 'API Error',
+        });
+      }
+  }
   getVehicleTypes(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<string>>(`${this.apiUrl}/vehicle-types`);  
   }
-  createVehicle(data: AddEditVehicleDto){
-    const { id, ...device } = data;
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create`,device);  
+  createVehicleGeneralInfo(vehicle: VehicleGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create-general-info`,vehicle);  
   }
-  updateVehicle(data: AddEditDeviceDto){
-    const { id, ...device } = data;
-    let params = new HttpParams();
-    if(id){
-      params = params.append('id', +id);
-    }
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update`,device,{params},);  
+  updateVehicleGeneralInfo(vehicle: VehicleGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-general-info`,vehicle);  
   }
+  updateVehicleDetailInfo(vehicle: VehicleGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-detail-info`,vehicle);  
+  }
+  
+
+  
   
 }

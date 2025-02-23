@@ -54,6 +54,15 @@ export class UsersApiService {
     
 
   }
+  getAllCustomers(idApp?:number): Observable<MultiResponseDto<any>> {
+    if(idApp){
+      let params = new HttpParams();
+      params = params.append('idApp', idApp);
+      return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-customers`,{ params});  
+    }
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-customers`);  
+    
+  }
   getAllSalesAgents(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-sales-agents`);  
   }

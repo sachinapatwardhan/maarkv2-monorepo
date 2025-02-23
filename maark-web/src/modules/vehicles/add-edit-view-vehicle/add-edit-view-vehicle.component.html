@@ -1,6 +1,6 @@
 <app-custom-header>
   <div title>
-    <div class="heading">{{ mode.toUpperCase()}} DEVICE INFO </div>
+    <div class="heading">{{ mode.toUpperCase()}} VEHICLE INFO </div>
   </div>
   <div headeractions>
     <button mat-mini-fab (click)="cancel()">
@@ -10,105 +10,110 @@
 </app-custom-header>
 <mat-card class="container-parent">
   <mat-card-content>
-    <form [formGroup]="frmDevice">
-      <mat-card appearance="outlined">
-        <mat-card-content>
-          <div class="row">
-            <!-- IMEI -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>IMEI</mat-label>
-                <input matInput formControlName="imei" placeholder="Enter IMEI No." [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
-                <mat-error *ngIf="frmDevice.get('imei')?.hasError('required')">
-                  IMEI is required
-                </mat-error>
-                <mat-error *ngIf="frmDevice.get('imei')?.hasError('pattern')">
-                  IMEI must be exactly 15 digits.
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- DeviceID -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Device ID</mat-label>
-                <input matInput formControlName="deviceId" placeholder="Enter Device ID" [readonly]="mode==ACTION_MODE.VIEW || mode==ACTION_MODE.EDIT"/>
-                <mat-error *ngIf="frmDevice.get('deviceId')?.hasError('required')">
-                  Device ID  is required
-                </mat-error>
-                <mat-error *ngIf="frmDevice.get('deviceId')?.hasError('pattern')">
-                  Device ID must be exactly 12 or 14 digits.
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- DEVICE TYPE -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Type</mat-label>
-                <mat-select formControlName="type">
-                  <mat-option *ngFor="let item of deviceTypes" [value]="item.type">{{item.type}}</mat-option>
-                </mat-select>
-                <mat-error *ngIf="frmDevice.get('type')?.hasError('required')">
-                  Device Type is Required
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- version -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Version</mat-label>
-                <input matInput formControlName="version" placeholder="version name" [readonly]="true"/>
-              </mat-form-field>
-            </div>
-            <!-- countries -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
-                <mat-label>Countries</mat-label>
-                <mat-select formControlName="countryId" (selectionChange)="onCountryChange($event)">
-                  <mat-option *ngFor="let item of countries" [value]="item.id">{{item.name}}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-            <!-- SIM Serial Num-->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
-                <mat-label>SIM Serial No.</mat-label>
-                <mat-select formControlName="idSim">
-                  <mat-option *ngFor="let item of simDetails" [value]="item.id">{{ item.serialNum }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-            
-          </div>
-          <div class="row">
-            <!-- Status -->
-            <div class="col-lg-4 col-md-4 col-sm-12">
-              <mat-form-field class="dropdownsearch" appearance="fill" class="w-100">
-                <mat-label>Status</mat-label>
-                <mat-select formControlName="status">
-                  <mat-option *ngFor="let item of deviceStatuses" [value]="item.status">{{item.status}}</mat-option>
-                </mat-select>
-              </mat-form-field>
-            </div>
-            <!-- Remark -->
-            <div class="col-lg-8 col-md-8 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>remarks</mat-label>
-                <input matInput formControlName="remark" placeholder="remarks" />
-              </mat-form-field>
-            </div>
-          </div>
-        </mat-card-content>
-        <mat-card-content class="pt-2">
-          <div class="row">
-            <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px">
-              <button mat-flat-button color="primary" style="margin-right: 8px;" [disabled]="!frmDevice.valid" (click)="onSubmit()">Save</button>
-              <button mat-flat-button color="accent" style="margin-right: 8px;" (click)="onReset()">Reset</button>
-              <button mat-flat-button color="warn" (click)="cancel()">Back</button>
-            </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
-  </form>
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" #tabGroup>
+      <mat-tab label="General" *ngIf="showGeneralInfo===true">
+        <ng-container *ngTemplateOutlet="generalInfoFormTemplate"></ng-container>
+      </mat-tab>
+      <mat-tab label="Details" *ngIf="showDetailInfo===true">
+        <!-- <ng-container *ngTemplateOutlet="detailsFormTemplate"></ng-container> -->
+      </mat-tab>
+    </mat-tab-group>
   </mat-card-content>
-</mat-card>
+
+
+  <ng-template #generalInfoFormTemplate>
+    <mat-card>
+      <mat-card-content >
+        <form [formGroup]="generalInfoForm">
+          <div class="row">
+            <!-- idApp -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Application</mat-label>
+                <mat-select formControlName="idApp" placeholder="Choose App" >
+                  <mat-option *ngFor="let app of appsDatasource" [value]="app.id">
+                    {{app.name}}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('required')">
+                  App is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- email -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field class="example-full-width">
+                <mat-label>User's email</mat-label>
+                <input type="text" placeholder="Pick one" aria-label="Email" matInput formControlName=="email" [matAutocomplete]="autoUser">
+                <mat-autocomplete #autoUser="matAutocomplete">
+                  @for (user of usersDatasource ?? []; track user) {
+                    <mat-option [value]="user.name">{{user.name}}</mat-option>
+                  }
+                </mat-autocomplete>
+                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
+                  Email is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('email')">
+                  Enter a valid email
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- vehicleName -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Vehicle Name</mat-label>
+                <input matInput formControlName="vehicleName" placeholder="Enter your vehicleName" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
+                <mat-error *ngIf="generalInfoForm.get('vehicleName')?.hasError('required')">
+                  Name is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('vehicleName')?.hasError('minlength')">
+                  Name must be at least 3 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- vehicelTypeId -->
+            <div class="col-lg-6 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Vehicle Type</mat-label>
+                <mat-select formControlName="vehicelTypeId" >
+                  <mat-option *ngFor="let type of vehicleTypeDatasource" [value]="type?.id">
+                    {{ type.name }}
+                  </mat-option>
+              </mat-select>
+              </mat-form-field>
+            </div>
+            <!-- imei -->
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <!-- <mat-form-field class="example-full-width">
+                <mat-label>Device IMEI</mat-label>
+                <input type="text" placeholder="Pick one" aria-label="imei" matInput formControlName="imei" [matAutocomplete]="autoDevice">
+                <mat-autocomplete #autoDevice="matAutocomplete">
+                  @for (device of devicesDatasource?? [];track device) {
+                    <mat-option [value]="device.name">{{device.name}}</mat-option>
+                  }
+                </mat-autocomplete>
+                <mat-error *ngIf="generalInfoForm.get('imei')?.hasError('required')">
+                  Email is required
+                </mat-error>
+              </mat-form-field> -->
+            </div>
+          </div>
+          <div class="row pt-2">
+            <div class="flex-justify">
+              <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
+                <mat-icon>save</mat-icon>&nbsp;General Info.
+              </button>
+              <button mat-icon-button  (click)="cancel()">
+                <mat-icon>navigate_before</mat-icon>
+              </button>
+            </div>
+          </div>
+        </form>    
+        
+      </mat-card-content>
+    </mat-card>
+  </ng-template>
+
+
+
 

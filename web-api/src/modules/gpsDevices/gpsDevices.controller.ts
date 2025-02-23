@@ -67,6 +67,27 @@ export class GpsDevicesController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('getList')
+  async getList(@Query('idApp') idApp?: number): Promise<MultiResponseDto<any>> {
+    try {
+      const {result,total} = await this.devicesService.getList(idApp);
+      return {
+        success: true,
+        message: 'Customer(s) found.',
+        data: {
+          result: result,
+          resultCount: total,
+        },
+      };  
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Error fetching Users.',
+      };
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get('getAll-agents-retailer-distributors')
   async getAllSalesAgents(@Query('filters') filtersJson?: string, @Query('pagination') paginationJson?: string,@Query('sort') sortJson?: string,): Promise<MultiResponseDto<any>> {
     try {
