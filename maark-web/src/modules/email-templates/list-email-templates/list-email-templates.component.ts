@@ -136,7 +136,6 @@ export class ListEmailTemplatesComponent extends BaseEntityListComponent<any> im
     // console.log('JSON:',this.queryOptions)
     this.emailTemplateService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('users response:',res);
         if (!res.success) {
           return this.snackbarService.showMessage("error", res.message,);
         }

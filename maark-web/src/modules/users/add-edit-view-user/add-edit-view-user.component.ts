@@ -35,6 +35,7 @@ export enum USER_FORM_MODE {
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class AddEditViewUserComponent  extends BaseEntityComponent implements OnInit {
+  USER_FORM_MODE=USER_FORM_MODE;
   formMode=USER_FORM_MODE.NONE;
   isLoading=false;
   imageProfileSource?: string | ArrayBuffer | null = null;
@@ -66,7 +67,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   countriesDatasource?:ICountry[];
   selectedCountry?:ICountry;
   statesDatasource?:IState[] =[];
-  selectedState?:IState;
+  selectedStateProvince?:IState;
   citiesDatasource?:ICity[] =[];
   selectedCity?:ICity;
 
@@ -98,25 +99,21 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       this.id = params['id'];
       if(this.id){
         this.loadGeneralInfo();
-        this.loadUserRoles();
       }
     });
-    
-    console.log('mode',this.mode);
     this.countriesDatasource = Country.getAllCountries(); // this.commonService.getCountries();
     this.loadApps();
-    this.loadRoles();
     this.initForms();
-
+    if(this.currentRole==='Admin' || this.currentRole === 'Super Admin' ){
+      this.loadRoles();
+      this.showAccountInfo=true;
+    }
     if (this.currentRole === 'Super Admin') {
       this.generalInfoForm.get('idApp')?.enable();
     } else {
       this.generalInfoForm.get('idApp')?.setValue(this.accountService.getAppId());
       this.generalInfoForm.get('idApp')?.disable();
     }
-    
-    
-
   }
 
   async setForModeByURL(){
@@ -155,16 +152,17 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     if(this.mode=== ACTION_MODE.ADD){
       this.generalInfoForm = this.fb.group({
         id:[''],
-        username: ['Customer 1', [Validators.required, Validators.minLength(3)]],
-        email: ['customer1@itcdtracking.com', [Validators.required, Validators.email]],
-        profileName: [' First Customer', [Validators.required]],
-        phone: ['8888888888', [Validators.required]],
-        gender: ['Male', Validators.required], 
-        country: ['India', Validators.required],
-        image: ['', ],
-        idApp: [{ value: '', }],
+        username: ['', [Validators.required, Validators.minLength(3)]],
+        email: ['', [Validators.required, Validators.email]],
+        profileName: ['', [Validators.required]],
+        phone: ['', [Validators.required]],
+        gender: ['', Validators.required], 
+        country: ['', Validators.required],
+        stateProvince: ['', Validators.required],
+        city: ['', Validators.required],
+        idApp: ['', Validators.required],
         platform: ['', Validators.required],
-        appVersion: ['vII', Validators.required],
+        appVersion: ['', Validators.required],
         newPassword: ['', [Validators.required, Validators.minLength(4)]],
         confirmPassword: ['', [Validators.required]]
       }, { validators: this.passwordsMatch });
@@ -172,14 +170,15 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     else{
       this.generalInfoForm = this.fb.group({
         id:[''],
-        username: ['Customer 1', [Validators.required, Validators.minLength(3)]],
-        email: ['customer1@itcdtracking.com', [Validators.required, Validators.email]],
-        profileName: [' First Customer', [Validators.required]],
-        phone: ['8888888888', [Validators.required]],
+        username: ['', [Validators.required, Validators.minLength(3)]],
+        email: ['', [Validators.required, Validators.email]],
+        profileName: ['', [Validators.required]],
+        phone: ['', [Validators.required]],
         gender: ['Male', Validators.required], 
-        country: ['India', Validators.required],
-        image: ['', ],
-        idApp: [{ value: '', }],
+        country: ['', Validators.required],
+        stateProvince: ['', Validators.required],
+        city: ['', Validators.required],
+        idApp: ['', Validators.required],
         platform: ['', Validators.required],
         appVersion: ['vII', Validators.required],
       });
@@ -216,27 +215,11 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       this.selectedAppId= event.value;
     }
   }
-
   isVersionReadonly(){
     return (this.mode !== ACTION_MODE.ADD) ? true:false; 
   }
   isPlatformDisabled(){
     return (this.mode!== ACTION_MODE.ADD) ? true:false; 
-  }
-  loadUserRoles(){
-    this.usersService.getOne(this.id).subscribe({
-      next: (res) => {
-        console.log('Response:', res);
-        if (!res.success) {
-          return this.snackbarService.showMessage("error", res.message);
-        }
-        this.selectedUser = res.data?.result;
-        this.selectedRoles = res.data?.result?.roles;
-      },
-      error: (err) => {
-        return this.snackbarService.showMessage('error',"Unable to get roles.");
-      }
-    });
   }
 
   loadGeneralInfo(){
@@ -246,6 +229,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
           return this.snackbarService.showMessage("error", res.message);
         }
         this.generalInfoDatasource = res.data?.result;
+        console.log('general info datasource: ', this.generalInfoDatasource);
         this.populateGeneralInfoFromDatasource();
       },
       error: (err) => {
@@ -289,7 +273,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       }
     }
   }
-  
   passwordsMatch(group: FormGroup) {
     const newPassword = group.get('newPassword')?.value;
     const confirmPassword = group.get('confirmPassword')?.value;
@@ -307,23 +290,26 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       phone: this.generalInfoDatasource?.phone,
       gender: this.generalInfoDatasource?.gender,
       country: this.generalInfoDatasource?.country,
-      image: this.generalInfoDatasource?.image,
-      roles: this.generalInfoDatasource?.roleNames,
+      stateProvince: this.generalInfoDatasource?.stateProvince,
+      city: this.generalInfoDatasource?.city,
       idApp: this.generalInfoDatasource?.idApp,
       platform: this.generalInfoDatasource?.platform,
       appVersion: this.generalInfoDatasource?.appVersion,
-      lastLogin: this.generalInfoDatasource?.lastLogin,
     });
     this.selectedPlatform = this.generalInfoDatasource?.platform;
-    if(this.generalInfoDatasource?.image){
-      const logoFile =`${environment.appImageUrl}${this.generalInfoDatasource?.image}`
-      this.imageProfileSource =logoFile;
-    }
     if(this.generalInfoDatasource?.country){
       this.selectedCountry = this.countriesDatasource?.find(country => country.name === this.generalInfoDatasource?.country);
       this.statesDatasource = State.getStatesOfCountry(this.selectedCountry?.isoCode);
     }
-    
+    if(this.generalInfoDatasource?.stateProvince){
+      this.selectedStateProvince = this.statesDatasource?.find(state => state.name === this.generalInfoDatasource?.stateProvince);
+      this.citiesDatasource = City.getCitiesOfState(this.selectedCountry?.isoCode as string, this.selectedStateProvince?.isoCode as string);
+    }
+    if(this.generalInfoDatasource?.city){
+      this.selectedCity = this.citiesDatasource?.find(city => city.name === this.generalInfoDatasource?.city);
+    }
+    this.selectedRoles= this.generalInfoDatasource?.roles;
+    console.log('selected roles: ',this.selectedRoles);
   }
 
   goToNextTab(tabGroup: MatTabGroup): void {
@@ -340,10 +326,9 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     console.log(`phone code: ${this.selectedCountry}`);
   }
   onStateChange(event: any): void {
-    this.selectedState = this.statesDatasource?.find(
-      state => state.name === event.value
-    );
-    this.citiesDatasource = City.getCitiesOfState(this.selectedCountry?.isoCode as string, this.selectedState?.isoCode as string );
+    this.selectedStateProvince = this.statesDatasource?.find(state => state.name === event.value);
+    console.log('selected state:', this.selectedStateProvince);
+    this.citiesDatasource = City.getCitiesOfState(this.selectedCountry?.isoCode as string, this.selectedStateProvince?.isoCode as string );
   }
   onCityChange(event: any): void {
     this.selectedCity = this.citiesDatasource?.find(
@@ -382,7 +367,7 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
       if (!this.generalInfoForm.valid) {
         return;
       }
-      const generalInfoDto : UserGeneralInfoDto = {
+      const dto : UserGeneralInfoDto = {
         id: this.id,
         username: this.generalInfoForm.value.username,
         email: this.generalInfoForm.value.email,
@@ -390,42 +375,39 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         phone: this.generalInfoForm.value.phone,
         gender: this.generalInfoForm.value.gender,
         country: this.generalInfoForm.value.country,
-        image: this.generalInfoForm.value.image,
+        stateProvince: this.generalInfoForm.value.stateProvince,
+        city: this.generalInfoForm.value.city,
         idApp: this.generalInfoForm.value.idApp,
         platform: this.generalInfoForm.value.platform,
         appVersion: this.generalInfoForm.value.appVersion,
       };
       if (this.generalInfoForm.get('idApp')?.disabled) {
-        generalInfoDto.idApp = this.accountService.getAppId();
+        dto.idApp = this.accountService.getAppId();
       } 
       switch(this.formMode){
         case USER_FORM_MODE.ADD_CUSTOMER:
-          generalInfoDto.password= this.generalInfoForm.value.newPassword;
-          generalInfoDto.defaultRoleId=3; break;
-      
+          dto.password= this.generalInfoForm.value.newPassword;
+          dto.roles=[{id:3, name:'User'}]; break;
+          case USER_FORM_MODE.ADD_USER:
+            dto.password= this.generalInfoForm.value.newPassword;
+            dto.roles=this.selectedRoles;
+            break;
+          case USER_FORM_MODE.EDIT_USER:
+            case USER_FORM_MODE.EDIT_CUSTOMER:
+              dto.roles=this.selectedRoles;
+            break;
       }
-      console.log('general info dto:', generalInfoDto);  
-      const formData = new FormData();
-      if(this.imageProfileFile){
-        formData.append('files', this.imageProfileFile, generalInfoDto.image as string);
-      }
-      (Object.keys(generalInfoDto) as (keyof UserGeneralInfoDto)[]).forEach((key) => {
-        const value = generalInfoDto[key];
-        if (value !== undefined && value !== null) { // Ensure no invalid values are appended
-          formData.append(key as string, value.toString());
-        }
-      });
-      console.log('form data:', formData);  
+      console.log('general info dto:', dto);  
       switch(this.mode){
         case this.ACTION_MODE.ADD:
-          await this.createGeneralInfo(formData); break;
+          await this.createGeneralInfo(dto); break;
         case this.ACTION_MODE.EDIT:
-          await this.updateGeneralInfo(formData); break;
+          await this.updateGeneralInfo(dto); break;
       }  
   }
-  async createGeneralInfo(formData : FormData){
+  async createGeneralInfo(dto : UserGeneralInfoDto){
     this.isLoading = true;
-    this.usersService.createGeneralInfo(formData).subscribe(
+    this.usersService.createGeneralInfo(dto).subscribe(
       {
         next: (res : SingleResponseDto<any>) => {
           if (!res.success) {
@@ -444,9 +426,9 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
         }
       });
   }
-  async updateGeneralInfo(formData : FormData){
+  async updateGeneralInfo(dto : UserGeneralInfoDto){
     this.isLoading = true;
-    this.usersService.updateGeneralInfo(formData).subscribe(
+    this.usersService.updateGeneralInfo(dto).subscribe(
     {
       next: (res : SingleResponseDto<any>) => {
         if (!res.success) {

@@ -73,6 +73,8 @@ export class CustomersService extends GenericQueryService<Tbluserinformation>{
           appId : entity.app?.id,
           appName: entity.app?.appName,
           country: entity.country,
+          stateProvince: entity.stateProvince,
+          city: entity.city,
           email: entity.email,
           gender: entity.gender,
           id: entity.id,

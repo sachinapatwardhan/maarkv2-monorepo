@@ -41,6 +41,7 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
       .leftJoinAndSelect(`${this.alias}.country`, "country")
       .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail")
+      .leftJoinAndSelect(`simDetail.telCo`, "telCo")
       .getOne();  
     } catch (error) {
       this.logger.error("getOne=>",error);
@@ -52,9 +53,9 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       .leftJoinAndSelect(`${this.alias}.app`, "app")
       .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
       .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
-      .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
       .leftJoinAndSelect(`${this.alias}.country`, "country")
       .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail")
+      .leftJoinAndSelect(`simDetail.telCo`, "telCo")
       .orderBy(`${this.alias}.createdDate`,'DESC');
 
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
@@ -69,10 +70,6 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       this.applyJoins(queryBuilder, joins);
       const result= await queryBuilder.getMany();
 
-      // const devices = await this.deviceRepository.find({
-      //   where: { id: In(result.map((entity) => entity.id)) },
-      //   relations: ['telCo','country','simDetail'],
-      // });
       return {result, total }
       
     } catch (error) {
@@ -107,9 +104,9 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       .leftJoinAndSelect(`${this.alias}.app`, "app")
       .leftJoinAndSelect(`${this.alias}.salesAgent`, "salesAgent")
       .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, "agentRetailerDistributor")
-      .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
       .leftJoinAndSelect(`${this.alias}.country`, "country")
-      .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail");
+      .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail")
+      .leftJoinAndSelect(`simDetail.telCo`, "telCo");
 
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
@@ -142,9 +139,9 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
       .leftJoinAndSelect(`agentRetailerDistributor.agent`, "agent")
       .leftJoinAndSelect(`agentRetailerDistributor.retailer`, "retailer")
       .leftJoinAndSelect(`agentRetailerDistributor.distributor`, "distributor")
-      .leftJoinAndSelect(`${this.alias}.telCo`, "telCo")
       .leftJoinAndSelect(`${this.alias}.country`, "country")
       .leftJoinAndSelect(`${this.alias}.simDetail`, "simDetail")
+      .leftJoinAndSelect(`simDetail.telCo`, "telCo")
       .orderBy(`${this.alias}.createdDate`,'DESC');
 
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
@@ -218,7 +215,6 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
         if(sim){
           newDevice.simNum= sim.serialNum;
           newDevice.simDetail =sim;
-          newDevice.telCo= sim.telCompany;
         }
       }
       const createdDevice= await queryRunner.manager.save(newDevice);
@@ -300,7 +296,7 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice>{
         version: device.version,
         serialNum: device.simDetail?.serialNum,
         phoneNum: device.simDetail?.phoneNum,
-        telCompany: device.telCo?.name,
+        telCompany: device.simDetail?.telCo?.name,
         Country: device.country?.country,
         createdDate: device.createdDate,
         createdBy: device.createdBy,

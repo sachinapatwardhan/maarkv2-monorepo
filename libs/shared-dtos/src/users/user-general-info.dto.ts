@@ -1,12 +1,16 @@
+import { SelectItemDto } from "../common";
+
 export class UserGeneralInfoDto {
     id?: number;
     username?: string; 
     email?: string;
-    image?: string | null;
     phone?: string;
     profileName?: string;
     gender?: string;
     country?: string;
+    stateProvince?: string;
+    city?: string;
+    roles?:SelectItemDto[];
     roleNames?: string[];
     idApp?: number|null|undefined;
     nameApp?: string;
@@ -15,7 +19,6 @@ export class UserGeneralInfoDto {
     platform?: string;
     lastLogin?: Date;
     vehicleCount?: number;
-    defaultRoleId?:number;
     password?:string;
 }
 

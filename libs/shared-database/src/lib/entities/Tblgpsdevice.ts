@@ -86,14 +86,15 @@ export class Tblgpsdevice {
 
   @Column("varchar", { name: "Remark", nullable: true, length: 200 })
   remark?: string | null;
+
   
-  @ManyToOne(() => Tbltelco, (tbltelco) => tbltelco.tblgpsdevices)
-  @JoinColumn([{ name: "telCoId", referencedColumnName: "id"}])
-  telCo?: Tbltelco;
 
   @ManyToOne(() => Tblcountrymgmt, (tblcountrymgmt) => tblcountrymgmt.gpsDevices)
   @JoinColumn([{ name: "countryId", referencedColumnName: "id"}])
   country?: Tblcountrymgmt;
+
+  @Column("int", { name: "idSim", nullable: true })
+  idSim?: number | null;
 
   @OneToOne(() => Tblsimdetails, (tblsimdetails) => tblsimdetails.tblgpsdevice)
   @JoinColumn([{ name: "idSim", referencedColumnName: "id"}])

@@ -11,10 +11,21 @@
           Vehicles
         </h1>
       </div>
-      <div headeractions>
+      <div headeractions *ngIf="!this.isSmallScreen">
         <div>
-          <button mat-icon-button *ngIf="addFlag===true">
-            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+          <button mat-icon-button *ngIf="addFlag===true" (click)="onAddVehicleClick()">
+            <mat-icon class="image-icon"  >add</mat-icon>
+          </button>
+          <button mat-icon-button *ngIf="hasPermission('VEHICLES.DOWNLOAD-VEHICLES')" (click)="downloadExcel()" matTooltip="download Excel data" >
+            <mat-icon class="image-icon"  >file_download</mat-icon>
+          </button>
+          <!-- (click)="downloadExcelTemplate()" -->
+          <button mat-icon-button matTooltip="download template" >
+            <mat-icon class="image-icon" >download_for_offline</mat-icon>
+          </button>
+          <!-- (click)="openImportDialog()" -->
+          <button mat-icon-button  matTooltip="upload Excel data from the template">
+            <mat-icon class="image-icon"  >file_upload</mat-icon>
           </button>
           <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
             <mat-icon>display_settings</mat-icon>
@@ -34,6 +45,24 @@
             </button>
           </mat-menu>
         </div>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag===true">
+          <mat-icon class="image-icon">add</mat-icon>
+        </button>
+        <button mat-menu-item *ngIf="hasPermission('VEHICLES.DOWNLOAD-VEHICLES')" (click)="downloadExcel()">
+            <mat-icon class="image-icon" matTooltip="download Excel data" >file_download</mat-icon>
+            Download
+        </button>
+        <button mat-menu-item > 
+          <mat-icon class="image-icon" matTooltip="download template" >fact_check</mat-icon>
+          Download template
+        </button>
+        <button mat-menu-item >
+          <mat-icon class="image-icon" matTooltip="upload Excel data " >file_upload</mat-icon>
+          Upload
+        </button>
+        <mat-divider></mat-divider>   
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">
@@ -101,10 +130,10 @@
       <mat-cell *matCellDef="let element" data-label="user">
         <div class="row">
           <div class="col-md-12">
-            {{element?.user?.profileName}}
+            {{element?.user?.tag}}
           </div>
           <div class="col-md-12">
-            {{element?.user?.username}}
+            {{element?.user?.name}}
           </div>
         </div>
       </mat-cell>
@@ -114,10 +143,10 @@
       <mat-cell *matCellDef="let element" data-label="vehicle" >
         <div class="row">
           <div class="col-md-12" style="display: flex;align-items: center;">
-            <mat-icon color="primary">{{getVehicleTypeIcon(element.vehicleType?.type)}}</mat-icon>&nbsp;{{element?.name}}
+            <mat-icon color="primary">{{getVehicleTypeIcon(element.vehicleType?.name)}}</mat-icon>&nbsp;{{element?.vehicleName}}
           </div>
           <div class="col-md-12">
-            {{element?.group?.groupName}}
+            {{element?.group?.name}}
           </div>
         </div>
       </mat-cell>
@@ -127,10 +156,7 @@
       <mat-cell *matCellDef="let element" data-label="device">
         <div class="row">
           <div class="col-md-12">
-            IMEI:&nbsp;{{element?.device?.imei}}
-          </div>
-          <div class="col-md-12">
-            Device:&nbsp;{{element?.device?.deviceId}}
+            IMEI:&nbsp;{{element?.device?.name}}
           </div>
           <div class="col-md-12">
             {{element.deviceCompany}} ({{element?.deviceType}})
@@ -138,13 +164,26 @@
         </div>
       </mat-cell>
     </ng-container>
+    <ng-container matColumnDef="sim">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >SIM</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="device">
+        <div class="row" *ngIf="element?.sim?.name">
+          <div class="col-md-12" style="display: flex;align-items: center;">
+            <mat-icon [class]="element.sim?.tag">sim_card</mat-icon>&nbsp;{{element?.sim?.name}}
+          </div>
+          <div class="col-md-12">
+            {{element?.telCo?.name}}
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
     <ng-container matColumnDef="activationDate">
       <mat-header-cell *matHeaderCellDef class="date-column" >Activation</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="activationDate" class="date-column" >
-        {{ element?.device?.licences[0]?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+        {{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="expiryDate">
+    <ng-container matColumnDef="renewaldate">
       <mat-header-cell *matHeaderCellDef class="date-column" >Expiry</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="renewaldate" class="date-column" >
         {{ element?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}
@@ -181,14 +220,18 @@
             <button mat-menu-item *ngIf="hasPermission('VEHICLES.DELETE')" (click)="gotoDeleteVehicle(element)">
               <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
             </button>
+            <mat-divider></mat-divider>
+            <button *ngIf="hasPermission('VEHICLES.UPDATE-EXPIRY')" (click)="gotoViewDetails(element)"mat-menu-item >
+              <mat-icon>more_time</mat-icon>Update Renewal
+            </button>
           </mat-menu>
         </div>
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row" (click)="onRowClick(row)">
+    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row">
     </mat-row>
-  </mat-table>
+  </mat-table> 
 </ng-template>
 
 <ng-template #cardViewTemplate>
@@ -199,7 +242,7 @@
           <div style="display: flex;align-items: center;">
             <span *ngIf="element.isOnline===0" class="material-icons grid-icon-delete">location_off</span> 
             <span *ngIf="element.isOnline===1" class="material-icons grid-icon-edit">location_on</span> 
-            {{element?.name}}
+            {{element?.vehicleName}}
           </div>
           <div>
             <button mat-icon-button [matMenuTriggerFor]="menu" >
@@ -234,38 +277,45 @@
         <mat-card-content>
           <mat-divider></mat-divider>
           <mat-card-content *ngIf="element.group" style="display: flex;align-items: center;justify-content:flex-start;">
-            <span>Group: {{element.group?.groupName}}</span> 
+            <span>Group: {{element.group?.name}}</span> 
           </mat-card-content>  
           <mat-card-content style="display: flex;align-items: center;justify-content:flex-start;">
-            <mat-icon>{{getVehicleTypeIcon(element.vehicleType?.type)}}</mat-icon> &nbsp;
-            <span>{{element.user?.email}}</span> 
+            <mat-icon>{{getVehicleTypeIcon(element.vehicleType?.name)}}</mat-icon> &nbsp;
+            <span>{{element.user?.name}}</span> 
           </mat-card-content>  
           <mat-card-content>
             <div class="row">
               <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
                 <span>IMEI:</span>  
-                <span>{{element.device?.imei}}</span>
+                <span>{{element.device?.name}}</span>
               </div>
               <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
                 <span>Device ID:</span>  
-                <span>{{element.device?.deviceId}}</span>
+                <span>{{element.device?.tag}}</span>
               </div>
               <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
                 <span>Company/Type:</span>
                 <span>{{element.deviceCompany}} ({{element.deviceType}})</span> 
+              </div>
+              <div class="col-md-12" style="display: flex;align-items: center;justify-content:space-between;">
+                <span><mat-icon [class]="element.sim?.tag">sim_card</mat-icon></span>
+                <span>
+                  {{element.sim?.name}}
+                  {{element.telCo?.name}}
+                </span> 
               </div>
             </div>
           </mat-card-content>
           <mat-divider></mat-divider>
           <mat-card-content>
             <div class="row">
-              <div class="col-md-12" *ngIf="element?.device?.licences[0]?.createdDate" style="display: flex;align-items: center;justify-content:space-between;">
+              <div class="col-md-12" *ngIf="element?.activationDate" style="display: flex;align-items: center;justify-content:space-between;">
                 <span>Activation</span> 
-                <span>{{ element?.device?.licences[0]?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
+                <span>{{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
               </div>  
-              <div class="col-md-12" *ngIf="element?.device?.licences[0]?.expiryDate" style="display: flex;align-items: center;justify-content:space-between;">
+              <div class="col-md-12" *ngIf="element?.renewaldate" style="display: flex;align-items: center;justify-content:space-between;">
                 <span>Expiry</span> 
-                {{element?.device?.licences[0]?.expiryDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+                {{element?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}
               </div>  
               <div class="col-md-12" *ngIf="element?.handshakDatetime" style="display: flex;align-items: center;justify-content:space-between;">
                 <span>Handshake </span> 
@@ -300,11 +350,3 @@
 <ng-template #browseViewTemplate>
   <div #mapContainer style="width: 100%; height: 700px;"></div>
 </ng-template>
-
-
-
-<!-- <mat-sidenav-container>
-  <mat-sidenav  #drawer mode="side" position="end" style="max-width: 450px !important;">
-    <app-vehicle-detail [datasource]="selectedVehicle" (onDataSave)="onDataSaveTriggered($event)"></app-vehicle-detail>
-  </mat-sidenav >
-</mat-sidenav-container> -->

@@ -1,5 +1,3 @@
-import { SelectItemDto } from "../common";
-
 export class VehicleGeneralInfoDto {
     id?: number;
     userId?:number;
@@ -9,6 +7,8 @@ export class VehicleGeneralInfoDto {
     vehicelTypeId?: number|null|undefined;
     deviceId?:string;
     imei?: string;
+    hasDeviceId?:boolean=false;
+    hasIMEI?:boolean=false;
     
 }
 

@@ -72,11 +72,11 @@ export class UsersApiService {
   getAllAgentRetailers(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/get-agent-retailers`);  
   }
-  createGeneralInfo(formData: FormData){
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create-general`, formData)
+  createGeneralInfo(dto: UserGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create-general`, dto)
   }
-  updateGeneralInfo(formData: FormData){
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-general`, formData);
+  updateGeneralInfo(dto: UserGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-general`, dto);
   }
   changePassword(dto: ChangePasswordDto){
     return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/change-password`,dto);  

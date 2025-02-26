@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { catchError, Observable, of, throwError } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, AddEditDeviceDto, VehicleInfoDto, AddEditVehicleDto, VehicleGeneralInfoDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, VehicleInfoDto,VehicleGeneralInfoDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -37,17 +37,21 @@ export class VehiclesApiService {
     }
     return this.http.get<MultiResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getAll`, {params});  
   }
-  downloadVehicles() {
-    return this.http.get(`${this.apiUrl}/download-assign-sales-agent-template`, { responseType: 'blob',}).pipe(
-      catchError((error) => {
-        console.error('Download failed:', error);
-        return throwError(() => new Error('Failed to download Excel file'));
-      })
-    );
+  downloadVehicles(dto?: QueryRequestDto) {
+    let params = new HttpParams();
+        if (dto?.filtersJson) {
+          params = params.append('filters', dto?.filtersJson);
+        }
+        return this.http.get(`${this.apiUrl}/download-vehicles`, { params, responseType: 'blob',}).pipe(
+          catchError((error) => {
+            console.error('Download failed:', error);
+            return throwError(() => new Error('Failed to download Excel file'));
+          })
+        );
 }
-  getGeneralInfo(id:number) :Observable<SingleResponseDto<VehicleGeneralInfoDto>>{
+  getGeneralInfo(id:number) :Observable<SingleResponseDto<any>>{
       try {
-        return this.http.get<SingleResponseDto<VehicleGeneralInfoDto>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  
+        return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  
       } catch (error) {
         console.log(error);
         return of( {

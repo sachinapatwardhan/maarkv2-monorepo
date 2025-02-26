@@ -113,37 +113,35 @@
     </ng-container>
     <ng-container matColumnDef="email">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Email</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Email"
-        >{{element?.email}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="phone">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Phone</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Phone"
-        >{{element?.phone}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="profileName">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Profile Name</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="profileName" >
-        {{element?.profileName}}</mat-cell>
+      <mat-cell *matCellDef="let element" data-label="Email">
+        <div class="row">
+          <div class="col-md-12">{{element?.email}}</div>
+          <div class="col-md-12">{{element?.phone}}</div>
+        </div>
+      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="roleNames">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Roles</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="roleNames" >
         {{element?.roleNames}}</mat-cell>
     </ng-container>
-    <ng-container matColumnDef="gender">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Gender</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="gender" >
-        {{element?.gender}}</mat-cell>
-    </ng-container>
     <ng-container matColumnDef="country">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Country</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="country" >
-        {{element?.country}}</mat-cell>
+        <div class="row">
+          <div class="col-md-12">
+            <span *ngIf="element?.city">{{element?.city}},&nbsp;</span> 
+            <span *ngIf="element?.stateProvince">{{element?.stateProvince}} </span>
+          </div>
+          <div class="col-md-12">
+            <span *ngIf="element?.country">{{element?.country}}</span>
+          </div>
+        </div>
+      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Action">
+      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
         {{element.action}}
         <mat-icon  matTooltip="Edit User" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
         <mat-icon  matTooltip="View User" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>

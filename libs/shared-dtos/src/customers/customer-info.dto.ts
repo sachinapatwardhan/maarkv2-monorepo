@@ -19,6 +19,8 @@ export class CustomerInfoDto {
     profileName? : string;
     gender?: string;
     country?:string;
+    stateProvince?:string;
+    city?:string;
     roleNames?:string[];
     appId?:number;
     appName?:string;

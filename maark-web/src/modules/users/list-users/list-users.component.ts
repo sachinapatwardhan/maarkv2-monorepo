@@ -4,7 +4,7 @@ import { UsersApiService } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
+import { ACTION_MODE, DISPLAY_MODE, USER_ROLE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
 import { QueryRequestDto, UserInfoDto } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -30,7 +30,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   
   constructor(
     breakpointObserver: BreakpointObserver,
-    private readonly commonServie: CommonService,
+    private readonly commonService: CommonService,
     private readonly usersService: UsersApiService,
     private router: Router,
     private route: ActivatedRoute,
@@ -48,7 +48,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     this.editFlag= this.hasPermission('USERS.UPDATE');
     this.deleteFlag= this.hasPermission('USERS.DELETE');
 
-    this.displayedColumns=['id','username','email','phone','profileName','roleNames','gender','country','action'];
+    this.displayedColumns=['id','username','email','roleNames','country','action'];
     this.loadData();
     
 
@@ -96,7 +96,8 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   }
   onRowClick(row:any): void {
     console.log('selected row:',row);
-    this.router.navigate([`pages/users/edit`, row.id]);
+    this.router.navigate(['pages/users/edit-user'], { queryParams: { id : row.id } });
+    // this.router.navigate([`pages/users/edit`, row.id]);
   }
 
   async generateQueryOptions(){
@@ -104,34 +105,39 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     if(!this.filter){
       return;
     }
-
-    let searchAppJson =`{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    let searchAppJson ='';
+    if(this.accountService.getRoleName()!== USER_ROLE.SUPER_ADMIN){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    }
+    if(this.filter.app && this.filter.app.length>0){
+      searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
+    }
     if(this.filter.name && this.filter.name.length>0){
-      searchNameJson =`{"field":"username","operator":"like","value":"${this.filter.name}","combine":"${this.commonServie.combineAndOr(this.filter.andName)}"}`;
+      searchNameJson =`{"field":"username","operator":"like","value":"${this.filter.name}","combine":"${this.commonService.combineAndOr(this.filter.andName)}"}`;
     }
     let searchEmailJson='';
     if(this.filter.email && this.filter.email.length>0){
-      searchEmailJson=`{"field":"email","operator":"like","value":"${this.filter.email}","combine":"${this.commonServie.combineAndOr(this.filter.andEmail)}"}`;
+      searchEmailJson=`{"field":"email","operator":"like","value":"${this.filter.email}","combine":"${this.commonService.combineAndOr(this.filter.andEmail)}"}`;
     }
     let searchProfileNameJson='';
     if(this.filter.profileName && this.filter.profileName.length>0){
-      searchProfileNameJson=`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonServie.combineAndOr(this.filter.andprofileName)}"}`;
+      searchProfileNameJson=`{"field":"profileName","operator":"like","value":"${this.filter.profileName}","combine":"${this.commonService.combineAndOr(this.filter.andprofileName)}"}`;
     }
     let searchRoleJson='';
     if(this.filter.role && this.filter.role.length>0){
-      searchRoleJson =`{"field":"userRoles.roleId","operator":"in","value":"${this.filter.role}","combine":"${this.commonServie.combineAndOr(this.filter.andRole)}"}`;
+      searchRoleJson =`{"field":"userRoles.roleId","operator":"in","value":"${this.filter.role}","combine":"${this.commonService.combineAndOr(this.filter.andRole)}"}`;
     }
     
     let searchGenderJson='';
     if(this.filter.gender && this.filter.gender.length>0){
-      searchGenderJson =`{"field":"gender","operator":"like","value":"${this.filter.gender}","combine":"${this.commonServie.combineAndOr(this.filter.andGender)}"}`;
+      searchGenderJson =`{"field":"gender","operator":"like","value":"${this.filter.gender}","combine":"${this.commonService.combineAndOr(this.filter.andGender)}"}`;
     }
     let searchCountryJson='';
     if(this.filter.country && this.filter.country.length>0){
-      searchCountryJson =`{"field":"country","operator":"like","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
+      searchCountryJson =`{"field":"country","operator":"like","value":"${this.filter.country}","combine":"${this.commonService.combineAndOr(this.filter.andCountry)}"}`;
     }
   
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(searchAppJson,searchNameJson, searchEmailJson, searchProfileNameJson, searchRoleJson, searchGenderJson, searchCountryJson)}]`;
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
     
    
@@ -143,7 +149,6 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     // console.log('JSON:',this.queryOptions)
     this.usersService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('users response:',res);
         if (!res.success) {
           return this.snackbarService.showMessage("error", res.message,);
         }
@@ -169,13 +174,14 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
   
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
-      case ACTION_MODE.ADD: this.router.navigate([`../${mode}`], { relativeTo: this.route }); break;
+      case ACTION_MODE.ADD: 
+        this.router.navigate(['pages/users/add-user'], { queryParams: { id : id } }); break;
       case ACTION_MODE.EDIT:
-        this.router.navigate(['pages/users/edit-user'], { queryParams: { id : id } });
-        //  this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); 
+        this.router.navigate(['pages/users/edit-user'], { queryParams: { id : id } }); break;
+      case ACTION_MODE.VIEW: 
+        this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
+      case ACTION_MODE.DELETE: 
         break;
-      case ACTION_MODE.VIEW: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
-      case ACTION_MODE.DELETE: break;
     }
   }
  

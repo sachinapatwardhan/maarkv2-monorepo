@@ -10,8 +10,8 @@ export class Tblvehicle {
   @PrimaryGeneratedColumn({ type: "int", name: "id" })
   id?: number;
 
-  @Column("varchar", { name: "iduser", nullable: true })
-  idUser?: string | null;
+  @Column("int", { name: "iduser", nullable: true })
+  idUser?: number | null;
 
 
   @ManyToOne(() => Tbluserinformation, (tbluserinformation) => tbluserinformation.vehicles)

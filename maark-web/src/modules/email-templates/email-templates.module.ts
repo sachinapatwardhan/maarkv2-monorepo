@@ -9,7 +9,6 @@ import { SharedServicesModule } from '@bugz-mono/shared-services';
 import { EmailTemplatesRoutingModule } from './email-templates-routing.module';
 import { EmailTemplatesComponent } from './email-templates.component';
 import { ListEmailTemplatesComponent } from './list-email-templates/list-email-templates.component';
-import { AddEditViewEmailTemplateComponent } from './add-edit-view-email-template/add-edit-view-email-template.component';
 import { SearchEmailTemplatesComponent } from './search-email-templates/search-email-templates.component';
 import { EmailTemplateMaterialModule } from './email-templates-material.module';
 
@@ -17,7 +16,7 @@ import { EmailTemplateMaterialModule } from './email-templates-material.module';
   declarations: [
     EmailTemplatesComponent,
     ListEmailTemplatesComponent,
-    AddEditViewEmailTemplateComponent,
+
     SearchEmailTemplatesComponent
   ],
   imports: [

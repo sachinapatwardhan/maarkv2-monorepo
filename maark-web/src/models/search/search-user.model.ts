@@ -1,4 +1,8 @@
 export class SearchUserModel{ 
+    app?=[];  
+    andApp?=true;
+    appNames?:string;
+    
     name?: string = ''; 
     andName? = true; 
 

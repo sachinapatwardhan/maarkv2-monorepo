@@ -2,11 +2,7 @@
   <div title>
     <div class="heading">{{ mode.toUpperCase()}} VEHICLE INFO </div>
   </div>
-  <div headeractions>
-    <button mat-mini-fab (click)="cancel()">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-  </div>
+
 </app-custom-header>
 <mat-card class="container-parent">
   <mat-card-content>
@@ -23,81 +19,84 @@
 
   <ng-template #generalInfoFormTemplate>
     <mat-card>
-      <mat-card-content >
         <form [formGroup]="generalInfoForm">
-          <div class="row">
-            <!-- idApp -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Application</mat-label>
-                <mat-select formControlName="idApp" placeholder="Choose App" >
-                  <mat-option *ngFor="let app of appsDatasource" [value]="app.id">
-                    {{app.name}}
-                  </mat-option>
+          <mat-card-content >
+            <div class="row">
+              <div class="col-lg-4 col-md-6 col-sm-12">
+                <mat-form-field appearance="fill" class="w-100">
+                  <mat-label>Application</mat-label>
+                  <mat-select formControlName="idApp" placeholder="select app" (selectionChange)="onAppChange($event)">
+                    <mat-option *ngFor="let app of appsDatasource" [value]="app.id">
+                      {{app.name}}
+                    </mat-option>
+                  </mat-select>
+                  <!-- <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('required')">
+                    App is required
+                  </mat-error> -->
+                </mat-form-field>
+              </div>
+              <div class="col-lg-8 col-md-6 col-sm-12">
+                <mat-form-field class="w-100">
+                  <mat-label>User's email</mat-label>
+                  <input type="text" placeholder="Pick one" aria-label="Number" matInput formControlName="email" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT">
+                  <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
+                    Email is required
+                  </mat-error>
+                  <mat-error *ngIf="generalInfoForm.get('email')?.hasError('email')">
+                    Enter a valid email
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-lg-6 col-md-6 col-sm-12">
+                <mat-form-field appearance="fill" class="w-100">
+                  <mat-label>Vehicle Name</mat-label>
+                  <input matInput formControlName="vehicleName" placeholder="Enter your vehicleName"/>
+                  <mat-error *ngIf="generalInfoForm.get('vehicleName')?.hasError('required')">
+                    Name is required
+                  </mat-error>
+                  <mat-error *ngIf="generalInfoForm.get('vehicleName')?.hasError('minlength')">
+                    Name must be at least 3 characters long
+                  </mat-error>
+                </mat-form-field>
+              </div>
+              <div class="col-lg-6 col-md-6 col-sm-12">
+                <mat-form-field appearance="fill" class="w-100">
+                  <mat-label>Vehicle Type</mat-label>
+                  <mat-select formControlName="vehicelTypeId" >
+                    <mat-option *ngFor="let type of vehicleTypeDatasource" [value]="type?.id">
+                      {{ type.type }}
+                    </mat-option>
                 </mat-select>
-                <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('required')">
-                  App is required
-                </mat-error>
-              </mat-form-field>
+                </mat-form-field>
+              </div>
             </div>
-            <!-- email -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field class="example-full-width">
-                <mat-label>User's email</mat-label>
-                <input type="text" placeholder="Pick one" aria-label="Email" matInput formControlName=="email" [matAutocomplete]="autoUser">
-                <mat-autocomplete #autoUser="matAutocomplete">
-                  @for (user of usersDatasource ?? []; track user) {
-                    <mat-option [value]="user.name">{{user.name}}</mat-option>
-                  }
-                </mat-autocomplete>
-                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
-                  Email is required
-                </mat-error>
-                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('email')">
-                  Enter a valid email
-                </mat-error>
-              </mat-form-field>
+            <div class="row">
+              <div class="col-lg-6 col-md-6 col-sm-12">
+                <div style="display: flex;justify-content: space-between;align-items: center;">
+                  <mat-label>Refer by</mat-label>
+                  <mat-radio-group 
+                    [disabled]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"
+                    formControlName="deviceKeyType" aria-label="Select an option" 
+                    style="display: flex;justify-content: space-between;align-items: center;">
+                      <mat-radio-button value="DeviceID">DeviceID</mat-radio-button>
+                      <mat-radio-button value="IMEI">IMEI</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-6 col-sm-12">
+                <mat-form-field class="w-100">
+                  <mat-label>{{selectedDeviceKeyType}}</mat-label>
+                  <input type="text" placeholder="Pick one" aria-label="imei" matInput formControlName="deviceKeyValue"
+                    [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT">
+                  <mat-error *ngIf="generalInfoForm.get('deviceKeyValue')?.hasError('required')">
+                    {{selectedDeviceKeyType}} is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
             </div>
-            <!-- vehicleName -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Vehicle Name</mat-label>
-                <input matInput formControlName="vehicleName" placeholder="Enter your vehicleName" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
-                <mat-error *ngIf="generalInfoForm.get('vehicleName')?.hasError('required')">
-                  Name is required
-                </mat-error>
-                <mat-error *ngIf="generalInfoForm.get('vehicleName')?.hasError('minlength')">
-                  Name must be at least 3 characters long
-                </mat-error>
-              </mat-form-field>
-            </div>
-            <!-- vehicelTypeId -->
-            <div class="col-lg-6 col-md-6 col-sm-12">
-              <mat-form-field appearance="fill" class="w-100">
-                <mat-label>Vehicle Type</mat-label>
-                <mat-select formControlName="vehicelTypeId" >
-                  <mat-option *ngFor="let type of vehicleTypeDatasource" [value]="type?.id">
-                    {{ type.name }}
-                  </mat-option>
-              </mat-select>
-              </mat-form-field>
-            </div>
-            <!-- imei -->
-            <div class="col-lg-4 col-md-6 col-sm-12">
-              <!-- <mat-form-field class="example-full-width">
-                <mat-label>Device IMEI</mat-label>
-                <input type="text" placeholder="Pick one" aria-label="imei" matInput formControlName="imei" [matAutocomplete]="autoDevice">
-                <mat-autocomplete #autoDevice="matAutocomplete">
-                  @for (device of devicesDatasource?? [];track device) {
-                    <mat-option [value]="device.name">{{device.name}}</mat-option>
-                  }
-                </mat-autocomplete>
-                <mat-error *ngIf="generalInfoForm.get('imei')?.hasError('required')">
-                  Email is required
-                </mat-error>
-              </mat-form-field> -->
-            </div>
-          </div>
+          </mat-card-content>
           <div class="row pt-2">
             <div class="flex-justify">
               <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
@@ -109,8 +108,6 @@
             </div>
           </div>
         </form>    
-        
-      </mat-card-content>
     </mat-card>
   </ng-template>
 

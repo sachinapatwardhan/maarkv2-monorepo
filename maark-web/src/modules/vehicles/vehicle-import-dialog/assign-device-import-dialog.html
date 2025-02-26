@@ -1,0 +1,84 @@
+<mat-card appearance="outlined" style="padding: 2px;">
+  <mat-card appearance="outlined" style="padding: 2px;">
+    <mat-card-header [ngStyle]="{'color': backColor}" style="padding: 2px;">
+      <mat-card-title>{{title}}</mat-card-title>
+    </mat-card-header>
+    <mat-divider></mat-divider>
+    <mat-card-content class="pt-3" >
+      <div class="file-upload-container">
+        <input matInput placeholder="choose excel file" [value]="selectedFileName" class="w-100" readonly="true">
+        <mat-icon class="image-icon" matTooltip="attach excel file to upload" (click)="fileInput.click()">attach_file</mat-icon>
+        <input #fileInput type="file" accept=".xlsx, .xls" (change)="onFileSelected($event)" style="display: none;" />
+      </div>
+      <div class="row mat-primary-bg" >
+        <h5>You must upload file same as excel template for Import Trackers.</h5>  
+      </div>
+    </mat-card-content>
+    <mat-card-content *ngIf="showDistributors()">
+      <div class="row">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Distributor</mat-label>
+          <mat-select placeholder="Choose Distributor" [(ngModel)]="selectedDistributor" [ngModelOptions]="{standalone: true}" (selectionChange)="onDistributorSelectionChange($event)" >
+            <mat-option *ngFor="let item of distributors" [value]="item">
+            {{ item.name }}
+          </mat-option>
+        </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+    <mat-card-content *ngIf="showAgentRetailers()">
+      <div class="row">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Sales Agent</mat-label>
+          <mat-select placeholder="Choose sales agent" [(ngModel)]="selectedAgent" [ngModelOptions]="{standalone: true}" (selectionChange)="onAgentSelectionChange($event)" >
+            <mat-option *ngFor="let item of agents" [value]="item">
+            {{ item.name }}
+          </mat-option>
+        </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="row">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Retailer</mat-label>
+          <mat-select placeholder="choose retailer" [(ngModel)]="selectedRetailer" [ngModelOptions]="{standalone: true}" (selectionChange)="onRetailerSelectionChange($event)" >
+            <mat-option *ngFor="let item of retailers" [value]="item">
+            {{ item.name }}
+          </mat-option>
+        </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-button (click)="uploadData()" [disabled]="!isValid()">
+        <mat-icon>backup</mat-icon>&nbsp;Upload
+      </button>
+      <button mat-button mat-dialog-close>Cancel</button>
+    </mat-card-actions>
+    <mat-card *ngIf="result" appearance="outlined" style="padding: 2px;">
+      <div class="error-row" [ngStyle]="{'color': backColor}"  >
+        <span>Success ({{result.success}}) </span>
+        <span class="spacer"></span>
+        <span style="color: red;">Failure ({{result.failed}})</span>
+      </div>
+      <mat-divider></mat-divider>
+      <mat-card-content class="scrollable-content">
+        <div class="row" *ngFor="let err of result.errors;let i = index" >
+              <div>{{i+1}}. {{err.error}}</div>
+              <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.AGENT"  >
+                <span>{{err.imei}}</span>
+                <span class="spacer"></span>
+                <span>{{err.email}}</span>
+              </div>
+              <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.DISTRIBUTOR"  >
+                <span>{{err.deviceId}}</span>
+              </div>
+              <div class="error-row" *ngIf="data.entityType === ASSIGN_DEVICE_TYPE.AGENT_RETAILER"  >
+                <span>{{err.deviceId}}</span>
+              </div>
+              <mat-divider></mat-divider>
+        </div>
+      </mat-card-content>  
+    </mat-card>
+  </mat-card>
+</mat-card>

@@ -34,6 +34,9 @@ UPDATE tblgpsdevice g JOIN tblappinfo a ON g.AppName = a.AppName SET g.idApp = a
 ALTER TABLE `maarkdb`.`tblvehicle` ADD COLUMN `idApp` INT NULL AFTER `Average`;
 UPDATE `maarkdb`.`tblvehicle` v JOIN `maarkdb`.`tbluserinformation` u ON v.iduser = u.id SET v.idApp = u.idApp;
 
+-- REFER TO TELCOID IN SIMEDETAILS, NOT THE ONE IN tblgpsdevice
+
+
 
 
 

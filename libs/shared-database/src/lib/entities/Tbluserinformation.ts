@@ -41,6 +41,12 @@ export class Tbluserinformation {
   @Column("varchar", { name: "country", nullable: true, length: 100 })
   country?: string | null;
 
+  @Column("varchar", { name: "StateProvince", nullable: true, length: 100 })
+  stateProvince?: string | null;
+
+  @Column("varchar", { name: "City", nullable: true, length: 100 })
+  city?: string | null;
+
   @Column("varchar", { name: "gender", nullable: true, length: 10 })
   gender?: string | null;
 
@@ -127,13 +133,9 @@ export class Tbluserinformation {
 
   @Column("varchar", { name: "profileName", nullable: true, length: 250 })
   profileName!: string | null;
-
-
-
   
   @Column("varchar", { name: "refreshToken", nullable: true,})
   refreshToken!: string | null;
-
 
 
   @OneToMany(() => Tbluserinrole, (userRole) => userRole.user)

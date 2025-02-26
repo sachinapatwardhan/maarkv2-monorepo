@@ -5,7 +5,7 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ACTION_MODE, DISPLAY_MODE, USER_ROLE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
-import { QueryRequestDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, VehicleInfoDto, } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { SnackbarService } from '../../../services/snackbar.service';
 import { AccountsService } from '../../../services/account.service';
@@ -21,7 +21,7 @@ import { Location } from '@angular/common'
   templateUrl: './list-vehicles.component.html',
   styleUrl: './list-vehicles.component.scss'
 })
-export class ListVehiclesComponent extends BaseEntityListComponent<any> implements OnInit  {
+export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDto[]> implements OnInit  {
   
   @ViewChild('drawer') drawer!: MatSidenav;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -64,7 +64,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
     this.deleteFlag= this.hasPermission('VEHICLES.DELETE');
 
     this.showContent=true;
-    this.displayedColumns=['id','user','vehicle','device','activationDate','expiryDate','handshakDatetime','action'];
+    this.displayedColumns=['id','user','vehicle','device','sim','activationDate','renewaldate','handshakDatetime','action'];
     this.loadData();
     
   }
@@ -269,7 +269,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   }
   onRowClick(vehicle:any): void {
     this.selectedVehicle= vehicle;
-    this.openSidenav();
   }
 
   //#region MAP FOR CURRENT LOCATIONS DISPLAY
@@ -346,7 +345,9 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
       this.showDetails=status;
       this.drawer.toggle();
   }
-
+  async onAddVehicleClick(){
+    this.router.navigate(['pages/vehicles/add-generalinfo']);
+  }
   async gotoViewDetails(vehicle:any){
   }
   async gotoViewLocation(vehicle:any){
@@ -354,13 +355,36 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any> implemen
   async gotoViewGpsData(vehicle:any){
   }
   async gotoEditVehicle(vehicle:any){
-    this.router.navigate([`pages/vehicles/edit-generalinfo`, vehicle.id]);
+    this.router.navigate(['pages/vehicles/edit-generalinfo'], { queryParams: { id : vehicle.id} });
+    // this.router.navigate([`pages/vehicles/edit-generalinfo?id=${}`]);
   }
   async gotoDeleteVehicle(vehicle:any){
   }
-
   async goBack() {
     await this.location.back();
   }
+  async downloadExcel() {
+    this.generateQueryOptions();
+    this.isLoading = true;
+    this.vehicleService.downloadVehicles(this.queryOptions).subscribe({
+      next: (blob) => {
+        this.isLoading=false;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vehicles.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+      this.isLoading=false;
+      }  
+    });
+  }
+
  
 }

@@ -25,7 +25,17 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Get('getGeneralInfo')
   async getGeneralInfo(@Query() dto: GetByIdDto): Promise<SingleResponseDto<UserGeneralInfoDto>> {
-    return this.usersService.getGeneralInfo(dto);
+    try {
+      const user= await this.usersService.getGeneralInfo(dto.id);
+      if(!user)
+      {
+        return {success: false, message: 'failed to load user'};
+      }
+      return {success: true, message: 'User found.',data: { result: user,},
+      };  
+    } catch (error) {
+      return {success: false, message: 'Error finding User',error:error};
+    }
   }
 
   @UseGuards(JwtAuthGuard)
@@ -135,19 +145,10 @@ export class UsersController {
 
   @UseGuards(JwtAuthGuard)
   @Post('create-general')
-  @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
-  async createGeneralInfo(@Request() req: any, @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
+  async createGeneralInfo(@Request() req: any, @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
-
-      files.forEach((file) => {
-        if (file.originalname===generalInfoDto.image) {
-          generalInfoDto.image= file.filename;
-        }
-      });
-      
       const result = await this.usersService.createGeneralInfo(generalInfoDto,req.user.userId);
       return { success:true, message: 'User created successfully!', data:{result : result} };
-
     } catch (error) {
       return { success: false,  message: `Error creating User. ${error.message}`,};
     }
@@ -156,17 +157,8 @@ export class UsersController {
     
   @UseGuards(JwtAuthGuard)
   @Post('update-general')
-  @UseInterceptors(FilesInterceptor('files', 1, multerConfig)) 
-  async updateApp( @UploadedFiles() files: Express.Multer.File[], @Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
+  async updateGeneralInfo(@Body() generalInfoDto: UserGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
-
-      files.forEach((file) => {
-        if (file.originalname===generalInfoDto.image) {
-          generalInfoDto.image = file.filename;
-        }
-      });
-      this.logger.error('updated file name:', generalInfoDto.image);
-      this.logger.error('expected userID:', generalInfoDto.id);
       const result = await this.usersService.updateGeneralInfo(generalInfoDto);
       return { success:true, message: 'User updated successfully!', data:{result : result} };
 
@@ -178,7 +170,7 @@ export class UsersController {
 
   @UseGuards(JwtAuthGuard)
   @Post('update-info')
-  async updateUserInfo( @Body() userInfoDto: UserInfoDto, ) : Promise<SingleResponseDto<any>>{
+  async updateUserInfo(@Body() userInfoDto: UserInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
       const result = await this.usersService.updateUserInfo(userInfoDto);
       return { success:true, message: 'User updated successfully!', data:{result : result} };

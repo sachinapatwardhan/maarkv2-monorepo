@@ -1,8 +1,10 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, } from '@angular/core';
 import { SearchUserModel } from '../../../models/search/search-user.model';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
-import { RolesApiService } from '@bugz-mono/shared-services';
+import { AppInfoApiService, RolesApiService } from '@bugz-mono/shared-services';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { BaseSearchComponent } from '../../../shared/base-components/base-search.component';
+import { AccountsService } from '../../../services/account.service';
 
 @Component({
   selector: 'app-search-users',
@@ -10,23 +12,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrls: ['./search-users.component.scss'],
 })
 
-export class SearchUsersComponent implements OnInit {
+export class SearchUsersComponent extends BaseSearchComponent implements OnInit {
   private _snackBar = inject(MatSnackBar);
   @Input() filter: SearchUserModel= new SearchUserModel();
   @Output() onFilterChange = new EventEmitter<SearchUserModel>(); 
 
   roles?:any[]=[];
-  dropdownList = [
-    { item_id: 1, item_text: 'System Admin' },
-    { item_id: 2, item_text: 'Staff Admin' },
-    { item_id: 3, item_text: 'Manager' },
-    { item_id: 4, item_text: 'Operator' },
-    { item_id: 5, item_text: 'Executive' }
-  ];;
-  selectedItems = [
-    { item_id: 3, item_text: 'Manager' },
-    { item_id: 4, item_text: 'Operator' }
-  ];
+  apps?:any[]=[];
 
   dropdownSettings :IDropdownSettings = {
       singleSelection: false,
@@ -38,14 +30,32 @@ export class SearchUsersComponent implements OnInit {
       allowSearchFilter: true
     };
 
-  constructor(private readonly rolesService: RolesApiService,){
+  constructor(
+    private readonly rolesService: RolesApiService,
+    private readonly appService: AppInfoApiService,
+    accountService: AccountsService){
+    super(accountService);
     this.filter= new SearchUserModel();
   }
 
   ngOnInit() {
     this.loadRoles();
+    this.loadApps();
   }
-  
+  async loadApps(){
+    this.appService.getList().subscribe({
+      next: (res) => {
+        // console.log('apps response:',res);
+        if (!res.success) {
+          return this._snackBar.open(res.message, "Error");
+        }
+        return this.apps = res.data?.result ?? [];
+      }, 
+      error: (err) => {
+        return this._snackBar.open('Unable to get apps.', "API Error");
+      }
+    });
+  }
   async loadRoles(){
     this.rolesService.getList().subscribe({
       next: (res) => {

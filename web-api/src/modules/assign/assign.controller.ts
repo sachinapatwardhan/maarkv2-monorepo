@@ -1,8 +1,7 @@
 import { BadRequestException, Body, Controller, Get, Logger, Post, Query, Res, UploadedFile, Request, UseGuards, UseInterceptors, } from "@nestjs/common";
 import { AssignDeviceDto,  SingleResponseDto,  } from "@bugz-mono/shared-dtos";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
-import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
-import { multerConfig } from "../../configs/file-upload.config";
+import { FileInterceptor,} from "@nestjs/platform-express";
 import { AssignService } from "./assign.service";
 import { createReadStream } from "fs";
 import { Response } from 'express';

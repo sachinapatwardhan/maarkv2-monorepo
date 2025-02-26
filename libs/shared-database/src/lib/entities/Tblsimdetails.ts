@@ -1,6 +1,7 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tbltelco } from "./Tbltelco";
+import { Expose } from "class-transformer";
 
 
 @Index("SerialNum_UNIQUE", ["serialNum"], { unique: true })
@@ -19,9 +20,12 @@ export class Tblsimdetails {
   @Column("datetime", { name: "CreatedDate", nullable: true })
   createdDate?: Date | null;
  
+  @Column("int", { name: "idTelCo", nullable: true })
+  idTelCo?: number | null;
+    
   @ManyToOne(() => Tbltelco, (tbltelco) => tbltelco.tblsimdetails)
   @JoinColumn([{ name: "idTelCo", referencedColumnName: "id"}])
-  telCompany?: Tbltelco;
+  telCo?: Tbltelco;
 
   @Column("int", { name: "idApp", nullable: true })
   idApp?: number | null;
@@ -40,6 +44,19 @@ export class Tblsimdetails {
 
   @OneToOne(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.simDetail)
   tblgpsdevice?: Tblgpsdevice;
+
+
+
+  @Expose()
+  get statusColor(): string {
+    if (this.status === 'Terminate' || this.status === 'Spoil') {
+      return 'grid-icon-delete';
+    } else if (!this.status) {  // Checks for null, undefined, or empty string
+        return 'grid-icon-edit';
+    } else {
+        return 'gray-icon'; // Any other status
+    }
+  }
   
 }
 

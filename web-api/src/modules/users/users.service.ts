@@ -71,49 +71,39 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       };  
     }
   }
-  async getGeneralInfo(dto: GetByIdDto): Promise<SingleResponseDto<UserGeneralInfoDto>> {
+  async getGeneralInfo(userId:number): Promise<UserGeneralInfoDto|null|undefined> {
     try {
-  
       const entity = await this.userRepository.createQueryBuilder(this.alias)
-      .where(`${this.alias}.id= :userId`, { userId: dto.id })
+      .where(`${this.alias}.id= :userId`, { userId: userId })
       .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
       .leftJoinAndSelect(`${this.alias}.app`, "app")
       .leftJoinAndSelect('userRoles.role', "role")
       .getOne();
-      if (!entity) {
-        return {
-          success: false,
-          message: 'User not found.',
-        };
-      }
-      const user =  {
+      const user:UserGeneralInfoDto =  {
         id: entity.id,
         username: entity.username,
         profileName: entity.profileName,
         email: entity.email,
         phone: entity.phone,
-        image: entity.image,
         gender: entity.gender,
         country: entity.country,
-        roles: entity.userRoles.map((user) => pick(user.role, ['id','roleName'])),
+        stateProvince: entity.stateProvince,
+        city: entity.city,
+        roles: entity.userRoles.map((userRole) => { 
+          return { 
+            id: userRole?.role?.id, 
+            name: userRole?.role?.roleName, 
+          };
+        }),
         roleNames: entity.roleNames,
-        idApp: entity.idApp,
+        idApp: entity.app?.id,
         platform: entity.platform,
         nameApp: entity.app?.appName,
         appVersion : entity.appVersion
       };
-      return {
-        success: true,
-        message: 'User found.',
-        data: {
-          result: user,
-        },
-      };  
+      return user;
     } catch (error) {
-      return {
-        success: false,
-        message: `Error fetching User. ${error}`,
-      };  
+      throw error;
     }
   }
   async getAll(filtersJson?: string,paginationJson?: string, propertyJson?: string): Promise<{result:SelectItemDto[], total:number}> {
@@ -143,7 +133,14 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
           phone: entity.phone,
           profileName:entity.profileName,
           country: entity.country,
-          roles: entity.userRoles.map((user) => pick(user.role, ['id','roleName'])),
+          stateProvince: entity.stateProvince,
+          city: entity.city,
+          roles: entity.userRoles.map((userRole) => { 
+            return { 
+              id: userRole?.role?.id, 
+              name: userRole?.role?.roleName, 
+            };
+          }),
           roleNames: entity.roleNames,
           appId: entity.app?.id,
           appName: entity.app?.appName,
@@ -161,7 +158,14 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
   async getAllCustomers(idApp?:number): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = this.userRepository.createQueryBuilder(this.alias)
+      .select([
+        `${this.alias}.id`,
+        `${this.alias}.email`,
+        `${this.alias}.username`
+      ])
+      .distinct(true)
       .where(`role.id= :roleId`, { roleId: 3})
+      .andWhere(`${this.alias}.email != ''`)
       .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
       .leftJoinAndSelect('userRoles.role', "role")
       .leftJoinAndSelect(`${this.alias}.app`, 'app')
@@ -300,7 +304,6 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       }
 
       const hashedPassword = await bcrypt.hash(newPassword, 10);
-      
       user.newPassword = hashedPassword;
       user.modifiedby = modifiedBy;
       user.modifiedDate= new Date();
@@ -367,19 +370,21 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
             throw new ConflictException('Email is already in use.');
           }
         }
-        const creator = await runner.manager.findOne(Tbluserinformation, { where: { id: userId } });
         
+        const creator = await runner.manager.findOne(Tbluserinformation, { where: { id: userId } });
         const newUser= runner.manager.create(Tbluserinformation, dto);
-
-        const hashedPassword = await bcrypt.hash(dto.password, 10);
-        newUser.newPassword = hashedPassword;
+        if(dto.password){
+          const hashedPassword = await bcrypt.hash(dto.password, 10);
+          newUser.newPassword = hashedPassword;
+        }
         newUser.createdby= creator.username;
         newUser.createdDate = new Date();
         const newlyCreatedUser = await runner.manager.save(newUser);
-        const role = await runner.manager.findOne(Tblrole, { where: { id: dto.defaultRoleId } });
-        if(newlyCreatedUser && role){
-          const newUserRole = runner.manager.create(Tbluserinrole, { userId: newUser.id, roleId: role.id });
-          await runner.manager.save(Tbluserinrole, newUserRole);
+        if(newlyCreatedUser && dto.roles){
+          for (const role of dto.roles) {
+            const newUserRole = runner.manager.create(Tbluserinrole, {userId: newlyCreatedUser.id,roleId: role.id });
+            await runner.manager.save(Tbluserinrole, newUserRole);
+          }
         }
         if (ownTransaction) await runner.commitTransaction();
         return newlyCreatedUser;
@@ -391,34 +396,48 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
         if (ownTransaction) await runner.release();
       }  
     }
-  async updateGeneralInfo(dto:UserGeneralInfoDto){
-    const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
+  async updateGeneralInfo(dto:UserGeneralInfoDto, queryRunner?: QueryRunner){
+    this.logger.error('--------------------------------------------');
+    this.logger.error('dto:', JSON.stringify(dto));
+    const runner = queryRunner || this.dataSource.createQueryRunner();
+    let ownTransaction = false;
+    if (!queryRunner) {
+      await runner.connect();
+      await runner.startTransaction();
+      ownTransaction = true;
+    }
     try { 
       const user = await this.userRepository.createQueryBuilder(this.alias)
-      .where(`${this.alias}.id= :userId`, { userId: dto.id })
-      .getOne();
+        .where(`${this.alias}.id= :userId`, { userId: dto.id })
+        .leftJoinAndSelect(`${this.alias}.userRoles`, 'userRoles')
+        .getOne();
       if (!user) {
         throw new NotFoundException('User not found');
       }
       user.profileName=dto.profileName;
-      user.image=dto.image;
       user.gender=dto.gender;
       user.phone=dto.phone;
       user.country=dto.country;
+      user.stateProvince=dto.stateProvince;
+      user.city=dto.city;
       user.appVersion=dto.appVersion;
       user.platform=dto.platform;
-      console.log('user now:', JSON.stringify(user));
-      await queryRunner.startTransaction();
-      const newUser= await queryRunner.manager.save<Tbluserinformation>(user);
-      await queryRunner.commitTransaction();
-      return newUser;
+      const updatedUser= await runner.manager.save<Tbluserinformation>(user);
+      if(dto.roles){
+        await runner.manager.delete<Tbluserinrole>(Tbluserinrole, { user: { id: user.id }, });
+        for (const role of dto.roles) {
+          const newUserRole = runner.manager.create(Tbluserinrole, {userId: updatedUser.id,roleId: role.id });
+          await runner.manager.save(Tbluserinrole, newUserRole);
+        }
+      }
+      if (ownTransaction) await runner.commitTransaction();
+      return this.getGeneralInfo(updatedUser.id);
     } catch (error) {
-      await queryRunner.rollbackTransaction();
+      if (ownTransaction) await runner.rollbackTransaction();
       this.logger.error("updateGeneralInfo=>",error);
       throw error;
     } finally {
-      await queryRunner.release();
+      if (ownTransaction) await runner.release();
     }  
   }
   async updateUserInfo(dto:UserInfoDto){

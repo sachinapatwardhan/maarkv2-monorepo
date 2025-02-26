@@ -5,19 +5,17 @@ import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
 import { SharedServicesModule } from '@bugz-mono/shared-services';
-import { CustomersMaterialModule } from './customer-material.module';
 import { CustomersRoutingModule } from './customers-routing.module';
 import { CustomersComponent } from './customers.component';
 import { ListCustomersComponent } from './list-customers/list-customers.component';
 import { SearchCustomersComponent } from './search-customer/search-customers.component';
-import { AddEditViewCustomerComponent } from './add-edit-view-customer/add-edit-view-customer.component';
+import { SharedMaterialModule } from '../../shared/shared-material.module';
 
 @NgModule({
   declarations: [
     CustomersComponent,
     ListCustomersComponent,
     SearchCustomersComponent,
-    AddEditViewCustomerComponent
   ],
   imports: [
     CommonModule,
@@ -25,7 +23,7 @@ import { AddEditViewCustomerComponent } from './add-edit-view-customer/add-edit-
     ReactiveFormsModule, 
     RouterModule,
     CustomersRoutingModule,
-    CustomersMaterialModule,
+    SharedMaterialModule,
     SharedModule,
     SharedServicesModule,
     NgxMatSelectSearchModule,

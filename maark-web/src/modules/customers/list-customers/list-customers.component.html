@@ -94,6 +94,7 @@
     <ng-container matColumnDef="id">
       <mat-header-cell *matHeaderCellDef class="fixed-column" style="width: 30px !important;">#</mat-header-cell>
       <mat-cell *matCellDef="let element; let i = index" data-label="#" style="width: 30px !important;" class="fixed-column">
+        <img *ngIf="element.country" [src]="getCountryFlagByName(element.country)" alt="{{element.country}}" width="20" height="15" style="margin-right: 8px; vertical-align: middle;" />
         {{ ((pageNo-1) * +pageSize) + i + 1 }}
       </mat-cell>
     </ng-container>
@@ -127,8 +128,16 @@
     <ng-container matColumnDef="country">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Country</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="phone">
-        <img *ngIf="element.country" [src]="getCountryFlagByName(element.country)" alt="{{element.country}}" width="20" height="15" style="margin-right: 8px; vertical-align: middle;" />
-        {{element?.country}}</mat-cell>
+        <div class="row">
+          <div class="col-md-12">
+            <span *ngIf="element?.city">{{element?.city}},&nbsp;</span> 
+            <span *ngIf="element?.stateProvince">{{element?.stateProvince}} </span>
+          </div>
+          <div class="col-md-12">
+            <span *ngIf="element?.country">{{element?.country}}</span>
+          </div>
+        </div>
+      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="vehicleCount">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Vehicles</mat-header-cell>

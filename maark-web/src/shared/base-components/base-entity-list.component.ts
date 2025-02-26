@@ -2,7 +2,7 @@ import { Directive,  EventEmitter,  Inject,  OnInit, Output, Renderer2 } from '@
 import { DISPLAY_MODE } from '../common.enum';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subject, takeUntil } from 'rxjs';
-import { FilterCriteria } from '@bugz-mono/shared-dtos';
+import { FilterCriteria,  } from '@bugz-mono/shared-dtos';
 import { AccountsService } from '../../services/account.service';
 import { DOCUMENT } from '@angular/common';
 
@@ -19,7 +19,7 @@ export abstract class BaseEntityListComponent<T> implements OnInit {
     isLoading= false; 
     filterParams!: FilterCriteria[];
 
-    entities!: T[];
+    entities!: any[];
     displayedColumns: string[]=[];
     columns: { key: string; label: string }[] = [];
     totalItems = 0;

@@ -11,9 +11,9 @@
       <mat-tab label="General" *ngIf="showGeneralInfo===true">
         <ng-container *ngTemplateOutlet="generalInfoFormTemplate"></ng-container>
       </mat-tab>
-      <mat-tab label="Accounts" *ngIf="showAccountInfo===true">
+      <!-- <mat-tab label="Accounts" *ngIf="showAccountInfo===true">
         <ng-container *ngTemplateOutlet="accountsFormTemplate"></ng-container>
-      </mat-tab>
+      </mat-tab> -->
       <mat-tab label="Change Password"  *ngIf="showChangePasswordInfo===true">
         <ng-container *ngTemplateOutlet="changePasswordTemplate"></ng-container>
       </mat-tab>
@@ -26,232 +26,240 @@
   <mat-card>
     <mat-card-content >
       <form [formGroup]="generalInfoForm">
-        <div class="row">
-          <!-- Profile Picture -->
-          <div class="col-lg-4 col-md-6 col-sm-12">
-            <mat-card >
-              <mat-form-field appearance="outline" class="w-100" >
-                <mat-label>Upload Profile</mat-label>
-                <input matInput type="text" placeholder="No file chosen" formControlName="image" readonly>
-                <button mat-icon-button matSuffix (click)="appLogoFileInput.click()">
-                  <mat-icon color="primary">upload</mat-icon>
-                </button>
-                <input type="file" #appLogoFileInput hidden (change)="onFileSelected($event)" accept="image/*">
+        <mat-card-content>
+          <div class="row">
+            <!-- Email -->
+            <div class="col-lg-12 col-md-12 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" placeholder="Enter your email" />
+                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
+                  Email is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('email')?.hasError('email')">
+                  Enter a valid email
+                </mat-error>
               </mat-form-field>
-              <div *ngIf="imageProfileSource" style="padding-bottom: 5px;">
-                <img [src]="imageProfileSource" alt="Preview" class="responsive-image" />
-              </div>
-            </mat-card>
-          </div>  
-          <div class="col-lg-8 col-md-6 col-sm-12">
-            <mat-card-content>
-                <div class="row">
-                  <!-- Name -->
-                  <div class="col-lg-6 col-md-6 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>Name</mat-label>
-                      <input matInput formControlName="username" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
-                      <mat-error *ngIf="generalInfoForm.get('username')?.hasError('required')">
-                        Name is required
-                      </mat-error>
-                      <mat-error *ngIf="generalInfoForm.get('username')?.hasError('minlength')">
-                        Name must be at least 3 characters long
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                  <!-- Profile Name -->
-                  <div class="col-lg-6 col-md-6 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>Profile name</mat-label>
-                      <input matInput formControlName="profileName" placeholder="Enter your profile name" [readonly]="mode==ACTION_MODE.VIEW"/>
-                      <mat-error *ngIf="generalInfoForm.get('profileName')?.hasError('required')">
-                        Profile name is required
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                  <!-- Email -->
-                  <div class="col-lg-8 col-md-9 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>Email</mat-label>
-                      <input matInput formControlName="email" placeholder="Enter your email" />
-                      <mat-error *ngIf="generalInfoForm.get('email')?.hasError('required')">
-                        Email is required
-                      </mat-error>
-                      <mat-error *ngIf="generalInfoForm.get('email')?.hasError('email')">
-                        Enter a valid email
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                   <!-- Gender -->
-                   <div class="col-lg-4 col-md-3 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>Gender</mat-label>
-                      <mat-select formControlName="gender" >
-                        <mat-option *ngFor="let gender of genders | keyvalue" [value]="gender.value">
-                          {{ gender.value }}
-                        </mat-option>
-                      </mat-select>
-                      <mat-error *ngIf="generalInfoForm.get('gender')?.hasError('required')">
-                        Gender is required
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                </div>
-                <div class="row pt-2">  
-                  <!-- countries -->
-                  <div class="col-lg-6 col-md-6 col-sm-12">
-                  <mat-form-field appearance="fill" class="w-100">
-                    <mat-label>Country</mat-label>
-                    <mat-select formControlName="country" placeholder="Choose country" (selectionChange)="onCountryChange($event)" >
-                      <mat-select-trigger>
-                        <img 
-                          *ngIf="selectedCountry?.flag" 
-                          [src]="getCountryFlag(selectedCountry?.isoCode)" 
-                          alt="{{ selectedCountry?.name }}" 
-                          width="20" height="15" 
-                          style="margin-right: 8px; vertical-align: middle;" />
-                        {{ selectedCountry?.name }}
-                      </mat-select-trigger>
-                      <mat-option *ngFor="let country of countriesDatasource" [value]="country.name">
-                      <img [src]="getCountryFlag(country.isoCode)" alt="{{ country.name }}" width="20" height="15" style="margin-right: 8px"/>
-                      {{ country.name }}
-                    </mat-option>
-                  </mat-select>
-                  </mat-form-field>
-                  </div>
-                  <!-- state/province -->
-                  <!-- <div class="col-lg-3 col-md-3 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>State</mat-label>
-                      <mat-select formControlName="country" placeholder="Choose country" (selectionChange)="onStateChange($event)" >
-                        <mat-option *ngFor="let state of statesDatasource" [value]="state.name">
-                        {{ state.name }}
-                      </mat-option>
-                    </mat-select>
-                    </mat-form-field>
-                  </div> -->
-                  <!-- City -->
-                  <!-- <div class="col-lg-3 col-md-3 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>City</mat-label>
-                      <mat-select formControlName="country" placeholder="Choose city" (selectionChange)="onCityChange($event)" >
-                        <mat-option *ngFor="let city of citiesDatasource" [value]="city.name">
-                        {{ city.name }}
-                      </mat-option>
-                    </mat-select>
-                    </mat-form-field>
-                  </div> -->
-                  <!-- PHONE -->
-                  <div class="col-lg-6 col-md-6 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>Phone <span *ngIf="selectedCountry?.phonecode">({{selectedCountry?.phonecode}}) :</span></mat-label>
-                      <input matInput formControlName="phone" placeholder="Enter your phone number" [readonly]="mode==ACTION_MODE.VIEW"/>
-                      <mat-error *ngIf="generalInfoForm.get('phone')?.hasError('pattern')">
-                        Enter a valid 10-digit phone number
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                </div>
-                <mat-divider></mat-divider>
-                <div class="row pt-2">
-                  <!-- idApp -->
-                  <div class="col-lg-4 col-md-4 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>Application</mat-label>
-                      <!-- [(ngModel)]="selectedAppId" (selectionChange)="onAppChange($event)" [disabled]="isDropdownDisabled" -->
-                      <mat-select formControlName="idApp" placeholder="Choose App" >
-                        <mat-option *ngFor="let app of appsDatasource" [value]="app.id">
-                          {{app.name}}
-                        </mat-option>
-                      </mat-select>
-                      <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('required')">
-                        App is required
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                  <div class="col-lg-4 col-md-4 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-label>App. version</mat-label>
-                      <input matInput formControlName="appVersion" placeholder="App. version" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
-                      <mat-error *ngIf="generalInfoForm.get('appVersion')?.hasError('required')">
-                        App version is required
-                      </mat-error>
-                      <mat-error *ngIf="generalInfoForm.get('appVersion')?.hasError('minlength')">
-                        Name must be at least 3 characters long
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                  <div class="col-lg-4 col-md-4 col-sm-12">
-                    <mat-form-field appearance="fill" class="w-100">
-                      <mat-select formControlName="platform" (selectionChange)="onPlatformChange($event)" >
-                        <mat-select-trigger >
-                          <div style="display: flex;align-items: center;">
-                            <mat-icon>{{ selectedPlatform ==='android' ? 'android' : 'apple' }}</mat-icon>&nbsp;
-                            <mat-label>{{selectedPlatform}}</mat-label> 
-                          </div>
-                        </mat-select-trigger>
-                        <mat-option *ngFor="let p of platforms | keyvalue" [value]="p.value">
-                          <mat-icon>{{p.value==='android'?'android':'apple'}}</mat-icon>&nbsp;{{ p.value }}
-                        </mat-option>
-                      </mat-select>
-                      <mat-error *ngIf="generalInfoForm.get('platform')?.hasError('required')">
-                        Platform is required
-                      </mat-error>
-                    </mat-form-field>
-                  </div>
-                </div>
-                <!-- <div class="row">
-                  <mat-divider></mat-divider>
-                </div> -->
-                <mat-expansion-panel class="pt-2" *ngIf="mode===ACTION_MODE.ADD" [expanded]="true">
-                  <mat-expansion-panel-header>
-                    <mat-panel-title> <mat-icon>lock</mat-icon> Manage Password </mat-panel-title>
-                    <mat-panel-description>
-                      
-                    </mat-panel-description>
-                  </mat-expansion-panel-header>
-                  <mat-card-content>
-                    <div class="row">
-                      <div class="col-md-6 col-ms-12">
-                        <mat-form-field appearance="outline" class="w-100">
-                          <mat-label>New Password</mat-label>
-                          <input matInput type="password" formControlName="newPassword">
-                          <mat-error *ngIf="generalInfoForm.get('newPassword')?.hasError('required')">
-                            New password is required
-                          </mat-error>
-                          <mat-error *ngIf="generalInfoForm.get('newPassword')?.hasError('minlength')">
-                            Password must be at least 4 characters long
-                          </mat-error>
-                        </mat-form-field>
-                      </div>
-                      <div class="col-md-6">
-                        <mat-form-field appearance="outline" class="w-100">
-                          <mat-label>Confirm New Password</mat-label>
-                          <input matInput type="password" formControlName="confirmPassword">
-                          <mat-error *ngIf="generalInfoForm.get('confirmPassword')?.hasError('required')">
-                            Confirm password is required
-                          </mat-error>
-                          <mat-error *ngIf="generalInfoForm.hasError('notMatching')">
-                            Passwords do not match
-                          </mat-error>
-                        </mat-form-field>
-                      </div>
+            </div>
+          </div>
+          <div class="row">
+            <!-- Name -->
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="username" placeholder="Enter your name" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
+                <mat-error *ngIf="generalInfoForm.get('username')?.hasError('required')">
+                  Name is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('username')?.hasError('minlength')">
+                  Name must be at least 3 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- Profile Name -->
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Profile name</mat-label>
+                <input matInput formControlName="profileName" placeholder="Enter your profile name" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('profileName')?.hasError('required')">
+                  Profile name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+             <!-- Gender -->
+             <div class="col-lg-4 col-md-4 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Gender</mat-label>
+                <mat-select formControlName="gender" >
+                  <mat-option *ngFor="let gender of genders | keyvalue" [value]="gender.value">
+                    {{ gender.value }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="generalInfoForm.get('gender')?.hasError('required')">
+                  Gender is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row">  
+            <!-- countries -->
+            <div class="col-lg-3 col-md-6 col-sm-12">
+            <mat-form-field appearance="fill" class="w-100">
+              <mat-label>Country</mat-label>
+              <mat-select formControlName="country" placeholder="Choose country" (selectionChange)="onCountryChange($event)" >
+                <mat-select-trigger>
+                  <img 
+                    *ngIf="selectedCountry?.flag" 
+                    [src]="getCountryFlag(selectedCountry?.isoCode)" 
+                    alt="{{ selectedCountry?.name }}" 
+                    width="20" height="15" 
+                    style="margin-right: 8px; vertical-align: middle;" />
+                  {{ selectedCountry?.name }}
+                </mat-select-trigger>
+                <mat-option *ngFor="let country of countriesDatasource" [value]="country.name">
+                <img [src]="getCountryFlag(country.isoCode)" alt="{{ country.name }}" width="20" height="15" style="margin-right: 8px"/>
+                {{ country.name }}
+              </mat-option>
+            </mat-select>
+            </mat-form-field>
+            </div>
+            <!-- state/province -->
+            <div class="col-lg-3 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>State</mat-label>
+                <mat-select formControlName="stateProvince" placeholder="Choose country" (selectionChange)="onStateChange($event)" >
+                  <mat-option *ngFor="let state of statesDatasource" [value]="state.name">
+                  {{ state.name }}
+                </mat-option>
+              </mat-select>
+              </mat-form-field>
+            </div>
+            <!-- City -->
+            <div class="col-lg-3 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>City</mat-label>
+                <mat-select formControlName="city" placeholder="Choose city" (selectionChange)="onCityChange($event)" >
+                  <mat-option *ngFor="let city of citiesDatasource" [value]="city.name">
+                  {{ city.name }}
+                </mat-option>
+              </mat-select>
+              </mat-form-field>
+            </div>
+            <!-- PHONE -->
+            <div class="col-lg-3 col-md-6 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Phone <span *ngIf="selectedCountry?.phonecode">({{selectedCountry?.phonecode}}) :</span></mat-label>
+                <input matInput formControlName="phone" placeholder="Enter your phone number" [readonly]="mode==ACTION_MODE.VIEW"/>
+                <mat-error *ngIf="generalInfoForm.get('phone')?.hasError('pattern')">
+                  Enter a valid 10-digit phone number
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row">
+            <!-- idApp -->
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>Application</mat-label>
+                <!-- [(ngModel)]="selectedAppId" (selectionChange)="onAppChange($event)" [disabled]="isDropdownDisabled" -->
+                <mat-select formControlName="idApp" placeholder="Choose App" >
+                  <mat-option *ngFor="let app of appsDatasource" [value]="app.id">
+                    {{app.name}}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="generalInfoForm.get('idApp')?.hasError('required')">
+                  App is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-label>App. version</mat-label>
+                <input matInput formControlName="appVersion" placeholder="App. version" [readonly]="mode==ACTION_MODE.VIEW || mode===ACTION_MODE.EDIT"/>
+                <mat-error *ngIf="generalInfoForm.get('appVersion')?.hasError('required')">
+                  App version is required
+                </mat-error>
+                <mat-error *ngIf="generalInfoForm.get('appVersion')?.hasError('minlength')">
+                  Name must be at least 3 characters long
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-lg-4 col-md-4 col-sm-12">
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-select formControlName="platform" (selectionChange)="onPlatformChange($event)" >
+                  <mat-select-trigger >
+                    <div style="display: flex;align-items: center;">
+                      <mat-icon>{{ selectedPlatform ==='android' ? 'android' : 'apple' }}</mat-icon>&nbsp;
+                      <mat-label>{{selectedPlatform}}</mat-label> 
                     </div>
-                  </mat-card-content>
-                </mat-expansion-panel>
+                  </mat-select-trigger>
+                  <mat-option *ngFor="let p of platforms | keyvalue" [value]="p.value">
+                    <mat-icon>{{p.value==='android'?'android':'apple'}}</mat-icon>&nbsp;{{ p.value }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="generalInfoForm.get('platform')?.hasError('required')">
+                  Platform is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-accordion>
+          <mat-expansion-panel class="pt-2" *ngIf="mode===ACTION_MODE.ADD" [expanded]="true">
+            <mat-expansion-panel-header>
+              <mat-panel-title> <mat-icon>lock</mat-icon> Manage Password </mat-panel-title>
+              <mat-panel-description>
                 
-
-                <div class="row pt-2">
-                  <div class="flex-justify">
-                    <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
-                      <mat-icon>save</mat-icon>&nbsp;Update General Info.
-                    </button>
-                    <button mat-icon-button  (click)="cancel()">
-                      <mat-icon>navigate_before</mat-icon>
-                    </button>
-                  </div>
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+            <mat-card-content>
+              <div class="row">
+                <div class="col-md-6 col-ms-12">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>New Password</mat-label>
+                    <input matInput type="password" formControlName="newPassword">
+                    <mat-error *ngIf="generalInfoForm.get('newPassword')?.hasError('required')">
+                      New password is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.get('newPassword')?.hasError('minlength')">
+                      Password must be at least 4 characters long
+                    </mat-error>
+                  </mat-form-field>
                 </div>
+                <div class="col-md-6">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Confirm New Password</mat-label>
+                    <input matInput type="password" formControlName="confirmPassword">
+                    <mat-error *ngIf="generalInfoForm.get('confirmPassword')?.hasError('required')">
+                      Confirm password is required
+                    </mat-error>
+                    <mat-error *ngIf="generalInfoForm.hasError('notMatching')">
+                      Passwords do not match
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
             </mat-card-content>
+          </mat-expansion-panel>
+          <mat-expansion-panel class="pt-2" [expanded]="true" *ngIf="formMode=== USER_FORM_MODE.EDIT_USER || formMode=== USER_FORM_MODE.ADD_USER">
+            <mat-expansion-panel-header>
+              <mat-panel-title> <mat-icon>manage_accounts</mat-icon> Manage Roles </mat-panel-title>
+            </mat-expansion-panel-header>
+            <mat-card-content>
+              <div class="row">
+                <mat-chip-set aria-label="Role selection">
+                  <mat-chip *ngFor="let role of selectedRoles; let i = index" (removed)="remove(role)">
+                    {{ role.name }}
+                    <button matChipRemove [attr.aria-label]="'remove ' + role.name" >
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                  </mat-chip>
+                </mat-chip-set>  
+              </div>
+              <mat-divider></mat-divider>
+              <mat-card style="margin-bottom: 6px;">
+                <mat-card-content>
+                  <mat-card-content>
+                    Assign more roles
+                  </mat-card-content>
+                  <mat-chip-set aria-label="Role selection">
+                    <mat-chip *ngFor="let role of rolesDatasource; let i = index" (click)="selectRole(role.id)">
+                      {{ role.name }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </mat-card-content>
+              </mat-card>
+            </mat-card-content>
+          </mat-expansion-panel>
+        </mat-accordion>
+        <div class="row pt-2">
+          <div class="flex-justify">
+            <button mat-raised-button [disabled]="!generalInfoForm.valid" (click)="onGeneralInfoSubmit()">
+              <mat-icon>save</mat-icon>&nbsp;Update General Info.
+            </button>
+            <button mat-icon-button  (click)="cancel()">
+              <mat-icon>navigate_before</mat-icon>
+            </button>
           </div>
         </div>
       </form>    
@@ -265,50 +273,30 @@
 </ng-template>
 
 <ng-template #accountsFormTemplate>
-  <mat-card appearance="outlined">
-    <mat-card-content appearance="outlined">
-      <mat-card appearance="outlined" style="margin-bottom: 16px;">
-        <mat-card-content>
-          <mat-card style="margin-bottom: 16px;">
-            <mat-card-content>
-              <mat-card-content>
-                <mat-card-subtitle>Assigned Roles</mat-card-subtitle>
-              </mat-card-content>
-              <mat-chip-set aria-label="Role selection">
-                <mat-chip *ngFor="let role of selectedRoles; let i = index" (removed)="remove(role)">
-                  {{ role.name }}
-                  <button matChipRemove [attr.aria-label]="'remove ' + role.name" >
-                    <mat-icon>cancel</mat-icon>
-                  </button>
-                </mat-chip>
-              </mat-chip-set>  
-            </mat-card-content>
-          </mat-card>
-          
-          <mat-card style="margin-bottom: 16px;">
-            <mat-card-content>
-              <mat-card-content>
-                Assign more roles
-              </mat-card-content>
-              <mat-chip-set aria-label="Role selection">
-                <mat-chip *ngFor="let role of rolesDatasource; let i = index" (click)="selectRole(role.id)">
-                  {{ role.name }}
-                </mat-chip>
-              </mat-chip-set>
-            </mat-card-content>
-          </mat-card>
-        </mat-card-content>
-        <mat-divider></mat-divider>
-        <mat-card-actions align="end">
-          <button mat-raised-button (click)="updateRoles()">
-            <mat-icon>save</mat-icon>&nbsp;Update Role Info.
+  <div class="row">
+    <!-- Profile Picture -->
+    <div class="col-lg-4 col-md-6 col-sm-12">
+      <!-- <mat-card >
+        <mat-form-field appearance="outline" class="w-100" >
+          <mat-label>Upload Profile</mat-label>
+          <input matInput type="text" placeholder="No file chosen" formControlName="image" readonly>
+          <button mat-icon-button matSuffix (click)="appLogoFileInput.click()">
+            <mat-icon color="primary">upload</mat-icon>
           </button>
-        </mat-card-actions>
-      </mat-card>
-      <mat-divider></mat-divider>
-    </mat-card-content>
-  </mat-card>
-
+          <input type="file" #appLogoFileInput hidden (change)="onFileSelected($event)" accept="image/*">
+        </mat-form-field>
+        <div *ngIf="imageProfileSource" style="padding-bottom: 5px;">
+          <img [src]="imageProfileSource" alt="Preview" class="responsive-image" />
+        </div>
+      </mat-card> -->
+    </div>  
+  </div>
+  <mat-divider></mat-divider>
+  <mat-card-actions align="end">
+    <button mat-raised-button (click)="updateRoles()">
+      <mat-icon>save</mat-icon>&nbsp;Update Role Info.
+    </button>
+  </mat-card-actions>
 </ng-template>
 <ng-template #changePasswordTemplate>
   <mat-card>

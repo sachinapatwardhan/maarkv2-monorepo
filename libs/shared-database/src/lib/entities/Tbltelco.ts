@@ -34,10 +34,10 @@ export class Tbltelco {
   @Column("varchar", { name: "SubscriptionTitle", nullable: true, length: 200 })
   subscriptionTitle?: string | null;
 
-  @OneToMany(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.telCo)
-  tblgpsdevices?: Tblgpsdevice[];
+  // @OneToMany(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.telCo)
+  // tblgpsdevices?: Tblgpsdevice[];
 
-  @OneToMany(() => Tblsimdetails, (tblsimdetails) => tblsimdetails.telCompany)
+  @OneToMany(() => Tblsimdetails, (tblsimdetails) => tblsimdetails.telCo)
   tblsimdetails?: Tblsimdetails[];
 
 }

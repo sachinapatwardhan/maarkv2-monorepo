@@ -9,10 +9,10 @@ const routes: Routes = [
     path: '', component: VehiclesComponent,
     children: [
       { path: 'list', component: ListVehiclesComponent },
-      { path: 'add', component: AddEditViewVehicleComponent },
-      { path: 'edit-generalinfo/:id', component: AddEditViewVehicleComponent, },
-      { path: 'edit-detailinfo/:id', component: AddEditViewVehicleComponent, },
-      { path: 'view/:id', component: AddEditViewVehicleComponent,  },
+      { path: 'add-generalinfo', component: AddEditViewVehicleComponent },
+      { path: 'edit-generalinfo', component: AddEditViewVehicleComponent, },
+      { path: 'edit-detailinfo', component: AddEditViewVehicleComponent, },
+      { path: 'view-location', component: AddEditViewVehicleComponent,  },
     ]
   }
 ];

@@ -45,10 +45,13 @@ export class PermissionsService extends GenericQueryService<Tblpermission>{
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['CUSTOMERS.LOGIN']);
       //#endregion
       //#region   VEHICLES
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.DOWNLOAD-VEHICLES']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.DOWNLOAD-TEMPLATE']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.UPLOAD-VEHICLES']);
+      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.UPDATE-EXPIRY']);
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.VIEW-DETAILS']);
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.VIEW-LOCATION']);
       await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.VIEW-GPS-DATA']);
-      await queryRunner.query(`INSERT INTO tblpermission (code) VALUES (?);`, ['VEHICLES.LOGIN']);
       //#endregion
 
       await queryRunner.commitTransaction();

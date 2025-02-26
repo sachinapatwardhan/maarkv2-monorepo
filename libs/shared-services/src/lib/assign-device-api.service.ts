@@ -27,7 +27,7 @@ export class AssignDeviceApiService {
             console.error('Download failed:', error);
             return throwError(() => new Error('Failed to download Excel file'));
           })
-        );;
+        );
     }
     downloadAssignDevicesToSalesAgentTemplate() {
         return this.http.get(`${this.apiUrl}/download-assign-sales-agent-template`, { responseType: 'blob',}).pipe(
