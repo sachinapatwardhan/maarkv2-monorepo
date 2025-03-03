@@ -15,6 +15,7 @@ export class VehicleInfoDto {
     activationDate?: Date | null;
     renewaldate?: Date | null;
     handshakDatetime?: Date | null;
+    licence?: SelectItemDto;
 }
 
 

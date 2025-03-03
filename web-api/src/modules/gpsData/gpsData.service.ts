@@ -26,6 +26,17 @@ export class GpsDataService extends GenericQueryService<TblGpsData2>{
   async getData(){
     return await { message: 'Hello from Devices API' };
   }
+
+  async getDeviceLocation(deviceId:string): Promise<any>{
+    try {
+      return await this.dataRepository.createQueryBuilder(this.alias)
+      .where(`${this.alias}.deviceId= :deviceId`, { deviceId: deviceId })
+      .orderBy(`${this.alias}.Datetime`, 'ASC')
+      .getOne();
+    } catch (error) {
+      this.logger.error("getOne=>",error);
+    }
+  }
   async getOne(dto:GetByIdDto): Promise<Tblgpsdevice> {
     try {
       return await this.dataRepository.createQueryBuilder(this.alias)

@@ -5,6 +5,7 @@ import { AccountsService } from '../../services/account.service';
 
 @Directive()
 export abstract class BaseEntityComponent {
+  isLoading=false;
   addFlag = false; editFlag = false; deleteFlag = false; viewFlag=false; showContent= false;
   backColor?:string|null='';
   foreColor?:string|null='';

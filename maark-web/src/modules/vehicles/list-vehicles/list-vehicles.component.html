@@ -97,9 +97,9 @@
       <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW">
         <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
       </mat-card-content>
-      <mat-card-content *ngIf="displayMode===DISPLAY_MODE.BROWSER_VIEW" class="pt-2">
+      <!-- <mat-card-content *ngIf="displayMode===DISPLAY_MODE.BROWSER_VIEW" class="pt-2">
         <ng-container *ngTemplateOutlet="browseViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
-      </mat-card-content> 
+      </mat-card-content>  -->
     </mat-card-content>
     <mat-paginator
             [length]="dataSourceFilteredLength"
@@ -129,7 +129,9 @@
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >User</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="user">
         <div class="row">
-          <div class="col-md-12">
+          <div class="col-md-12" style="display: flex;align-items: center;">
+            <!-- <mat-icon *ngIf="element?.licence?.tag==='Active'" class="grid-icon-edit">policy</mat-icon> 
+            <mat-icon *ngIf="element?.licence?.tag!=='Active'" class="grid-icon-delete">policy</mat-icon>&nbsp; -->
             {{element?.user?.tag}}
           </div>
           <div class="col-md-12">
@@ -180,13 +182,23 @@
     <ng-container matColumnDef="activationDate">
       <mat-header-cell *matHeaderCellDef class="date-column" >Activation</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="activationDate" class="date-column" >
-        {{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+        <div *ngIf="element?.licence?.tag==='Active'">
+          <span class="grid-icon-edit">{{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span> 
+        </div>
+        <div *ngIf="element?.licence?.tag!=='Active'">
+          <span class="grid-icon-delete">{{ element?.activationDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span> 
+        </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="renewaldate">
       <mat-header-cell *matHeaderCellDef class="date-column" >Expiry</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="renewaldate" class="date-column" >
-        {{ element?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}
+        <div *ngIf="element?.licence?.tag==='Active'">
+          <span class="grid-icon-edit">{{ element?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span> 
+        </div>
+        <div *ngIf="element?.licence?.tag!=='Active'">
+          <span class="grid-icon-delete">{{ element?.renewaldate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span> 
+        </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="handshakDatetime">
@@ -204,7 +216,7 @@
           </button>
           <mat-menu #menu="matMenu">
             <ng-content select="[menuactions]"></ng-content>
-            <button *ngIf="hasPermission('VEHICLES.VIEW-DETAILS')" (click)="gotoViewDetails(element)"mat-menu-item >
+            <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-DETAILS')" (click)="gotoViewDetails(element)" >
               <mat-icon>settings_suggest</mat-icon>View Details
             </button>
             <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-LOCATION')" (click)="gotoViewLocation(element)">
@@ -221,7 +233,7 @@
               <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
             </button>
             <mat-divider></mat-divider>
-            <button *ngIf="hasPermission('VEHICLES.UPDATE-EXPIRY')" (click)="gotoViewDetails(element)"mat-menu-item >
+            <button *ngIf="hasPermission('VEHICLES.UPDATE-EXPIRY')" (click)="gotoUpdateExpiry(element)" mat-menu-item >
               <mat-icon>more_time</mat-icon>Update Renewal
             </button>
           </mat-menu>
@@ -245,32 +257,30 @@
             {{element?.vehicleName}}
           </div>
           <div>
-            <button mat-icon-button [matMenuTriggerFor]="menu" >
+            <button mat-icon-button [matMenuTriggerFor]="menuCard" >
               <mat-icon>more_vert</mat-icon>
             </button>
-            <mat-menu #menu="matMenu">
-              <ng-content select="[menuactions]"></ng-content>
-              <!-- *ngIf="hasPermission('CUSTOMERS.SHOW-DEVICES')" (click)="gotoShowDevices(element)" -->
-              <button mat-menu-item >
+            <mat-menu #menuCard="matMenu">
+              <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-DETAILS')" (click)="gotoViewDetails(element)" >
                 <mat-icon>settings_suggest</mat-icon>View Details
               </button>
-              <!-- *ngIf="hasPermission('CUSTOMERS.RESET-PASSWORD')" (click)="gotoResetPassword(element)" -->
-              <button mat-menu-item >
+              <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-LOCATION')" (click)="gotoViewLocation(element)">
                 <mat-icon>my_location</mat-icon>Location
               </button>
-              <!-- *ngIf="hasPermission('CUSTOMERS.CHANGE-PASSWORD')" (click)="gotoChangePassword(element)" -->
-              <button mat-menu-item >
+              <button mat-menu-item *ngIf="hasPermission('VEHICLES.VIEW-GPS-DATA')" (click)="gotoViewGpsData(element)">
                 <mat-icon>view_list</mat-icon>GPS Data
               </button>
               <mat-divider></mat-divider>
-              <button mat-menu-item *ngIf="hasPermission('CUSTOMERS.UPDATE')" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">
+              <button mat-menu-item *ngIf="hasPermission('VEHICLES.UPDATE')" (click)="gotoEditVehicle(element)">
                 <mat-icon class="grid-icon-edit">mode_edit</mat-icon>Edit
               </button>
-              <!-- *ngIf="hasPermission('CUSTOMERS.DELETE')" (click)="gotoDeleteCustomer(element)" -->
-              <button mat-menu-item >
+              <button mat-menu-item *ngIf="hasPermission('VEHICLES.DELETE')" (click)="gotoDeleteVehicle(element)">
                 <mat-icon class="grid-icon-delete">delete</mat-icon>Delete
               </button>
-              
+              <mat-divider></mat-divider>
+              <button *ngIf="hasPermission('VEHICLES.UPDATE-EXPIRY')" (click)="gotoUpdateExpiry(element)" mat-menu-item >
+                <mat-icon>more_time</mat-icon>Update Renewal
+              </button>
             </mat-menu>
           </div>
         </div>
@@ -325,21 +335,6 @@
           </mat-card-content>
           
         </mat-card-content>
-        <mat-card-header color="primary">
-          <mat-card-title-group>
-            <div>
-              
-              
-            </div>
-            <span class="example-spacer"></span>
-            <div>
-              
-              <!-- <mat-icon mat-mini-fab  matTooltip="Edit Device" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-              <mat-icon mat-mini-fab  matTooltip="View Device" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>
-              <mat-icon mat-mini-fab color="warn" matTooltip="Delete Device" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon> -->
-            </div>
-          </mat-card-title-group>
-        </mat-card-header>
         <mat-card-content>
         </mat-card-content>
       </mat-card>
@@ -347,6 +342,4 @@
   </div>
 </ng-template>
 
-<ng-template #browseViewTemplate>
-  <div #mapContainer style="width: 100%; height: 700px;"></div>
-</ng-template>
+

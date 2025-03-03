@@ -23,8 +23,7 @@ export class AddEditViewAppInfoComponent  extends BaseEntityComponent implements
   IMAGE_TYPES=IMAGE_TYPES;
   licenceTypes = LICENCE_TYPE;
   licenceRenewalTypes = LICENCE_RENEWAL_TYPE;
-  isLoading=false;
-
+ 
   imageLogoSource?: string | ArrayBuffer | null = null;
   imageLogoUploaded= false;
   imageLogoFile?: File | null;

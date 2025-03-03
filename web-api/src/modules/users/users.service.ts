@@ -114,7 +114,8 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       .leftJoinAndSelect(`${this.alias}.vehicles`, 'vehicles', 'vehicles.isDelete = :isDelete', { isDelete: 0 })
       .leftJoinAndSelect(`vehicles.vehicleType`, 'vehicleType')
       .leftJoinAndSelect(`vehicles.device`, 'device')
-      .leftJoinAndSelect('userRoles.role', "role");
+      .leftJoinAndSelect('userRoles.role', "role")
+      .orderBy(`${this.alias}.createdby`, 'DESC');
         
       const filters: FilterCriteria[] = filtersJson ? JSON.parse(filtersJson) : [];  
       this.applyFilters(queryBuilder,this.alias,filters);
@@ -515,6 +516,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
       
     }  
   }
+  
   async deleteCustomer(deletedByID:number,deletedUserID:number, queryRunner?: QueryRunner):Promise<any> {
     const runner = queryRunner || this.dataSource.createQueryRunner();
     let ownTransaction = false;
@@ -551,7 +553,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
         type:'Delete Customer',
         message: `Delete customer id: (${userToDelete.id}) email: ${userToDelete.email} `
       };
-      result= await this.auditLogService.create(auditLog,runner)
+      result= await this.auditLogService.create(auditLog,runner);
       if(!result.success){
         return { success:result.success, message: result.error.message  };  
       }

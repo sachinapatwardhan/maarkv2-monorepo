@@ -1,5 +1,5 @@
 import {  Body, Controller, Get, Logger,  Post,  Query, UseGuards, Request, Res,  } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto, VehicleGeneralInfoDto,  } from '@bugz-mono/shared-dtos';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, VehicleGeneralInfoDto, VehicleDetailInfoDto, VehicleRenewalDto,  } from '@bugz-mono/shared-dtos';
 import { VehiclesService } from './vehicles.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Response } from 'express';
@@ -20,24 +20,14 @@ export class VehiclesController {
     try {
       const result = await this.vehiclesService.getOne(dto);  
       if (!result) {
-        return {
-          success: false,
-          message: 'Vehicle not found.',
-        };
+        return { success: false,message: 'Vehicle not found.', };
       }
-      return {
-        success: true,
-        message: 'Vehicle found.',
-        data: {
-          result: result,
-        },
+      return { success: true, message: 'Vehicle found.',
+        data: { result: result,},
       };  
     } catch (error) {
       this.logger.error('getOne=>', error);
-      return {
-        success: false,
-        message: 'Error fetching Vehicle.',
-      };
+      return { success: false,message: 'Error fetching Vehicle.', };
     }
   }
 
@@ -62,25 +52,6 @@ export class VehiclesController {
     }
   }
 
-  // @UseGuards(JwtAuthGuard)
-  @Get('getGeneralInfo')
-  async getGeneralInfo(@Query() dto: GetByIdDto): Promise<SingleResponseDto<any>> {
-    try {
-      const generalInfo= await this.vehiclesService.getGeneralInfo(dto);
-      if (!generalInfo) {
-        return { success: false,message: 'Vehicle not found.',};
-      }
-      return { 
-        success: true,
-        message: 'Vehicle found.', 
-        data: { result: generalInfo }
-      };  
-    } catch (error) {
-      return { success: false,  message: `Error creating Vehicle.`, error: error,};
-    }
-    
-  }
-
   @UseGuards(JwtAuthGuard)
   @Get('vehicle-types')
   async getVehicelTypes() : Promise<MultiResponseDto<any>> {
@@ -102,8 +73,28 @@ export class VehiclesController {
     }
   }
   
+  //#region GENERAL INFO
   @UseGuards(JwtAuthGuard)
-  @Post('create-general')
+  @Get('getGeneralInfo')
+  async getGeneralInfo(@Query() dto: GetByIdDto): Promise<SingleResponseDto<any>> {
+    try {
+      const generalInfo= await this.vehiclesService.getGeneralInfo(dto.id);
+      if (!generalInfo) {
+        return { success: false,message: 'Vehicle not found.',};
+      }
+      return { 
+        success: true,
+        message: 'Vehicle found.', 
+        data: { result: generalInfo }
+      };  
+    } catch (error) {
+      return { success: false,  message: `Error creating Vehicle.`, error: error,};
+    }
+    
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('createGeneralInfo')
   async createGeneralInfo(@Request() req: any, @Body() generalInfoDto: VehicleGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
       const result = await this.vehiclesService.createGeneralInfo(generalInfoDto,req.user.userId);
@@ -116,7 +107,7 @@ export class VehiclesController {
   }
     
   @UseGuards(JwtAuthGuard)
-  @Post('update-general')
+  @Post('updategGeneralInfo')
   async updategGeneralInfo(@Body() generalInfoDto: VehicleGeneralInfoDto, ) : Promise<SingleResponseDto<any>>{
     try {
       const result = await this.vehiclesService.updateGeneralInfo(generalInfoDto);
@@ -127,7 +118,62 @@ export class VehiclesController {
     }
       
   }
+  //#endregion
 
+  //#region VEHICLE DETAIL
+  @UseGuards(JwtAuthGuard)
+  @Get('getDetails')
+  async getDetails(@Query() dto: GetByIdDto): Promise<SingleResponseDto<any>> {
+    try {
+      const result= await this.vehiclesService.getVehicleDetails(dto.id);
+      if (!result) {
+        return { success: false,message: 'Vehicle details not found.',};
+      }
+      return { 
+        success: true,
+        message: 'Vehicle details found.', 
+        data: { result: result }
+      };  
+    } catch (error) {
+      return { success: false,  message: `Error fetcing Vehicle details.`, error: error,};
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('updateDetails')
+  async updateDetails(@Request() req: any, @Body() dto: VehicleDetailInfoDto, ) : Promise<SingleResponseDto<any>>{
+    try {
+      const result = await this.vehiclesService.updateVehicleDetails(dto,req.user.userId);
+      return { success:true, message: 'Vehicle updated successfully!', data:{result : result} };
+
+    } catch (error) {
+      return { success: false,  message: `Error updating Vehicle. ${error.message}`,};
+    }
+      
+  }
+  
+  //#endregion
+
+  @UseGuards(JwtAuthGuard)
+  @Post('updateRenewalDate')
+  async updateRenewalDate(@Request() req: any, @Body() dto: VehicleRenewalDto, ) : Promise<SingleResponseDto<any>>{
+    try {
+      this.logger.error('dto renewal: ', JSON.stringify(dto));
+      const result = await this.vehiclesService.updateVehicleRenewalDate(dto,req.user.userId);
+      return { success:true, message: 'Vehicle updated successfully!', data:{result : result} };
+
+    } catch (error) {
+      return { success: false,  message: `Error updating Vehicle. ${error.message}`,};
+    }
+      
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('delete-vehicle')
+  async deleteVehicle(@Request() req: any,@Query('vehicleId') vehicleId: number) : Promise<any>{
+    this.logger.error('user object in Request:', vehicleId);
+    return await this.vehiclesService.deleteVehicle(req.user.userId,vehicleId);
+  }
 
   //#region MANAGE EXCEL IMPORT/EXPORT
     @UseGuards(JwtAuthGuard)
@@ -182,7 +228,8 @@ export class VehiclesController {
     //     };
     //   }
     // }
-  #endregion
+
+  //#endregion
 
   
 

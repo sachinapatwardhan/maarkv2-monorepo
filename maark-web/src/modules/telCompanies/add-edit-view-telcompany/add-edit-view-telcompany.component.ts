@@ -25,7 +25,6 @@ export class AddEditViewTelCompanyComponent  extends BaseEntityComponent impleme
   flexiroamSubscriptions?:any[]=[];
   selectedFlexiroamSubscription?:any;
 
-  isLoading=false;
   telCompanyForm!: FormGroup;
   datasource!: TelCompanyInfoDto;
   distinctTags?:string[]=[];

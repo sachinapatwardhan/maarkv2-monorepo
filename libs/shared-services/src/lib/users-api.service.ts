@@ -87,6 +87,7 @@ export class UsersApiService {
   updateUseRoles(user: UserInfoDto){
     return this.http.post<SingleResponseDto<UserInfoDto>>(`${this.apiUrl}/update-info`, user);
   }
+  
   deleteCustomer(userId:number){
       return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/delete-customer`,{params :{ userId: userId }});  
   }

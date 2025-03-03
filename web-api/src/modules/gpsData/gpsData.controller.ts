@@ -17,6 +17,33 @@ export class GpsDataController {
   constructor(private readonly dataService: GpsDataService) {
   }
 
+  @Get('getDeviceLocation')
+  async getDeviceLocation(@Query() deviceId:string): Promise<SingleResponseDto<any>> {
+    try {
+      this.logger.error('query param :', deviceId);
+      const result = await this.dataService.getDeviceLocation(deviceId);  
+      if (!result) {
+        return {
+          success: false,
+          message: 'device location not found.',
+        };
+      }
+      return {
+        success: true,
+        message: 'device location found.',
+        data: {
+          result: result,
+        },
+      };  
+    } catch (error) {
+      this.logger.error('getOne=>', error);
+      return {
+        success: false,
+        message: 'Error fetching Vehicle.',
+      };
+    }
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get('getOne')
   async getOne(@Query() dto:GetByIdDto): Promise<SingleResponseDto<any>> {

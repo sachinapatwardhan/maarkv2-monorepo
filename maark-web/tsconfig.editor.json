@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/modules/vehicles/view-location-map"],
   "compilerOptions": {},
   "composite":true,
   "exclude": ["jest.config.ts", "src/**/*.test.ts", "src/**/*.spec.ts"]

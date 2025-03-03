@@ -13,15 +13,16 @@ import { CommonService } from '../../../services/common.service';
 import { MatSidenav } from '@angular/material/sidenav';
 import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { SearchVehicleModel } from '../../../models/search/search-vehicle.model';
-import { Tblvehicle } from '@bugz-mono/shared-database';
 import { Location } from '@angular/common'
+import { ConfirmationDialogComponent } from 'maark-web/src/shared/confirmation-dialog/confirmation-dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-list-vehicles',
   templateUrl: './list-vehicles.component.html',
   styleUrl: './list-vehicles.component.scss'
 })
-export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDto[]> implements OnInit  {
+export class ListVehiclesComponent extends BaseEntityListComponent<any[]> implements OnInit  {
   
   @ViewChild('drawer') drawer!: MatSidenav;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -33,12 +34,10 @@ export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDt
   filterDescription:string[]=[];
   filter: SearchVehicleModel= new SearchVehicleModel();
   queryOptions : QueryRequestDto={};
-  selectedVehicle?: Tblvehicle;
+  selectedVehicle?: VehicleInfoDto;
   deviceDetails:any;
 
-  @ViewChild('mapContainer', { static: false }) mapContainer!: any;
-  map!: google.maps.Map;
-  polyline!: google.maps.Polyline;
+
 
   constructor(
     breakpointObserver: BreakpointObserver,
@@ -49,7 +48,8 @@ export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDt
     private route: ActivatedRoute,
     accountService: AccountsService,
     private snackbarService : SnackbarService,
-    private dialogService: SharedDialogService
+    private dialogService: SharedDialogService,
+    private dialog: MatDialog
   ){
     super(breakpointObserver,accountService);
   }
@@ -228,7 +228,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDt
 
     this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    console.log('query options: ', this.queryOptions);
   }
   async loadData() {
     if(this.showContent===false) return;
@@ -241,7 +240,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDt
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
-        console.log('vehicle repsonse:', res);
         return this.reapplyDataSource(res);
       },
       error: (err) => {
@@ -271,64 +269,6 @@ export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDt
     this.selectedVehicle= vehicle;
   }
 
-  //#region MAP FOR CURRENT LOCATIONS DISPLAY
-    ngAfterViewInit(): void {
-      this.loadMap();
-    }
-    waypoints? :{lat:any, lng:any}[]=[];
-    loadMap(): void {
-      if (!this.mapContainer?.nativeElement) {
-        return;
-      }
-      if(!this.waypoints) return;
-      
-      this.map = new google.maps.Map(this.mapContainer.nativeElement, {
-        center: this.commonService.getCenter(this.waypoints),
-        zoom: 15,
-      });
-      this.drawRoute();
-      this.fitBoundsToMarkers();
-    }
-    drawRoute(): void {
-      if(!this.waypoints) return;
-      if (this.waypoints.length < 2) return;
-      const cnt=this.waypoints.length-1;
-
-      this.polyline = new google.maps.Polyline({
-        path: this.waypoints,
-        geodesic: true,
-        strokeColor: 'blue', // Route color
-        strokeOpacity: 1.0,
-        strokeWeight: 4,
-      });
-      this.polyline.setMap(this.map);
-      
-      new google.maps.Marker({
-        position: { lat: this.waypoints[0].lat, lng: this.waypoints[0].lng },
-        map: this.map,
-        title: 'Start Point',
-        icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png',
-      });
-      new google.maps.Marker({
-        position: { lat: this.waypoints[cnt].lat, lng: this.waypoints[cnt].lng },
-        map: this.map,
-        title: 'End Point',
-        icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
-      });
-    }
-    fitBoundsToMarkers(): void {
-      if(!this.waypoints) return;
-      if (this.waypoints.length === 0) return;
-      const bounds = new google.maps.LatLngBounds();
-      this.waypoints.forEach(location => {
-        bounds.extend(new google.maps.LatLng(location.lat, location.lng));
-      });
-      this.map.fitBounds(bounds);
-    }
-  //#endregion
-
-  
-
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
       case ACTION_MODE.ADD: 
@@ -349,17 +289,66 @@ export class ListVehiclesComponent extends BaseEntityListComponent<VehicleInfoDt
     this.router.navigate(['pages/vehicles/add-generalinfo']);
   }
   async gotoViewDetails(vehicle:any){
+    this.selectedVehicle= vehicle;
+    if(this.selectedVehicle?.id){
+      this.router.navigate(['pages/vehicles/edit-detailinfo'], { queryParams: { id : this.selectedVehicle?.id} });
+    }
   }
   async gotoViewLocation(vehicle:any){
+    this.selectedVehicle= vehicle;
+    if(this.selectedVehicle?.id){
+      this.router.navigate(['pages/vehicles/view-location'], { queryParams: { deviceId : this.selectedVehicle?.device?.name} });
+    }
   }
   async gotoViewGpsData(vehicle:any){
+    this.selectedVehicle= vehicle;
+    if(this.selectedVehicle?.device?.name){
+      this.router.navigate(['pages/gps/list'], { queryParams: { device : this.selectedVehicle?.device?.name } });
+    }
   }
   async gotoEditVehicle(vehicle:any){
     this.router.navigate(['pages/vehicles/edit-generalinfo'], { queryParams: { id : vehicle.id} });
-    // this.router.navigate([`pages/vehicles/edit-generalinfo?id=${}`]);
   }
   async gotoDeleteVehicle(vehicle:any){
+      this.selectedVehicle= vehicle;
+      const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+        width: '360px',
+        data: { 
+          title: `Confirm Delete`, 
+          titleIcon:'help_outline',
+          message: `Are you sure you want to delete vehicle: ${this.selectedVehicle?.vehicleName}?`,
+          confirmText:'Delete',
+          cancelText:'cancel'
+         }
+      });
+  
+      dialogRef.afterClosed().subscribe(result => {
+        if (result) {
+          this.isLoading = true;
+          this.vehicleService.deleteVehicle(this.selectedVehicle?.id as number).subscribe({
+            next: (res) => {
+              if (!res.success) {
+                this.snackbarService.showMessage('error',"Failure",res.message);
+              }
+              return this.snackbarService.showMessage('success',res.message);;
+            },
+            error: (err) => {
+              this.snackbarService.showMessage('error',"Failure",err.message);
+            },
+            complete: () => {
+            this.isLoading=false;
+            }
+          });
+        }
+      });
   }
+  gotoUpdateExpiry(vehicle:any){
+    this.selectedVehicle= vehicle;
+    if(this.selectedVehicle?.id){
+      this.router.navigate(['pages/vehicles/edit-renewal'], { queryParams: { id : this.selectedVehicle?.id} });
+    }
+  }
+
   async goBack() {
     await this.location.back();
   }

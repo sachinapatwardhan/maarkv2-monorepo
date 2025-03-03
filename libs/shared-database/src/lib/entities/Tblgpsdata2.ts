@@ -1,6 +1,6 @@
 import { Expose } from 'class-transformer';
-import { Entity, PrimaryColumn, Column, Index, PrimaryGeneratedColumn, VirtualColumn, ManyToOne, JoinColumn, } from 'typeorm';
-import { Tblgpsdevice } from './Tblgpsdevice';
+import { Entity, PrimaryColumn, Column, Index, PrimaryGeneratedColumn,  } from 'typeorm';
+
   
   @Entity('tblgpsdata2')
   @Index('Date', ['date'])

@@ -189,7 +189,6 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Get('delete-customer')
   async deleteCustomer(@Request() req: any,@Query('userId') userId: number) : Promise<any>{
-    // console.log('user object in Request:', JSON.stringify(req));
     return await this.usersService.deleteCustomer(req.user.userId,userId);
   }
 

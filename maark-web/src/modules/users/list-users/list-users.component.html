@@ -125,9 +125,9 @@
       <mat-cell *matCellDef="let element" data-label="roleNames" >
         {{element?.roleNames}}</mat-cell>
     </ng-container>
-    <ng-container matColumnDef="country">
+    <ng-container matColumnDef="place">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Country</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="country" >
+      <mat-cell *matCellDef="let element" data-label="place" >
         <div class="row">
           <div class="col-md-12">
             <span *ngIf="element?.city">{{element?.city}},&nbsp;</span> 

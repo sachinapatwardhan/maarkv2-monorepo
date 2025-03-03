@@ -3,7 +3,7 @@ import { GPSDevicesApiService, } from '@bugz-mono/shared-services';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ACTION_MODE, DISPLAY_MODE } from '../../../shared/common.enum';
+import { ACTION_MODE, DISPLAY_MODE, USER_ROLE } from '../../../shared/common.enum';
 import { MatExpansionPanel } from '@angular/material/expansion';
 import { DeviceInfoDto, QueryRequestDto, } from '@bugz-mono/shared-dtos';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -23,6 +23,7 @@ import { ExcelImportDialogComponent } from '../excel-import-dialog/excel-import-
 export class ListDevicesComponent extends BaseEntityListComponent<any> implements OnInit  {
   ACTION_MODE=ACTION_MODE;
   DISPLAY_MODE = DISPLAY_MODE;
+  
   @ViewChild('drawer') drawer!: MatSidenav;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild('panelSearch') panel: MatExpansionPanel | undefined;
@@ -34,7 +35,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
   deviceDetails:any;
   constructor(
     breakpointObserver: BreakpointObserver,
-    private readonly commonServie: CommonService,
+    private readonly commonService: CommonService,
     private readonly devicesService: GPSDevicesApiService,
     private router: Router,
     private route: ActivatedRoute,
@@ -51,7 +52,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     this.addFlag= this.hasPermission('TRACKERS.CREATE');
     this.editFlag= this.hasPermission('TRACKERS.UPDATE');
     this.deleteFlag= this.hasPermission('TRACKERS.DELETE');
-    this.displayedColumns=['id','deviceInfo','simDetail.serialNum','country.country','createdDate','licence','version','createdBy','action'];
+    this.displayedColumns=['id','deviceInfo','simDetail.serialNum','country.country','licence','created','action'];
     this.loadData();
     
   }
@@ -134,28 +135,33 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     let searchStatusJson='';
     let searchTelCompanyJson='';
     let searchCountryJson='';
-
-    let searchAppJson =`{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    let searchAppJson ='';
+    if(this.accountService.getRoleName()!==USER_ROLE.SUPER_ADMIN){
+          searchAppJson =`{"field":"idApp","operator":"in","value":"${this.accountService.getAppId()}","combine":"and"}`;
+      }
+      if(this.filter.app && this.filter.app.length>0){
+        searchAppJson =`{"field":"idApp","operator":"in","value":"${this.filter.app}","combine":"${this.commonService.combineAndOr(this.filter.andApp)}"}`;
+      }
 
     if(this.filter.deviceId && this.filter.deviceId.length>0){
-      searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonServie.combineAndOr(this.filter.anddeviceId)}"}`;
+      searchDeviceJson =`{"field":"deviceId","operator":"like","value":"${this.filter.deviceId}","combine":"${this.commonService.combineAndOr(this.filter.anddeviceId)}"}`;
     }
     if(this.filter.IMEI && this.filter.IMEI.length>0){
-      searchImeiJson =`{"field":"imei","operator":"like","value":"${this.filter.IMEI}","combine":"${this.commonServie.combineAndOr(this.filter.andIMEI)}"}`;
+      searchImeiJson =`{"field":"imei","operator":"like","value":"${this.filter.IMEI}","combine":"${this.commonService.combineAndOr(this.filter.andIMEI)}"}`;
     }
     if(this.filter.deviceType && this.filter.deviceType.length>0){
-      searchTypeJson =`{"field":"Type","operator":"in","value":"${this.filter.deviceType}","combine":"${this.commonServie.combineAndOr(this.filter.andDeviceType)}"}`;
+      searchTypeJson =`{"field":"Type","operator":"in","value":"${this.filter.deviceType}","combine":"${this.commonService.combineAndOr(this.filter.andDeviceType)}"}`;
     }
     if(this.filter.deviceStatus && this.filter.deviceStatus.length>0){
-      searchStatusJson =`{"field":"status","operator":"in","value":"${this.filter.deviceStatus}","combine":"${this.commonServie.combineAndOr(this.filter.andDeviceStatus)}"}`;
+      searchStatusJson =`{"field":"status","operator":"in","value":"${this.filter.deviceStatus}","combine":"${this.commonService.combineAndOr(this.filter.andDeviceStatus)}"}`;
     }
     if(this.filter.telCompany && this.filter.telCompany.length>0){
-      searchTelCompanyJson =`{"field":"telCoId","operator":"in","value":"${this.filter.telCompany}","combine":"${this.commonServie.combineAndOr(this.filter.andTelCompany)}"}`;
+      searchTelCompanyJson =`{"field":"telCoId","operator":"in","value":"${this.filter.telCompany}","combine":"${this.commonService.combineAndOr(this.filter.andTelCompany)}"}`;
     }
     if(this.filter.country && this.filter.country.length>0){
-      searchCountryJson =`{"field":"countryId","operator":"in","value":"${this.filter.country}","combine":"${this.commonServie.combineAndOr(this.filter.andCountry)}"}`;
+      searchCountryJson =`{"field":"countryId","operator":"in","value":"${this.filter.country}","combine":"${this.commonService.combineAndOr(this.filter.andCountry)}"}`;
     }
-    this.queryOptions.filtersJson =`[${this.commonServie.concatJsonStrings(searchAppJson,searchDeviceJson, searchImeiJson,searchTypeJson,searchStatusJson, searchTelCompanyJson,searchCountryJson)}]`;
+    this.queryOptions.filtersJson =`[${this.commonService.concatJsonStrings(searchAppJson,searchDeviceJson, searchImeiJson,searchTypeJson,searchStatusJson, searchTelCompanyJson,searchCountryJson)}]`;
 
     // this.queryOptions.sortJson ='[{"field":"tblgpsdevice.createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
@@ -184,6 +190,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     this.snackbarService.showMessage('success',`${res.data?.resultCount} found`,"Successfully Fetched Devices");
     this.entities = res.data?.result?? [];
     this.dataSourceFilteredLength = res.data?.resultCount;
+    console.log('datasource: ', this.entities);
   }
   gridChange(event: PageEvent): void {
     this.setPagination(event.pageIndex+1,event.pageSize)

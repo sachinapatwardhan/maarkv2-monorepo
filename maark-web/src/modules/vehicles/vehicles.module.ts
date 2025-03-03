@@ -12,13 +12,21 @@ import { SearchVehiclesComponent } from './search-vehicles/search-vehicles.compo
 import { AddEditViewVehicleComponent } from './add-edit-view-vehicle/add-edit-view-vehicle.component';
 import { VehiclesRoutingModule } from './vehicles-routing.module';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { SharedMaterialModule } from 'maark-web/src/shared/shared-material.module';
+import { GoogleMapsModule } from '@angular/google-maps';
+import { ViewLocationComponent } from './view-location/view-location.component';
+import { EditVehicleDetailComponent } from './edit-vehicle-detail/edit-vehicle-detail.component';
+import { EditVehicleRenewalComponent } from './edit-vehicle-renewal/edit-vehicle-renewal.component';
+
+
 @NgModule({
   declarations: [
     VehiclesComponent,
     ListVehiclesComponent,
     SearchVehiclesComponent,
-    AddEditViewVehicleComponent
+    AddEditViewVehicleComponent,
+    EditVehicleDetailComponent,
+    EditVehicleRenewalComponent,
+    ViewLocationComponent
    
   ],
   imports: [
@@ -28,7 +36,7 @@ import { SharedMaterialModule } from 'maark-web/src/shared/shared-material.modul
     HttpClientModule,
     RouterModule,
     SharedModule,
-    SharedMaterialModule,
+    GoogleMapsModule,
     SharedServicesModule,
     VehiclesRoutingModule,
     NgxMatSelectSearchModule,

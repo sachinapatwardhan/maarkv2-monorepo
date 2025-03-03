@@ -1,0 +1,111 @@
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
+<div *ngIf="showContent===true"  >
+  <mat-card class="container-parent" style="padding:0px !important;">
+    <app-custom-header >
+      <div title>
+        <div class="heading"> {{vehicleDatasource?.vehicleName}} Renewal </div>
+      </div>
+    </app-custom-header>
+    <mat-card-content class="container-child">
+      <mat-card >
+        <mat-card-content>
+          <mat-card-title>
+            Update Renewal Date
+          </mat-card-title>
+          <mat-card-content>
+            <form [formGroup]="editExpiryForm">
+              <mat-card-content >
+                <div class="row">
+                  <div class="col-lg-12 col-md-12 col-sm-12">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Renewal Date</mat-label>
+                      <input matInput [matDatepicker]="picker" formControlName="renewaldate" />
+                      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                      <mat-datepicker #picker></mat-datepicker>
+                      <mat-error *ngIf="editExpiryForm.get('renewaldate')?.invalid">
+                        Renewal Date is required.
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  
+                </div>
+              </mat-card-content>
+              <div class="row pt-2">
+                <div>
+                  <button mat-raised-button [disabled]="!editExpiryForm.valid" (click)="onFormSubmit()">
+                    <mat-icon class="grid-icon-edit">save</mat-icon>&nbsp;Save Details
+                  </button>&nbsp;
+                  <button mat-raised-button  (click)="cancel()">
+                    <mat-icon class="grid-icon-delete">clear</mat-icon>&nbsp;Cancel
+                  </button> 
+                </div>
+              </div>
+            </form>    
+          </mat-card-content>
+        </mat-card-content>  
+      </mat-card> 
+
+      <mat-card appearance="outlined" style="margin-top:5px !important;">
+        <mat-card-content>
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12" style="display: flex;align-items: center;text-align: center;">
+              <mat-icon *ngIf="vehicleDatasource?.licence?.tag==='Active'" class="grid-icon-edit">how_to_reg</mat-icon> 
+              <mat-icon *ngIf="vehicleDatasource?.licence?.tag!=='Active'" class="grid-icon-delete">report_off</mat-icon> 
+              &nbsp;Licence
+            </div>  
+            <div class="col-lg-4 col-md-6 col-sm-12" style="display: flex;align-items: center;text-align: center;">
+              Activation
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12" style="display: flex;align-items: center;text-align: center;">
+              Renewal
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12" >
+              <span>{{vehicleDatasource?.licence?.name}}</span> 
+            </div>  
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <span>{{vehicleDatasource?.activationDate | date: 'dd-MM-yyyy hh:mm:ssa' }}</span>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <span>{{ vehicleDatasource?.renewaldate | date: 'dd-MM-yyyy hh:mm:ssa' }}</span>
+            </div>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12" style="display: flex;align-items: center;text-align: center;">
+              <mat-icon>{{getVehicleTypeIcon(vehicleDatasource?.vehicleType?.name)}}</mat-icon>
+              &nbsp;Vehicle
+            </div>  
+            <div class="col-lg-4 col-md-6 col-sm-12" style="display: flex;align-items: center;text-align: center;">
+              <mat-icon [class]="vehicleDatasource?.sim?.tag">sim_card</mat-icon>&nbsp;SIM
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12" style="display: flex;align-items: center;text-align: center;">
+              Device
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12" >
+              <span>{{vehicleDatasource?.user?.name}}</span> 
+            <span *ngIf="vehicleDatasource?.group?.name">Group: {{vehicleDatasource?.group?.name}}</span>
+            </div>  
+            <div class="col-lg-4 col-md-6 col-sm-12">
+               {{vehicleDatasource?.telCo?.name}}
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+              <span>{{vehicleDatasource?.device?.tag}}&nbsp;</span>
+              <span>{{vehicleDatasource?.deviceCompany}} ({{vehicleDatasource?.deviceType}})</span> 
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-content>
+        </mat-card-content>
+      </mat-card>
+      
+    </mat-card-content>
+  </mat-card>
+</div>

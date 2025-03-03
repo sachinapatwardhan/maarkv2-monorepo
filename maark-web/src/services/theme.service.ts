@@ -44,6 +44,8 @@ export class ThemeService {
     document.documentElement.style.setProperty('--mat-checkbox-label-text-color', bgColor);
     document.documentElement.style.setProperty('--mdc-checkbox-selected-icon-color', bgColor);
     document.documentElement.style.setProperty('--mdc-switch-selected-handle-color', bgColor);
+    document.documentElement.style.setProperty('--mdc-filled-text-field-input-text-placeholder-color', bgColor);
+    document.documentElement.style.setProperty('--mdc-outlined-text-field-caret-color', bgColor);
     // Save to local storage
     localStorage.setItem(this.themeKey, JSON.stringify({ primary, accent }));
   }

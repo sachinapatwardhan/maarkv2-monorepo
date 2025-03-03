@@ -59,7 +59,7 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.editFlag= this.hasPermission('CUSTOMERS.UPDATE');
     this.deleteFlag= this.hasPermission('CUSTOMERS.DELETE');
 
-    this.displayedColumns=['id','profileName','email','country','vehicleCount','appName','lastLogin','action'];
+    this.displayedColumns=['id','profileName','email','place','vehicleCount','appName','lastLogin','action'];
     this.loadData();
     
   }
@@ -160,8 +160,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
 
     // this.queryOptions.sortJson ='[{"field":"createdDate","order":"DESC"}]';
     this.queryOptions.paginationJson= `{"page":${this.pageNo},"limit":${this.pageSize}}`;
-    console.log('Query options:', this.queryOptions);
-    
   }
   async loadData() {
     if(this.showContent===false) return;
@@ -171,7 +169,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.isLoading = true;
     this.customerService.getAll(this.queryOptions).subscribe({
       next: (res) => {
-        console.log('customers response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }
@@ -291,7 +288,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
         this.isLoading = true;
         this.userService.deleteCustomer(this.selectedCustomer?.id).subscribe({
           next: (res) => {
-            console.log('customers response:',res);
             if (!res.success) {
               this.snackbarService.showMessage('error',"Failure",res.message);
             }
@@ -313,7 +309,6 @@ export class ListCustomersComponent extends BaseEntityListComponent<any> impleme
     this.isLoading = true;
     this.appInfoService.getOne({id:this.selectedCustomer?.appId}).subscribe({
       next: (res) => {
-        console.log('customers response:',res);
         if (!res.success) {
           this.snackbarService.showMessage('error',"Failure",res.message);
         }

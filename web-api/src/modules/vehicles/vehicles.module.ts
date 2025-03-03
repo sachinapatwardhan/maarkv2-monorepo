@@ -5,12 +5,14 @@ import { SimDetailModule } from '../simDetail/simDetail.module';
 import { CountryModule } from '../countries/countries.module';
 import { VehiclesService } from './vehicles.service';
 import { VehiclesController } from './vehicles.controller';
+import { AuditLogModule } from '../auditLog/auditLog.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Tblvehicle, Tblvehicletype, Tblgpsdevice, Tbltelco, Tblsimdetails,Tblcountrymgmt]),
     SimDetailModule,
-    CountryModule
+    CountryModule,
+    AuditLogModule,
     ],
   providers: [VehiclesService],
   controllers: [VehiclesController],

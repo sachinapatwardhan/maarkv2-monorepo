@@ -113,12 +113,7 @@ export class Tblvehicle {
   @Column("varchar", { name: "TimeZone", nullable: true, length: 100 })
   timeZone?: string | null;
 
-  @Column("tinyint", {
-    name: "IsDelete",
-    nullable: true,
-    width: 1,
-    default: () => "'0'",
-  })
+  @Column("tinyint", { name: "IsDelete",nullable: true, width: 1,default: () => "'0'",})
   isDelete?: boolean | null;
 
   
@@ -151,45 +146,22 @@ export class Tblvehicle {
   @Column("int", { name: "Movement", nullable: true, default: () => "'0'" })
   movement?: number | null;
 
-  @Column("decimal", {
-    name: "ACC",
-    nullable: true,
-    precision: 18,
-    scale: 2,
-    default: () => "'0.00'",
-  })
-  acc?: string | null;
+  @Column("decimal", {name: "ACC",nullable: true,precision: 18,scale: 2,default: () => "'0.00'", })
+  acc?: number | null;
 
   @Column("varchar", { name: "ShareCode", nullable: true, length: 45 })
   shareCode?: string | null;
 
-
-
-  @Column("tinyint", {
-    name: "IsPowercutoff",
-    nullable: true,
-    width: 1,
-    default: () => "'0'",
-  })
+  @Column("tinyint", {name: "IsPowercutoff", nullable: true, width: 1,default: () => "'0'",})
   isPowercutoff?: boolean | null;
 
-  @Column("varchar", {
-    name: "DeviceCompany",
-    nullable: true,
-    length: 100,
-    default: () => "'Maark'",
-  })
+  @Column("varchar", { name: "DeviceCompany",nullable: true,length: 100,default: () => "'Maark'",})
   deviceCompany?: string | null;
 
   @Column("int", { name: "IdleMinute", nullable: true, default: () => "'3'" })
   idleMinute?: number | null;
 
-  @Column("tinyint", {
-    name: "IsFuel",
-    nullable: true,
-    width: 1,
-    default: () => "'0'",
-  })
+  @Column("tinyint", {name: "IsFuel", nullable: true, width: 1, default: () => "'0'",})
   isFuel?: boolean | null;
 
   @Column("decimal", {

@@ -107,7 +107,6 @@ export class ListSimDetailsComponent extends BaseEntityListComponent<any> implem
   }
   async loadData() {
     await this.generateQueryOptions();
-    console.log('JSON query options:',this.queryOptions)
     this.simDetailsService.getAll(this.queryOptions).subscribe({
       next: (res) => {
         console.log('sim details response:',res);

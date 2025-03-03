@@ -9,7 +9,7 @@ import { CustomersRoutingModule } from './customers-routing.module';
 import { CustomersComponent } from './customers.component';
 import { ListCustomersComponent } from './list-customers/list-customers.component';
 import { SearchCustomersComponent } from './search-customer/search-customers.component';
-import { SharedMaterialModule } from '../../shared/shared-material.module';
+
 
 @NgModule({
   declarations: [
@@ -23,7 +23,7 @@ import { SharedMaterialModule } from '../../shared/shared-material.module';
     ReactiveFormsModule, 
     RouterModule,
     CustomersRoutingModule,
-    SharedMaterialModule,
+    // SharedMaterialModule,
     SharedModule,
     SharedServicesModule,
     NgxMatSelectSearchModule,

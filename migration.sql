@@ -36,7 +36,9 @@ UPDATE `maarkdb`.`tblvehicle` v JOIN `maarkdb`.`tbluserinformation` u ON v.iduse
 
 -- REFER TO TELCOID IN SIMEDETAILS, NOT THE ONE IN tblgpsdevice
 
-
+ALTER TABLE `maarkdb`.`tbluserinformation` 
+ADD COLUMN `StateProvince` VARCHAR(100) NULL DEFAULT NULL AFTER `refreshToken`,
+ADD COLUMN `City` VARCHAR(100) NULL DEFAULT NULL AFTER `StateProvince`;
 
 
 

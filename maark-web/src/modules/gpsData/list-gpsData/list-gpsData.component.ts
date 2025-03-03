@@ -55,6 +55,9 @@ export class ListGpsDataComponent extends BaseEntityListComponent<any> implement
   }
   override ngOnInit(): void {
     super.ngOnInit();
+    this.route.queryParams.subscribe(params => {
+      this.filter.deviceId = params['device'];
+    });
 
     this.showContent= this.hasPermission('GPS.LISTING');
     this.addFlag= this.hasPermission('GPS.CREATE');

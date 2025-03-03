@@ -12,6 +12,22 @@ export class GpsDataApiService {
   private apiUrl= `${environment.apiUrl}/gps`;
   constructor(private http: HttpClient) {
   }
+  
+  getDeviceLocation(deviceId:string) :Observable<SingleResponseDto<any>>{
+    try {
+      let params = new HttpParams();
+      if (deviceId) {
+        params = params.append('deviceId', deviceId);
+      }
+      return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/getDeviceLocation`,{params});  
+    } catch (error) {
+      console.log(error);
+      return of( {
+        success:false,
+        message: 'API Error',
+      });
+    }
+  }
   getOne(dto:GetByIdDto) :Observable<SingleResponseDto<any>>{
     try {
       let params = new HttpParams();

@@ -20,7 +20,6 @@ import { AccountsService } from "../../../services/account.service";
 })
 
 export class AddEditViewPermissionComponent  extends BaseEntityComponent implements OnInit {
-  isLoading=false;
   permissionForm!: FormGroup;
   datasource!: PermissionInfoDto;
   distinctTags?:string[]=[];

@@ -34,7 +34,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { AsyncPipe, CommonModule } from '@angular/common';
 
 const MATERIAL_MODULES = [
-  MatBadgeModule,
+     MatBadgeModule,
      MatButtonModule,
      MatButtonToggleModule,
      MatCardModule,
@@ -71,7 +71,7 @@ const MATERIAL_MODULES = [
 ];
 
 @NgModule({
-  imports: [CommonModule, ...MATERIAL_MODULES], // Import common modules if needed
+  imports: [MATERIAL_MODULES], // Import common modules if needed
   exports: MATERIAL_MODULES // Export Material modules so other modules can use them
 })
 export class SharedMaterialModule { }

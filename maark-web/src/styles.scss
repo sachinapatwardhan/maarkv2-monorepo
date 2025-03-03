@@ -9,17 +9,17 @@
   min-height: 37px;
 }
 mat-icon{
-color: var(--primary-color) !important;;
+color: var(--primary-color) !important;
 }
 
 .mat-accent {
-  --mdc-circular-progress-active-indicator-color: var(--accent-color) !important;
+  --mdc-circular-progress-active-indicator-color: var(--primary-color) !important;
   --mdc-slider-handle-color: var(--accent-color) !important;
-  --mdc-slider-focus-handle-color: var(--accent-color) !important;
-  --mdc-slider-hover-handle-color: var(--accent-color) !important;
-  --mdc-slider-active-track-color:var(--accent-color) !important;
-  --mdc-slider-inactive-track-color:var(--accent-color) !important;
-  --mdc-slider-with-tick-marks-inactive-container-color: var(--accent-color) !important;
+  --mdc-slider-focus-handle-color: var(--primary-color) !important;
+  --mdc-slider-hover-handle-color: var(--primary-color) !important;
+  --mdc-slider-active-track-color:var(--primary-color) !important;
+  --mdc-slider-inactive-track-color:var(--primary-color) !important;
+  --mdc-slider-with-tick-marks-inactive-container-color: var(--primary-color) !important;
   --mdc-slider-with-tick-marks-active-container-color: white;
   --mat-slider-ripple-color: var(--accent-color) !important;
   --mat-slider-hover-state-layer-color: rgba(255, 64, 129, 0.05);
@@ -54,7 +54,7 @@ color: var(--primary-color) !important;;
 }
 
 .mat-mdc-mini-fab.mat-accent {
-  --mdc-fab-small-container-color: var(--accent-color) !important;
+  --mdc-fab-small-container-color: var(--primary-color) !important;
   --mat-fab-small-foreground-color: white;
   --mat-fab-small-state-layer-color: white;
   --mat-fab-small-ripple-color: rgba(255, 255, 255, 0.1);

@@ -129,21 +129,17 @@
           <div class="col-md-12">id:&nbsp;{{element?.deviceId}}</div>
           <div class="col-md-12">imei:&nbsp;{{element?.imei}}</div>
           <div class="col-md-12">{{element?.appName}}&nbsp;({{element?.type}})</div>
+          <div class="col-md-12" *ngIf="element?.version" >ver.{{element?.version}}</div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="simDetail.serialNum">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >SIM Serial No.</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >SIM Serial/Phone</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="simDetail.serialNum">
         <div class="row w-100">
-          <div class="col-md-12 w-100">
-            {{element?.simDetail?.serialNum}}</div>
-          <div class="col-md-12 w-100" style="display: flex;align-items: center;">
-            <mat-icon *ngIf="element?.simDetail?.phoneNum">phone_iphone</mat-icon>{{element?.simDetail?.phoneNum}}
-          </div>
-          <div class="col-md-12 w-100">
-            {{element?.telCo?.name}}
-          </div>
+          <div class="col-md-12 w-100">{{element?.simDetail?.serialNum}}</div>
+          <div class="col-md-12 w-100">{{element?.simDetail?.phoneNum}}</div>
+          <div class="col-md-12 w-100">{{element?.simDetail?.telCo?.name}}</div>
         </div>
         </mat-cell>
     </ng-container>
@@ -151,19 +147,6 @@
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Country</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="country.country" >
         {{element?.country?.country}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="createdDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Created Date</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="createdDate" >
-        <div class="row">
-          <div class="col-md-12">
-            {{ element?.createdDate | date: 'dd-MM-yyyy'}}
-          </div>
-          <div class="col-md-12">
-            {{ element?.createdDate | date: 'hh:mm:ss a'}}
-          </div>
-        </div>
-      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="licence">
       <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Licence</mat-header-cell>
@@ -184,17 +167,14 @@
         </div>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="version">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Version</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="version" >
-        {{element?.version}}
-      </mat-cell>
-    </ng-container>
     createdBy
-    <ng-container matColumnDef="createdBy">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Created By</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="version" >
-        {{element?.createdBy}}
+    <ng-container matColumnDef="created">
+      <mat-header-cell *matHeaderCellDef  >Created</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="created" >
+        <div class="row">
+          <div class="col-md-12">{{element?.createdBy}}</div> 
+          <div class="col-md-12">{{ element?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a'}}</div>
+        </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">

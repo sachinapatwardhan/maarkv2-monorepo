@@ -38,7 +38,8 @@
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "maark-web/src/styles.scss",
-          "node_modules/@angular/material/prebuilt-themes/indigo-pink.css"
+          "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
+          "node_modules/leaflet/dist/leaflet.css"
         ],
         "scripts": [
           "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
@@ -55,8 +56,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "5mb",
-              "maximumError": "10mb"
+              "maximumWarning": "5.24mb",
+              "maximumError": "10.49mb"
             },
             {
               "type": "anyComponentStyle",

@@ -37,7 +37,6 @@ export enum USER_FORM_MODE {
 export class AddEditViewUserComponent  extends BaseEntityComponent implements OnInit {
   USER_FORM_MODE=USER_FORM_MODE;
   formMode=USER_FORM_MODE.NONE;
-  isLoading=false;
   imageProfileSource?: string | ArrayBuffer | null = null;
   imageProfileFile?: File | null;
   selectedAppId?: number |null|undefined = 0;

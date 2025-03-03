@@ -48,7 +48,7 @@ export class ListUsersComponent extends BaseEntityListComponent<UserInfoDto> imp
     this.editFlag= this.hasPermission('USERS.UPDATE');
     this.deleteFlag= this.hasPermission('USERS.DELETE');
 
-    this.displayedColumns=['id','username','email','roleNames','country','action'];
+    this.displayedColumns=['id','username','email','roleNames','place','action'];
     this.loadData();
     
 

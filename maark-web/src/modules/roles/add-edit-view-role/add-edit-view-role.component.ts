@@ -20,7 +20,6 @@ import { ACTION_MODE } from "maark-web/src/shared/common.enum";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddEditViewRoleComponent  extends BaseEntityComponent implements OnInit {
-  isLoading=false;
   roleForm!: FormGroup;
   datasource!: RoleInfoDto;
   selectedPermissions?: SelectItemDto[] | undefined = [];

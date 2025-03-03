@@ -1,0 +1,19 @@
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
+</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
+<div *ngIf="showContent===true"  >
+  <mat-card class="container-parent" style="padding:0px !important;">
+    <app-custom-header >
+      <div title>
+        <h1 color="primary"> 
+          Vehicles
+        </h1>
+      </div>
+    </app-custom-header>
+    <mat-card-content class="container-child">
+      <div #mapContainer style="width: 100%; height: 700px;"></div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { catchError, Observable, of, throwError } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, VehicleInfoDto,VehicleGeneralInfoDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, VehicleInfoDto,VehicleGeneralInfoDto, VehicleDetailInfoDto, VehicleRenewalDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -49,9 +49,9 @@ export class VehiclesApiService {
           })
         );
 }
-  getGeneralInfo(id:number) :Observable<SingleResponseDto<any>>{
+  getGeneralInfo(id:number) :Observable<SingleResponseDto<VehicleGeneralInfoDto>>{
       try {
-        return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  
+        return this.http.get<SingleResponseDto<VehicleGeneralInfoDto>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  
       } catch (error) {
         console.log(error);
         return of( {
@@ -60,17 +60,34 @@ export class VehiclesApiService {
         });
       }
   }
+  getVehicleDetails(id:number) :Observable<SingleResponseDto<VehicleDetailInfoDto>>{
+    try {
+      return this.http.get<SingleResponseDto<VehicleGeneralInfoDto>>(`${this.apiUrl}/getDetails`,{params :{id: id}});  
+    } catch (error) {
+      console.log(error);
+      return of( {
+        success:false,
+        message: 'API Error',
+      });
+    }
+}
   getVehicleTypes(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<string>>(`${this.apiUrl}/vehicle-types`);  
   }
-  createVehicleGeneralInfo(vehicle: VehicleGeneralInfoDto){
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create-general-info`,vehicle);  
+  createVehicleGeneralInfo(dto: VehicleGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/createGeneralInfo`,dto);  
   }
-  updateVehicleGeneralInfo(vehicle: VehicleGeneralInfoDto){
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-general-info`,vehicle);  
+  updateVehicleGeneralInfo(dto: VehicleGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/updategGeneralInfo`,dto);  
   }
-  updateVehicleDetailInfo(vehicle: VehicleGeneralInfoDto){
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update-detail-info`,vehicle);  
+  updateVehicleDetailInfo(dto: VehicleGeneralInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/updateDetails`,dto);  
+  }
+  updateRenewalDate(dto: VehicleRenewalDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/updateRenewalDate`,dto);  
+  }
+  deleteVehicle(vehicleId:number){
+    return this.http.get<SingleResponseDto<any>>(`${this.apiUrl}/delete-vehicle`,{params :{ vehicleId: vehicleId }});  
   }
   
 

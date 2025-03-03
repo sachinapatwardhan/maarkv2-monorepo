@@ -88,7 +88,6 @@ export class AccountsService {
           }
     }
     async resetOnLogin(data:any){
-          console.log('login response:',data);
           if(!data) return;
           const id = data?.result?.id;
           if(id){
@@ -173,7 +172,6 @@ export class AccountsService {
           try {
               const queryOptions : QueryRequestDto={};
               const roleName =window.localStorage.getItem('roles');
-              console.log('assigned role:',roleName);
               queryOptions.filtersJson =`[{"field":"RoleName","operator":"eq","value":"${roleName}","combine":"and"}]`;      
               this.roleService.getAll(queryOptions).subscribe({
                   next: (res) => {

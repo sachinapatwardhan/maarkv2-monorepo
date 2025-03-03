@@ -9,6 +9,6 @@ export class VehicleGeneralInfoDto {
     imei?: string;
     hasDeviceId?:boolean=false;
     hasIMEI?:boolean=false;
-    
+  
 }
 

@@ -1,17 +1,20 @@
+test vehicle: 
+SWB7337 
+
+SMH4018
+GJ 05 RK 2367
+
+sachin.a@bugzstudio.com
+
+
 sachin.a.patwardhan@gmail.com
 doitnow@1975
-
-
 
 MONITOR
 Samsung model: LS24C330GAWXXL
 
 MOTHERBOARD
 product: H610M S2 DDR4
-
-
-
-
 
 node 16.20.2
 bitwise SSH client 9.42
@@ -39,9 +42,6 @@ http://apiv2.maark.my/api/auth/login
 
 WEB APP URL
 https://adminv2.hc-cargo.com.my/login
-
-
-
 
 
 FTP MAARKV3 FOR ANGULAR FRONT-END APP (np VPN)
@@ -73,7 +73,7 @@ Login Id: hccargo
 Password: tth0123353821
 -----------------------------------------
 Login Id: sachin.a.patwardhan@gmail.com
-Password: L2w3Rz
+Password: 6mjZ9E 
 
 
 

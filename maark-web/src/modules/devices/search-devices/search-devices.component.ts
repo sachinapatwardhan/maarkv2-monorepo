@@ -1,11 +1,10 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, } from '@angular/core';
-import { SearchUserModel } from '../../../models/search/search-user.model';
-import { IDropdownSettings } from 'ng-multiselect-dropdown';
-import { CountryApiService, GPSDevicesApiService, RolesApiService, TelCompanyApiService } from '@bugz-mono/shared-services';
+import { AppInfoApiService, CountryApiService, GPSDevicesApiService, TelCompanyApiService } from '@bugz-mono/shared-services';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SearchDeviceModel } from '../../../models/search/search-device.model';
 import { CountryInfoDto, TelCompanyInfoDto } from '@bugz-mono/shared-dtos';
-import { compare } from 'bcryptjs';
+import { BaseSearchComponent } from 'maark-web/src/shared/base-components/base-search.component';
+import { AccountsService } from 'maark-web/src/services/account.service';
 
 @Component({
   selector: 'app-search-devices',
@@ -13,11 +12,12 @@ import { compare } from 'bcryptjs';
   styleUrls: ['./search-devices.component.scss'],
 })
 
-export class SearchDevicesComponent implements OnInit {
+export class SearchDevicesComponent extends BaseSearchComponent implements OnInit {
   private _snackBar = inject(MatSnackBar);
   @Input() filter: SearchDeviceModel= new SearchDeviceModel();
   @Output() onFilterChange = new EventEmitter<SearchDeviceModel>(); 
 
+  apps?:any[]=[];
   types?:any[]=[];
   statuses:any[]=[];
   telCompanies?:TelCompanyInfoDto[]=[];
@@ -25,19 +25,36 @@ export class SearchDevicesComponent implements OnInit {
 
 
   constructor(
+    private readonly appService: AppInfoApiService,
     private readonly devicesService: GPSDevicesApiService,
     private readonly telCompanyService : TelCompanyApiService,
-    private readonly countryService: CountryApiService,){
-    this.filter= new SearchDeviceModel();
+    private readonly countryService: CountryApiService,
+    accountService: AccountsService){
+      super(accountService);
+      this.filter= new SearchDeviceModel();
   }
 
   ngOnInit() {
+    this.loadApps();
     this.loadTypes();
     this.loadStatuses();
     this.loadTelCompanies();
     this.loadCountries();
   }
-  
+  async loadApps(){
+    this.appService.getList().subscribe({
+      next: (res) => {
+        // console.log('apps response:',res);
+        if (!res.success) {
+          return this._snackBar.open(res.message, "Error");
+        }
+        return this.apps = res.data?.result ?? [];
+      }, 
+      error: (err) => {
+        return this._snackBar.open('Unable to get apps.', "API Error");
+      }
+    });
+  }
   async loadTypes(){
     this.devicesService.getDeviceTypes().subscribe({
       next: (res) => {

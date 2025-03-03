@@ -67,7 +67,7 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
     this.setForModeByURL();
     this.initForms();
     this.getAllVehicleTypes();
-
+    this.loadApps();
     this.getAllDeviceIMEI();
     this.route.queryParams.subscribe(params => {
       this.id = params['id'];
@@ -76,14 +76,12 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
       }
     });
     
-    console.log('general info datasource: ',this.generalInfoDatasource);
     if (this.currentRole === 'Super Admin') {
       this.generalInfoForm.get('idApp')?.enable();
     } else {
       this.generalInfoForm.get('idApp')?.setValue(this.accountService.getAppId());
       this.generalInfoForm.get('idApp')?.disable();
     } 
-    this.loadApps();
     
     
   }
