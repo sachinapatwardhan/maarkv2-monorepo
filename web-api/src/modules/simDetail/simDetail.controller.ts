@@ -1,8 +1,7 @@
-import {  Body, Controller, Get, Logger, Param, Post, Put, Query, UseGuards,  } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto, QueryRequestDto, SimInfoDto, UpdateSimDetailDto,  } from '@bugz-mono/shared-dtos';
+import {  Body, Controller, Get, Logger, Param, Post, Put, Query, UseGuards, Request,  } from '@nestjs/common';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, UpdateSimDetailDto, AddEditSimInfoDto,  } from '@bugz-mono/shared-dtos';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { SimDetailService } from './simDetail.service';
-import { Tblsimdetails } from '@bugz-mono/shared-database';
 
 @Controller('sim-detail')
 export class SimDetailController {
@@ -43,27 +42,23 @@ export class SimDetailController {
     try {
       const { result, total} = await this.simDetailService.getAll(filtersJson, paginationJson);
       if(!result){
-        return {
-          success: true,
-          message: 'no details found.',
-        };
+        return { success: true,message: 'no SIM details found.',};
       }
       return {
-        success: true,
-        message: 'sim details found.',
+        success: true, message: 'SIM details found.',
         data: { result: result, resultCount: total, },
       };  
     } catch (error) {
       return {
         success: false,
-        message: 'Error fetching sim details.',
+        message: 'Error fetching SIM details.',
       };
     }
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('getList')
-  async getList(@Query('filters') filtersJson?: string, ): Promise<MultiResponseDto<any>> {
+  async getList(@Query('filters') filtersJson?: string ): Promise<MultiResponseDto<any>> {
     try {
       const { result, total }= await this.simDetailService.getList(filtersJson);
       if(!result){
@@ -108,6 +103,56 @@ export class SimDetailController {
       };
     }
   }
+
+  @UseGuards(JwtAuthGuard)
+    @Post('create')
+    async create(@Request() req,@Body() data: AddEditSimInfoDto): Promise<SingleResponseDto<any>> {
+      try {
+        const createdSim = await this.simDetailService.createSIM(data,req.user.userId);
+        if(!createdSim){
+          return {
+            success: false,
+            message: 'Create SIM failed.',
+          };  
+        }
+        return {
+          success: true,
+          message: 'SIM Created.',
+          data: { result: createdSim,},
+        };  
+      } catch (error) {
+        console.log(JSON.stringify(error));
+        this.logger.error("create=>", error);
+        return {
+          success: false,
+          message: `Create SIM failed. ${error.message}`,
+        };
+      }
+    }  
+  
+    @UseGuards(JwtAuthGuard)
+    @Post('update')
+    async update(@Request() req, @Body() data: AddEditSimInfoDto): Promise<SingleResponseDto<any>> {
+      try {
+        const updatedSim = await this.simDetailService.updateSIM(data,req.user.userId);
+        return {
+          success: true,
+          message: 'SIM found.',
+          data: { result: updatedSim,},
+        };  
+      } catch (error) {
+        this.logger.error("update=>", error);
+        return {
+          success: false,
+          message: 'Update SIM failed.',
+        };
+      }
+    }
+
+
+
+
+
  
 }
 

@@ -387,6 +387,16 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
             await runner.manager.save(Tbluserinrole, newUserRole);
           }
         }
+        const auditLog:TblAuditLog={
+          createdby: creator.username,
+          createddate : new Date(),
+          type:'SaveCustomer',
+          message: `User created id: ${newlyCreatedUser.id} email: ${newlyCreatedUser.email}`
+        };
+        const result= await this.auditLogService.create(auditLog,runner);
+        if(!result.success){
+          return { success:result.success, message: result.error.message  };  
+        }
         if (ownTransaction) await runner.commitTransaction();
         return newlyCreatedUser;
       } catch (error) {
@@ -548,7 +558,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation>{
         return { success:result.success, message: result.error.message  };  
       }
       const auditLog:TblAuditLog={
-        createdby: userDeleting.email,
+        createdby: userDeleting.username,
         createddate : new Date(),
         type:'Delete Customer',
         message: `Delete customer id: (${userToDelete.id}) email: ${userToDelete.email} `

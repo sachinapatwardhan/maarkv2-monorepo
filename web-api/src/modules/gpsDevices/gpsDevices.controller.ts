@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {  BadRequestException, Body, Controller, Get, Request, HttpStatus, Logger, Post, Query, Res, UploadedFile, UseGuards, UseInterceptors,  } from '@nestjs/common';
-import { SingleResponseDto, MultiResponseDto, GetByIdDto, AddEditDeviceDto, UploadDeviceDto,  } from '@bugz-mono/shared-dtos';
+import {  BadRequestException, Body, Controller, Get, Request,  Logger, Post, Query, Res, UploadedFile, UseGuards, UseInterceptors,  } from '@nestjs/common';
+import { SingleResponseDto, MultiResponseDto, GetByIdDto, AddEditDeviceDto,   } from '@bugz-mono/shared-dtos';
 import { GpsDevicesService } from './gpsDevices.service';
 import { createReadStream } from 'fs';
 import { Response } from 'express';
@@ -156,7 +156,7 @@ export class GpsDevicesController {
   @Post('create')
   async create(@Request() req,@Body() data: AddEditDeviceDto): Promise<SingleResponseDto<any>> {
     try {
-      const createdDevice = await this.devicesService.createDevice(data);
+      const createdDevice = await this.devicesService.createDevice(data,req.user.userId);
       if(!createdDevice){
         return {
           success: false,

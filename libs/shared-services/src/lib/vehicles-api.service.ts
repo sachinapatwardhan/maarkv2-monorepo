@@ -37,7 +37,8 @@ export class VehiclesApiService {
     }
     return this.http.get<MultiResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getAll`, {params});  
   }
-  downloadVehicles(dto?: QueryRequestDto) {
+
+  downloadVehicleData(dto?: QueryRequestDto) {
     let params = new HttpParams();
         if (dto?.filtersJson) {
           params = params.append('filters', dto?.filtersJson);
@@ -48,7 +49,19 @@ export class VehiclesApiService {
             return throwError(() => new Error('Failed to download Excel file'));
           })
         );
-}
+  }
+  downloadVehicleDataTemplate() {
+    return this.http.get(`${this.apiUrl}/download-assign-sales-agent-template`, { responseType: 'blob',}).pipe(
+      catchError((error) => {
+        console.error('Download failed:', error);
+        return throwError(() => new Error('Failed to download Excel file'));
+      })
+    );
+  }
+  uploadVehicleDataTemplate(formData: FormData){
+  return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/upload-assigned-sales-agent`, formData)
+  }
+
   getGeneralInfo(id:number) :Observable<SingleResponseDto<VehicleGeneralInfoDto>>{
       try {
         return this.http.get<SingleResponseDto<VehicleGeneralInfoDto>>(`${this.apiUrl}/getGeneralInfo`,{params :{id: id}});  

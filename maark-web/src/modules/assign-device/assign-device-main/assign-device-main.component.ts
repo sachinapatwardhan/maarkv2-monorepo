@@ -617,6 +617,7 @@ export class AssignDeviceMainComponent extends BaseEntityListComponent<any> impl
       }
     });
   }
+  
   onActionClick(mode:ACTION_MODE, id?:number){
     switch(mode){
       case ACTION_MODE.ADD: 

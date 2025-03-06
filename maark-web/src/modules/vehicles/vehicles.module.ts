@@ -16,6 +16,7 @@ import { GoogleMapsModule } from '@angular/google-maps';
 import { ViewLocationComponent } from './view-location/view-location.component';
 import { EditVehicleDetailComponent } from './edit-vehicle-detail/edit-vehicle-detail.component';
 import { EditVehicleRenewalComponent } from './edit-vehicle-renewal/edit-vehicle-renewal.component';
+import { VehicleImportDialogComponent } from './vehicle-import-dialog/vehicle-import-dialog';
 
 
 @NgModule({
@@ -26,7 +27,8 @@ import { EditVehicleRenewalComponent } from './edit-vehicle-renewal/edit-vehicle
     AddEditViewVehicleComponent,
     EditVehicleDetailComponent,
     EditVehicleRenewalComponent,
-    ViewLocationComponent
+    ViewLocationComponent,
+    VehicleImportDialogComponent
    
   ],
   imports: [

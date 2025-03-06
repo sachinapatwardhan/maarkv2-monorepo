@@ -3,8 +3,12 @@ export class AddEditDeviceDto {
     deviceId?: string;
     imei?: string;
     type?: string;
-    countryId?: number;
-    idSim? : number;
+    company?: string;
+    country?: string;
+    stateProvince?: string;
+    city?:string;
+    serialNum? : string;
+    idSim?:number;
     version?: string;
     status? : string;
     remark? :string;

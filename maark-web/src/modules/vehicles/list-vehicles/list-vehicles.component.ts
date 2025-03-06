@@ -16,6 +16,7 @@ import { SearchVehicleModel } from '../../../models/search/search-vehicle.model'
 import { Location } from '@angular/common'
 import { ConfirmationDialogComponent } from 'maark-web/src/shared/confirmation-dialog/confirmation-dialog';
 import { MatDialog } from '@angular/material/dialog';
+import { VehicleImportDialogComponent } from '../vehicle-import-dialog/vehicle-import-dialog';
 
 @Component({
   selector: 'app-list-vehicles',
@@ -342,7 +343,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any[]> implem
         }
       });
   }
-  gotoUpdateExpiry(vehicle:any){
+  async gotoUpdateExpiry(vehicle:any){
     this.selectedVehicle= vehicle;
     if(this.selectedVehicle?.id){
       this.router.navigate(['pages/vehicles/edit-renewal'], { queryParams: { id : this.selectedVehicle?.id} });
@@ -355,7 +356,7 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any[]> implem
   async downloadExcel() {
     this.generateQueryOptions();
     this.isLoading = true;
-    this.vehicleService.downloadVehicles(this.queryOptions).subscribe({
+    this.vehicleService.downloadVehicleData(this.queryOptions).subscribe({
       next: (blob) => {
         this.isLoading=false;
         const url = window.URL.createObjectURL(blob);
@@ -374,6 +375,42 @@ export class ListVehiclesComponent extends BaseEntityListComponent<any[]> implem
       }  
     });
   }
+  async downloadExcelTemplate() {
+    this.isLoading = true;
+    this.vehicleService.downloadVehicleDataTemplate().subscribe({
+      next: (blob) => {
+        this.isLoading=false;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Vehicle_Template.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('error',"Failure",err.message);
+        this.isLoading=false;
+      },
+      complete: () => {
+      this.isLoading=false;
+      }  
+    });
+  }
+  async openImportDialog() {
+      const dialogRef = this.dialog.open(VehicleImportDialogComponent, {
+        width: '500px',
+        disableClose: true,
+        data: { entityType: null  },
+      });
+    
+      dialogRef.afterClosed().subscribe((result) => {
+        if (result) {
+          console.log('File import completed.');
+        }
+      });
+    }
+
+
 
  
 }

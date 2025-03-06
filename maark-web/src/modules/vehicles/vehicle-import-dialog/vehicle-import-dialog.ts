@@ -1,7 +1,6 @@
 import { Component, Inject, inject,  OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder,  } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { AssignDeviceApiService, UsersApiService,   } from '@bugz-mono/shared-services';
 import { SingleResponseDto, UploadResponseResultDto,  } from '@bugz-mono/shared-dtos';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -11,11 +10,11 @@ import { ASSIGN_DEVICE_TYPE } from 'maark-web/src/shared/common.enum';
 import { MatSelectChange } from '@angular/material/select';
 
 @Component({
-  selector: 'app-assign-device-import-dialog',
-  templateUrl: './assign-device-import-dialog.html',
-  styleUrls: ['./assign-device-import-dialog.scss'],
+  selector: 'app-vehicle-import-dialog',
+  templateUrl: './vehicle-import-dialog.html',
+  styleUrls: ['./vehicle-import-dialog.scss'],
 })
-export class AssignDeviceExcelImportDialogComponent implements OnInit {
+export class VehicleImportDialogComponent implements OnInit {
   ASSIGN_DEVICE_TYPE=ASSIGN_DEVICE_TYPE;
   private _snackBar = inject(MatSnackBar);
   
@@ -41,7 +40,7 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { entityType: ASSIGN_DEVICE_TYPE },
-    private dialogRef: MatDialogRef<AssignDeviceExcelImportDialogComponent>,
+    private dialogRef: MatDialogRef<VehicleImportDialogComponent>,
     private snackbarService : SnackbarService,
     private readonly assignService: AssignDeviceApiService,
     private readonly accountService: AccountsService,
@@ -175,14 +174,10 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
   
   uploadData() {
     if (!this.isValid()) return;
-    switch(this.data.entityType){
-      case ASSIGN_DEVICE_TYPE.AGENT: this.uploadAssignDevicesToSalesAgent(); break;
-      case ASSIGN_DEVICE_TYPE.DISTRIBUTOR: this.uploadAssignDevicesToDistributor(); break;
-      case ASSIGN_DEVICE_TYPE.AGENT_RETAILER: this.uploadAssignDevicesToAgentRetailer(); break;
-    }
+    this.uploadVehicles();
   }
 
-  uploadAssignDevicesToSalesAgent(){
+  uploadVehicles(){
     if (!this.selectedFile) return;
 
     this.isLoading = true;
@@ -206,56 +201,6 @@ export class AssignDeviceExcelImportDialogComponent implements OnInit {
         }
     });
   }
-  uploadAssignDevicesToDistributor(){
-    if (!this.selectedFile) return;
-
-    this.isLoading = true;
-    const formData = new FormData();
-    formData.append('file', this.selectedFile);
-    formData.append('idApp', this.accountService.getAppId()?.toString() as string);
-    formData.append('idDistributor', this.selectedDistributor?.id);
-    this.assignService.uploadAssignDevicesToDistributor(formData).subscribe(
-      {
-        next: (res : SingleResponseDto<any>) => {
-          if (!res.success) {
-            this.snackbarService.showMessage("error",res.message, );
-            return;
-          }
-          this.result= res.data?.result;
-          this.snackbarService.showMessage("success",res.message, );
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.snackbarService.showMessage("error","unable to upload data.", );
-          this.isLoading = false;
-        }
-    });
-  }
-  uploadAssignDevicesToAgentRetailer(){
-    if (!this.selectedFile) return;
-
-    this.isLoading = true;
-    const formData = new FormData();
-    formData.append('file', this.selectedFile);
-    formData.append('idApp', this.accountService.getAppId()?.toString() as string);
-    formData.append('agentId', this.selectedAgent?.id);
-    formData.append('retailerId', this.selectedRetailer?.id);
-    this.assignService.uploadAssignDevicesToAgentRetailer(formData).subscribe(
-      {
-        next: (res : SingleResponseDto<any>) => {
-          if (!res.success) {
-            this.snackbarService.showMessage("error",res.message, );
-            return;
-          }
-          this.result= res.data?.result;
-          this.snackbarService.showMessage("success",res.message, );
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.snackbarService.showMessage("error","unable to upload data.", );
-          this.isLoading = false;
-        }
-    });
-  }
+  
 
 }

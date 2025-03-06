@@ -3,14 +3,14 @@ import {
   Entity,
   Index,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
-import { Tbltelco } from "./Tbltelco";
+
 import { Tblsimdetails } from "./Tblsimdetails";
-import { Tblcountrymgmt } from "./Tblcountrymgmt";
 import { IsString, Length, } from "class-validator";
 import { Tblvehicle } from "./Tblvehicle";
 import { Tbllicencemanager } from "./Tbllicencemanager";
@@ -18,7 +18,7 @@ import { Tbldeviceagentretailer } from "./Tbldeviceagentretailer";
 import { Tblappinfo } from "./Tblappinfo";
 import { Tbluserinformation } from "./Tbluserinformation";
 import { Tblalarm } from "./Tblalarm";
-import { TblGpsData2 } from "./Tblgpsdata2";
+
 
 @Index("DeviceId", ["deviceId"], {})
 @Entity("tblgpsdevice")
@@ -26,7 +26,7 @@ export class Tblgpsdevice {
   @PrimaryGeneratedColumn({ type: "int", name: "id" })
   id?: number;
 
-  @Column("varchar", { name: "DeviceId" })
+  @Column("varchar", { name: "deviceId" })
   deviceId?: string;
 
   @Column("varchar", { name: "IMEI", length: 100 })
@@ -87,21 +87,28 @@ export class Tblgpsdevice {
   @Column("varchar", { name: "Remark", nullable: true, length: 200 })
   remark?: string | null;
 
-  
+  @Column("varchar", { name: "country", nullable: true, length: 100 })
+  country?: string | null;
 
-  @ManyToOne(() => Tblcountrymgmt, (tblcountrymgmt) => tblcountrymgmt.gpsDevices)
-  @JoinColumn([{ name: "countryId", referencedColumnName: "id"}])
-  country?: Tblcountrymgmt;
+  @Column("varchar", { name: "StateProvince", nullable: true, length: 100 })
+  stateProvince?: string | null;
+
+  @Column("varchar", { name: "City", nullable: true, length: 100 })
+  city?: string | null;
+
 
   @Column("int", { name: "idSim", nullable: true })
   idSim?: number | null;
 
-  @OneToOne(() => Tblsimdetails, (tblsimdetails) => tblsimdetails.tblgpsdevice)
+  @ManyToOne(() => Tblsimdetails, (tblsimdetails) => tblsimdetails.gpsdevice)
   @JoinColumn([{ name: "idSim", referencedColumnName: "id"}])
   simDetail?: Tblsimdetails;
 
-  @OneToOne(() => Tblvehicle, (tblvehicle) => tblvehicle.device)
+
+  @OneToOne(() => Tblvehicle, (vehicle) => vehicle.device)
+  @JoinColumn({ name: 'deviceId', referencedColumnName: 'deviceId' }) 
   vehicle?: Tblvehicle;
+
 
   @OneToMany(() => Tbllicencemanager, (licenceManager) => licenceManager.gpsDevice)
   @JoinColumn([{ name: "deviceId", referencedColumnName: "deviceId"}])

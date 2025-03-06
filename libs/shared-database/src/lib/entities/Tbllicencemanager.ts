@@ -70,6 +70,19 @@ export class Tbllicencemanager {
     return "undefined";
   }
 
+  @Expose()
+  get statusColor(): string {
+    const today = new Date();
+    if(this.expiryDate){
+      const timeDiff = this.expiryDate?.getTime() - today.getTime();
+      const days= Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+      if(days <= 0) return 'grid-icon-delete';
+      if(days >= 0 && days <=30) return 'gray-icon';
+      if(days >= 30) return 'grid-icon-edit';
+    }
+    return "";
+  }
+
 
 
 }

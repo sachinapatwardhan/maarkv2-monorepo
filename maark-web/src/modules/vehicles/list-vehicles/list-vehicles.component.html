@@ -14,19 +14,17 @@
       <div headeractions *ngIf="!this.isSmallScreen">
         <div>
           <button mat-icon-button *ngIf="addFlag===true" (click)="onAddVehicleClick()">
-            <mat-icon class="image-icon"  >add</mat-icon>
+            <mat-icon class="image-icon">add</mat-icon>
           </button>
           <button mat-icon-button *ngIf="hasPermission('VEHICLES.DOWNLOAD-VEHICLES')" (click)="downloadExcel()" matTooltip="download Excel data" >
             <mat-icon class="image-icon"  >file_download</mat-icon>
           </button>
-          <!-- (click)="downloadExcelTemplate()" -->
-          <button mat-icon-button matTooltip="download template" >
+          <!-- <button mat-icon-button matTooltip="download template" (click)="downloadExcelTemplate()" >
             <mat-icon class="image-icon" >download_for_offline</mat-icon>
-          </button>
-          <!-- (click)="openImportDialog()" -->
-          <button mat-icon-button  matTooltip="upload Excel data from the template">
+          </button>-->
+          <!-- <button mat-icon-button  matTooltip="upload Excel data from the template" (click)="openImportDialog()">
             <mat-icon class="image-icon"  >file_upload</mat-icon>
-          </button>
+          </button> -->
           <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
             <mat-icon>display_settings</mat-icon>
           </button>
@@ -39,22 +37,22 @@
               <mat-icon>grid_view</mat-icon>
               <span>Card View</span>
             </button>
-            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
+            <!-- <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)">
               <mat-icon>travel_explore</mat-icon>
               <span>Browse</span>
-            </button>
+            </button> -->
           </mat-menu>
         </div>
       </div>
       <div menuactions *ngIf="this.isSmallScreen">
-        <button mat-menu-item *ngIf="addFlag===true">
-          <mat-icon class="image-icon">add</mat-icon>
+        <button mat-menu-item *ngIf="addFlag===true" (click)="onAddVehicleClick()">
+          <mat-icon class="image-icon">add</mat-icon>Add new
         </button>
         <button mat-menu-item *ngIf="hasPermission('VEHICLES.DOWNLOAD-VEHICLES')" (click)="downloadExcel()">
             <mat-icon class="image-icon" matTooltip="download Excel data" >file_download</mat-icon>
             Download
         </button>
-        <button mat-menu-item > 
+        <!-- <button mat-menu-item > 
           <mat-icon class="image-icon" matTooltip="download template" >fact_check</mat-icon>
           Download template
         </button>
@@ -62,7 +60,7 @@
           <mat-icon class="image-icon" matTooltip="upload Excel data " >file_upload</mat-icon>
           Upload
         </button>
-        <mat-divider></mat-divider>   
+        <mat-divider></mat-divider>    -->
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">
@@ -121,7 +119,7 @@
       <mat-header-cell *matHeaderCellDef class="fixed-column" style="width: 30px !important;">#</mat-header-cell>
       <mat-cell *matCellDef="let element; let i = index" data-label="#" class="fixed-column">
         <span *ngIf="element.isOnline===0" class="material-icons grid-icon-delete">location_off</span> 
-            <span *ngIf="element.isOnline===1" class="material-icons grid-icon-edit">location_on</span> 
+        <span *ngIf="element.isOnline===1" class="material-icons grid-icon-edit">location_on</span> 
             <span>{{ ((pageNo-1) * +pageSize) + i + 1 }}</span>
       </mat-cell>
     </ng-container>

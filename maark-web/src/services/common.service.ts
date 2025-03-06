@@ -15,7 +15,26 @@ export class CommonService {
       { id:7, name: "TELKOMSEL"},{ id:8 , name: "VODAFONE"},  { id:9 , name: "XPAX"},
     ];
   }
-  
+  getDeviceCompanies() : SelectItemDto[] {
+    return [ { id:1, name: "Maark"}, { id:2, name: "ITCD"}, { id:3, name: "Beiduo"},]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  getDeviceTypes() : SelectItemDto[] {
+    return [
+      { id:1, name: "TK510"},{ id:2, name: "TK208"},{ id:3, name: "TK228"},{ id:4, name: "GT08"},{ id:5, name: "MT05"},{ id:6, name: "Concox"},
+      { id:7, name: "Beiduo"},{ id:8 , name: "ITCD"} ]
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  getDeviceStatuses(): SelectItemDto[] {
+    return [
+      { id:1, name: "(unassigned)"},{ id:2, name: "Warranty"},{ id:3, name: "Spoil"},{ id:4, name: "Terminate"}]
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  getSimStatuses(): SelectItemDto[] {
+    return [
+      { id:1, name: "Unassigned"},{ id:2, name: "Warranty"},{ id:3, name: "Spoil"},{ id:4, name: "Terminate"}]
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
   generateRandomPassword(length: number = 6): string {
     const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let password = '';
@@ -25,7 +44,6 @@ export class CommonService {
     }
     return password;
   }
-
   getCountries() {
     const rawCountries =Country.getAllCountries();
     const countries = rawCountries.map((country) => ({
@@ -36,7 +54,6 @@ export class CommonService {
     }));
     return countries;
   }
-
   getCountryFlagByName(countryName?:string){
     const countries = Country.getAllCountries();
     const country = countries.find((c) => c.name.toLowerCase() === countryName?.toLowerCase());
@@ -46,11 +63,9 @@ export class CommonService {
     return '';
       
   }
-
   getCountryFlag(countryCode?:string){
     return `https://flagcdn.com/w40/${countryCode?.toLowerCase()}.png`
   }
-  
   getCountryStates(isoCode: string | undefined) {
     const rawStates =State.getStatesOfCountry(isoCode);
     const states = rawStates.map((state) => ({
@@ -58,14 +73,11 @@ export class CommonService {
     }));
     return states;
   }
-
-
   concatJsonStrings(...values: (string | null | undefined)[]): string {
     return values
       .filter(value => value !== null && value !== undefined && value.trim() !== "") // Remove null, undefined, and empty strings
       .join(","); // Join with a comma and space
   }
-
   combineAndOr(andCombine?:boolean){
     return andCombine?'and':'or';
   }

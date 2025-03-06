@@ -27,7 +27,7 @@ export class DistributorsService extends GenericQueryService<Tbluserinformation>
   async getData(){
     return await { message: 'Hello from Distributors API' };
   }
-  async getOne(dto:GetByIdDto): Promise<Tblvehicle> {
+  async getOne(dto:GetByIdDto): Promise<any> {
     try {
       return await this.distributorsRepository.createQueryBuilder(this.alias)
       .where(`${this.alias}.id= :distributorId`, { distributorId: dto.id })

@@ -112,7 +112,6 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
         if (!res.success) {
           return this.snackbarService.showMessage(res.message, "Error");
         }
-        console.log('appdatasource',res.data?.result);
         return this.appsDatasource = res.data?.result ?? [];
       }, 
       error: (err) => {
@@ -191,9 +190,7 @@ export class AddEditViewVehicleComponent  extends BaseEntityComponent implements
     console.log('mode: ', this.mode);
     
   }
-  onAppChange(event: any): void {
-    
-  }
+  
   async loadGeneralInfo(){
     if(!this.id){
       return;

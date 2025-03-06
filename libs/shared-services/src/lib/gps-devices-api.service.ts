@@ -38,7 +38,7 @@ export class GPSDevicesApiService {
     if (dto?.sortJson) {
       params = params.append('sort', dto?.sortJson);
     }
-    return this.http.get<MultiResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getAll`, {params});  
+    return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getAll`, {params});  
   }
   getAllWithAgentRetailerDistributor(dto?: QueryRequestDto): Observable<MultiResponseDto<any>> {
     let params = new HttpParams();
@@ -85,17 +85,17 @@ export class GPSDevicesApiService {
   getDeviceStatuses(): Observable<MultiResponseDto<any>> {
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/statuses`);  
   }
-  createDevice(data: AddEditDeviceDto){
-    const { id, ...device } = data;
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create`,device);  
+  createDevice(dto: AddEditDeviceDto){
+    // const { id, ...device } = data;
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create`,dto);  
   }
-  updateDevice(data: AddEditDeviceDto){
-    const { id, ...device } = data;
-    let params = new HttpParams();
-    if(id){
-      params = params.append('id', +id);
-    }
-    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update`,device,{params},);  
+  updateDevice(dto: AddEditDeviceDto){
+    // const { id, ...device } = data;
+    // let params = new HttpParams();
+    // if(id){
+    //   params = params.append('id', +id);
+    // }
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update`,dto);  
   }
   downloadExcel(dto?: QueryRequestDto) {
     let params = new HttpParams();

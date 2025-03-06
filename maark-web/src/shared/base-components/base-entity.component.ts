@@ -14,7 +14,7 @@ export abstract class BaseEntityComponent {
   mode: ACTION_MODE =ACTION_MODE.NONE;
   id!:number;
   currentRole?:string|null =null;
-
+  selectedAppID?:number|null =null;;
 
 
   constructor(
@@ -35,6 +35,7 @@ export abstract class BaseEntityComponent {
       this.id = params['id'] as number;
       console.log('Route Parameter [id]: ', this.id);
     });
+    this.selectedAppID= this.accountService.getAppId();
   }
   hasPermission(code:string):boolean{
     return this.accountService.hasPermission(code);

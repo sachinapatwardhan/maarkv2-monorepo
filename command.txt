@@ -1,3 +1,11 @@
+
+npx nx run-many --target=serve  --projects=web-api    --configuration=development
+npx nx run-many --target=serve  --projects=maark-web  --configuration=development
+
+
+
+
+
 npx nx generate @nestjs/schematics:controller --name=users --sourceRoot=web-api/src/controllers
 npx nx generate @nestjs/schematics:service --name=users --sourceRoot=web-api/src/services
 npx nx generate @nx/js:library --directory=shared --bundler=esbuild --linter=eslint --no-interactive
@@ -11,15 +19,8 @@ npx nx generate @nx/js:library --directory=shared-auth --bundler=esbuild --impor
 
 
 npx nx generate @schematics/angular:application --name=maark-web --style=scss --standalone=false --no-interactive --dry-run 
-
-
 npx nx generate @angular/material:dashboard --name=dashboard --project=web-app --flat=true --path=web-app/src/app/components/dashboard --skipImport=true --no-interactive
-
 npx nx generate @schematics/angular:module --name=users --project=web-app --path=web-app/src/app/modules/users --routing=true --no-interactive
-
 npx nx generate @schematics/angular:library --name=shared-environment --standalone=false --no-interactive 
-
 npx nx generate @schematics/angular:component --name=user --project=web-app --module=users --path=web-app/src/app/modules/users --standalone=false --no-interactive
 npx nx generate @schematics/angular:component --name=user --project=web-app --module=users --path=web-app/src/app/modules/users --standalone=false --no-interactive
-
-

@@ -3,6 +3,7 @@ import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tbllicencemanager } from "./Tbllicencemanager";
 import { Tbluserinformation } from "./Tbluserinformation";
 import { Tblvehicle } from "./Tblvehicle";
+import { Tblsimdetails } from "./Tblsimdetails";
 
 @Entity("tblappinfo", { schema: "maarkdb" })
 export class Tblappinfo {
@@ -11,7 +12,6 @@ export class Tblappinfo {
 
   @Column("varchar", { name: "AppName", nullable: true, length: 45 })
   appName?: string | null;
-
 
   @Column("varchar", { name: "BundleId", nullable: true, length: 100 })
   bundleId?: string | null;
@@ -73,6 +73,10 @@ export class Tblappinfo {
 
   @OneToMany(() => Tblvehicle, (tblvehicle) => tblvehicle.app)
   vehicles?: Tblvehicle[];
+
+  @OneToMany(() => Tblsimdetails, (Tblsimdetails) => Tblsimdetails.app)
+  sims?: Tblsimdetails[];
+
 
 
 }

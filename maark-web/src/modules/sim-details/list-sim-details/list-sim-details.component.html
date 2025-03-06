@@ -1,10 +1,8 @@
-<div *ngIf="showContent===false" class="unauthorized">
-  <mat-card> 
-    <mat-card-content>
-      <mat-card-title>Unauthorized access</mat-card-title>
-    </mat-card-content>
-  </mat-card>
+<div *ngIf="isLoading" class="overlay" >
+  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
+  <p *ngIf="isLoading"></p> 
 </div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
 <div *ngIf="showContent===true" >
   <mat-card class="container-parent">
     <app-custom-header >
@@ -13,10 +11,10 @@
       </div>
       <div headeractions *ngIf="!this.isSmallScreen">
         <div>
-          <button mat-icon-button *ngIf="addFlag===true">
-            <mat-icon class="image-icon" matTooltip="export to Excel" >file_download</mat-icon>
-          </button>&nbsp;
-          <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode">
+          <button mat-icon-button *ngIf="hasPermission('SIM.CREATE')">
+            <mat-icon (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
             <mat-icon>display_settings</mat-icon>
           </button>
           <mat-menu #menuDisplayMode="matMenu">
@@ -32,9 +30,8 @@
         </div>
       </div>
       <div menuactions *ngIf="this.isSmallScreen">
-        <button mat-menu-item *ngIf="addFlag===true">
-            <mat-icon class="image-icon" matTooltip="export to Excel" >file_download</mat-icon>
-            <span>Download Excel</span>
+        <button mat-menu-item *ngIf="hasPermission('SIM.CREATE')">
+          <mat-icon (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>Add Customer
         </button>
         <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
           <mat-icon>view_list</mat-icon>
@@ -46,17 +43,7 @@
         </button>
         <mat-divider></mat-divider>  
       </div>
-      <!-- <div headeractions>
-        <div>
-          <button mat-mini-fab *ngIf="!isSmallScreen">
-            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)" matTooltip="List View">view_list</mat-icon>
-            <mat-icon class="image-icon" (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)" matTooltip="Card View">grid_view</mat-icon>
-          </button>&nbsp;
-          <button mat-mini-fab *ngIf="addFlag===true">
-            <mat-icon class="image-icon"  (click)="onActionClick(ACTION_MODE.ADD)">add</mat-icon>
-          </button>&nbsp;
-        </div>
-      </div> -->
+      
     </app-custom-header>
     <mat-card-content class="container-child">
       <mat-card-content>
@@ -64,7 +51,17 @@
           <mat-expansion-panel #panelSearch>
             <mat-expansion-panel-header>
               <mat-panel-title class="header-container"> 
-                <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+                <div style="display: flex; align-items: center;">
+                  <mat-icon class="icon-section ">filter_alt</mat-icon>
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
+                      {{ chip }}
+                      <button matChipRemove>
+                        <mat-icon>cancel</mat-icon>
+                      </button>
+                    </mat-chip>
+                  </mat-chip-set>
+                </div> 
                 <span color="accent"><b>{{dataSourceFilteredLength}}</b> SIM Details found.</span>
               </mat-panel-title>
             </mat-expansion-panel-header>
@@ -87,16 +84,6 @@
         aria-label="Select page">
     </mat-paginator>
   </mat-card>
-
-  <!-- <mat-sidenav-container class="sidenav-container">
-    <mat-sidenav #drawer mode="over" position="end" [(opened)]="isDrawerOpen" style="max-width: 450px !important;">
-      <app-add-edit-view-device></app-add-edit-view-device>
-    </mat-sidenav>
-    <mat-sidenav-content>
-      
-    </mat-sidenav-content>
-  </mat-sidenav-container> -->
- 
 </div>
 
 
@@ -107,52 +94,61 @@
 <ng-template #tableViewTemplate>
   <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
     <ng-container matColumnDef="id">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header">#</mat-header-cell>
-      <mat-cell *matCellDef="let element; let i = index" data-label="#">
-        <mat-icon [class]="element.status" [matTooltip]="getStatusTooltip(element)" matTooltipPosition="above" matTooltipShowDelay="500" style="cursor: pointer;">sim_card_alert</mat-icon>
-        &nbsp;{{ (pageNo * +pageSize) + i + 1 }}
+      <mat-header-cell *matHeaderCellDef class="id-column">#</mat-header-cell>
+      <mat-cell *matCellDef="let element; let i = index" data-label="#" class="id-column">
+        {{ ( (pageNo-1) * +pageSize) + i + 1 }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="serialNum">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Serial No.</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Serial No.</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="serialNum">
-        {{element?.serialNum}}
+        <div class="row">
+          <span class="w-100">{{element?.serialNum}}</span>
+          <span class="w-100">{{element?.app?.name}}</span> 
+        </div>
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="phoneNum">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Phone No.</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="phoneNum" >
-        {{element?.phoneNum}}</mat-cell>
+    <ng-container matColumnDef="simInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >SIM info.</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="simInfo">
+        <div class="row w-100">
+          <div class="col-md-12 flex-center">
+            <mat-icon [class]="element.statusColor">sim_card_alert</mat-icon>&nbsp;{{element?.phoneNum}}
+          </div>
+          <div class="col-md-12 ">
+            {{element?.telCo?.name}}
+          </div>
+        </div>
+      </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="telCompany.name">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Tel. Company</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="telCompany.name"
-        >{{element?.telCompany?.name}}</mat-cell>
+    <ng-container matColumnDef="device">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Device</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="device">
+        <div class="row">
+          <span class="w-100" *ngIf="element?.device?.name">imei:{{element?.device?.name}}</span> 
+          <span class="w-100" *ngIf="element?.device?.key">id:{{element?.device?.key}}</span> 
+          <span class="w-100" *ngIf="element?.device?.tag">{{element?.device?.tag}}</span> 
+        </div>
+      </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="simDetail.serialNum">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >SIM Serial No.</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="simDetail.serialNum"
-        >{{element?.simDetail?.serialNum}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="simDetail.phoneNum">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Phone No.</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="simDetail.phoneNum"
-        >{{element?.simDetail?.phoneNum}}</mat-cell>
-    </ng-container>
-    <ng-container matColumnDef="telCo.name">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Tel. Company</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="telCo.name" >
-        {{element?.telCo?.name}}</mat-cell>
+    <ng-container matColumnDef="vehicle">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Vehicle</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="vehicle" >
+        <div class="row">
+          <span class="w-100" [class]="element.vehicle?.css">{{element?.vehicle?.name}}</span>   
+          <span class="w-100" >{{element?.vehicle?.key}}</span>   
+        </div>
+      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="createdDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Created Date</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="createdDate" >
+      <mat-header-cell *matHeaderCellDef class="date-column" >Created Date</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="createdDate" class="date-column">
         {{ element?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="startDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Start Date</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="startDate" >
+      <mat-header-cell *matHeaderCellDef class="date-column" >Start Date</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="startDate" class="date-column">
         {{ element?.startDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
@@ -163,14 +159,14 @@
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="spoilDate">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Spoil Date</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="spoilDate" >
+      <mat-header-cell *matHeaderCellDef class="date-column" >Spoil Date</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="spoilDate" class="date-column">
         {{ element?.spoilDate | date: 'dd-MM-yyyy hh:mm:ss a' }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header">Action</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Action">
+      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
         {{element.action}}
         <mat-icon  matTooltip="Edit" color="primary" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
         <mat-icon  matTooltip="View" color="primary" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">preview</mat-icon>
@@ -188,21 +184,53 @@
   <div class="row">
     <div class="col-lg-3 col-md-4 col-sm-12" *ngFor="let element of entities">
       <mat-card appearance="outlined">
-        <mat-card-header color="primary">
+        <mat-card color="primary">
           <mat-card-title-group>
             <div>
               <mat-card-title>{{element?.serialNum}}</mat-card-title>
-              <mat-card-subtitle>{{element.phoneNum}}</mat-card-subtitle>
             </div>
             <span class="example-spacer"></span>
             <div>
-              <mat-icon mat-mini-fab  matTooltip="Edit SIM Details" *ngIf="editFlag===true" (click)="onActionClick(ACTION_MODE.EDIT,element.id)">edit</mat-icon>
-              <mat-icon mat-mini-fab  matTooltip="View SIM Details" *ngIf="viewFlag===true" (click)="onActionClick(ACTION_MODE.VIEW,element.id)">visibility</mat-icon>
-              <mat-icon mat-mini-fab color="warn" matTooltip="Delete SIM Details" *ngIf="deleteFlag===true" (click)="onActionClick(ACTION_MODE.DELETE)">delete</mat-icon>
+              BTN
             </div>
           </mat-card-title-group>
-        </mat-card-header>
+        </mat-card>
+        <mat-divider></mat-divider>
         <mat-card-content>
+          <div class="row">
+            <div class="col-md-12">phone:&nbsp;{{element?.phoneNum}}</div>
+            <div class="col-md-12 flex-center">
+              <mat-icon>sim_card_alert</mat-icon>
+              <span>{{element?.telCo?.name}}</span> 
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-content class="mt-2" *ngIf="element?.device?.name">
+          <div class="row">
+            <span class="w-100" style="font-size: larger;">Device:</span>
+            <mat-divider></mat-divider>
+            <span class="w-100">imei:{{element?.device.name}}</span> 
+            <span class="w-100">id:{{element?.device.key}}</span> 
+            <span class="w-100">{{element?.device.tag}}</span> 
+          </div>
+        </mat-card-content>
+        <mat-card-content class="mt-2" *ngIf="element?.vehicle?.name">
+          <div class="row">
+            <span class="w-100" style="font-size: larger;">Vehicle:</span>
+            <mat-divider></mat-divider>
+            <span class="w-100" [class]="element.vehicle?.css">{{element?.vehicle?.name}}</span>   
+            <span class="w-100" >{{element?.vehicle?.key}}</span>   
+          </div>
+        </mat-card-content>
+        <mat-card-content class="mt-2" >
+          <mat-card appearence="outlined">
+            <div class="row">
+              <span class="w-100" *ngIf="element?.createdDate">created:&nbsp;{{ element?.createdDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
+              <span class="w-100" *ngIf="element?.startDate">started:&nbsp;{{ element?.startDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
+              <span class="w-100" *ngIf="element?.spoilDate">spoiled:&nbsp;{{ element?.spoilDate | date: 'dd-MM-yyyy hh:mm:ss a' }}</span>
+              <span class="w-100" *ngIf="element?.status">{{ element?.status}}</span>
+            </div>
+          </mat-card>
         </mat-card-content>
       </mat-card>
     </div>

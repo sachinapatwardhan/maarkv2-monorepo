@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { catchError, Observable, of, throwError } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, DeviceInfoDto,  GetByIdDto, LicenceInfoDto,  } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto,   GetByIdDto, LicenceInfoDto,  } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 
 @Injectable({
@@ -19,7 +19,7 @@ export class BillingsApiService {
       if (dto?.id) {
         params = params.append('id', dto?.id);
       }
-      return this.http.get<SingleResponseDto<DeviceInfoDto>>(`${this.apiUrl}/getOne`,{params});  
+      return this.http.get<SingleResponseDto<LicenceInfoDto>>(`${this.apiUrl}/getOne`,{params});  
     } catch (error) {
       console.log(error);
       return of( {

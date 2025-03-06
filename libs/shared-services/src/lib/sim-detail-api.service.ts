@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams  } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto, GetByIdDto, } from '@bugz-mono/shared-dtos';
+import { QueryRequestDto, MultiResponseDto, SingleResponseDto, GetByIdDto, AddEditSimInfoDto, } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments'
 import { Tblsimdetails } from '@bugz-mono/shared-database';
 
@@ -50,10 +50,18 @@ export class SimDetailsApiService {
     return this.http.get<MultiResponseDto<any>>(`${this.apiUrl}/getList`, {params});  
   }
     
-  updateSimDetail(id:number, simDetail: Partial<Tblsimdetails>){
-    let params = new HttpParams();
-    params = params.append('id', id);
-    return this.http.put<SingleResponseDto<any>>(`${this.apiUrl}/update`,{simDetail},{params});  
+  // updateSimDetail(id:number, simDetail: Partial<Tblsimdetails>){
+  //   let params = new HttpParams();
+  //   params = params.append('id', id);
+  //   return this.http.put<SingleResponseDto<any>>(`${this.apiUrl}/update`,{simDetail},{params});  
+  // }
+  createSimDetail(dto: AddEditSimInfoDto){
+      const { id, ...sim } = dto;
+      return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/create`,sim);  
+  }
+
+  updateSimDetail(dto: AddEditSimInfoDto){
+    return this.http.post<SingleResponseDto<any>>(`${this.apiUrl}/update`,dto);  
   }
 
 }

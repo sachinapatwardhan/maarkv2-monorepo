@@ -220,7 +220,6 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   isPlatformDisabled(){
     return (this.mode!== ACTION_MODE.ADD) ? true:false; 
   }
-
   loadGeneralInfo(){
     this.usersService.getGeneralInfo(this.id).subscribe({
       next: (res) => {
@@ -310,13 +309,11 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
     this.selectedRoles= this.generalInfoDatasource?.roles;
     console.log('selected roles: ',this.selectedRoles);
   }
-
   goToNextTab(tabGroup: MatTabGroup): void {
     if (tabGroup.selectedIndex !== null && tabGroup.selectedIndex < tabGroup._tabs.length - 1) {
       tabGroup.selectedIndex++;
     }
   }
- 
   onCountryChange(event: any): void {
     this.selectedCountry = this.countriesDatasource?.find(
       country => country.name === event.value
@@ -337,11 +334,9 @@ export class AddEditViewUserComponent  extends BaseEntityComponent implements On
   onPlatformChange(event: any): void {
     this.selectedPlatform = event.value;
   }
-  
   getCountryFlag(isoCode?:string){
     return this.commonService.getCountryFlag(isoCode);
   }
-
   async onFileSelected(event: Event) {
     const fileInput = event.target as HTMLInputElement;
     if (fileInput.files && fileInput.files[0]) {

@@ -52,9 +52,9 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     this.addFlag= this.hasPermission('TRACKERS.CREATE');
     this.editFlag= this.hasPermission('TRACKERS.UPDATE');
     this.deleteFlag= this.hasPermission('TRACKERS.DELETE');
-    this.displayedColumns=['id','deviceInfo','simDetail.serialNum','country.country','licence','created','action'];
-    this.loadData();
     
+    this.displayedColumns=['id','deviceInfo','simInfo','vehicleInfo','licence','contacts','created','action'];
+    this.loadData();
   }
   protected override onBreakpointChange(): void {
     if (this.isSmallScreen) {
@@ -63,15 +63,32 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
     else
     {
       this.setDisplayMode(DISPLAY_MODE.LIST_VIEW);
-      this.loadData();
+      
     }
   }
   onRowDoubleClick(id: number): void {
     this.onActionClick(ACTION_MODE.EDIT,id)
   }
-  getStatusTooltip(element: any): string {
-    return `Status:${element.status}        Remarks:${element.remark}`;
-    
+
+  getStatusTooltip(element?: any): string {
+    let str='';
+    if(element && element.status){
+      str+=`Vehicle Status:${element.status} `;
+    }
+    if(element && element.remark){
+      str+=`Remark:${element.remark}`;
+    }
+    return str;
+  }
+  getVehicleTypeIcon(type:string): string{
+    return this.commonService.getVehicleTypeIcon(type);
+  }
+  getIsOnlineIcon(type:any): string{
+    switch(type){
+      case 0: return 'cancel'; break;
+      case 1: return 'check_circle'; break;
+    }
+    return 'error';
   }
   async onFilterChangeTriggered(updateFilter:SearchDeviceModel){
     if(updateFilter.close){
@@ -236,7 +253,7 @@ export class ListDevicesComponent extends BaseEntityListComponent<any> implement
       this.router.navigate([`../${mode}`], { relativeTo: this.route }); 
       break;
       case ACTION_MODE.EDIT: 
-      this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); 
+      this.router.navigate(['pages/devices/edit'], { queryParams: { id : id} });
       break;
       case ACTION_MODE.VIEW: this.router.navigate([`../${mode}`, id], { relativeTo: this.route }); break;
       case ACTION_MODE.DELETE: break;

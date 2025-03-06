@@ -73,8 +73,6 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
       this.logger.error("getOne=>",error);
     }
   }
- 
-
   async getAll(filtersJson?: string,paginationJson?: string): Promise<{result:any[], total:number}> {
     try {
       const queryBuilder = await this.vehicleRepository.createQueryBuilder(this.alias)
@@ -296,8 +294,6 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
     //   await queryRunner.release();
     // }  
   }
-
-
   async getVehicleDetails(id:number): Promise<VehicleDetailInfoDto> {
     try {
       const entity= await this.vehicleRepository.createQueryBuilder(this.alias)
@@ -347,7 +343,7 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
           return { success:false, message: 'error updating vehicle details'  };  
         }
         const auditLog:TblAuditLog={
-          createdby: updator.email,
+          createdby: updator.username,
           createddate : new Date(),
           type:'Update Vehicle Details',
           message: `vehicle id: ${vehicle.id} device: ${vehicle.deviceId} `
@@ -398,7 +394,7 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
         if(!updatedLicence){
           return { success:false, message: 'error updating licence expiry date'  };  
         }
-        const auditLog:TblAuditLog={ createdby: updator.email, createddate : new Date(),
+        const auditLog:TblAuditLog={ createdby: updator.username, createddate : new Date(),
           type:'Update Vehicle Renewal Date',
           message: `vehicle id: ${vehicle.id} device: ${vehicle.deviceId} to ${dto.renewaldateNew}`
         };
@@ -416,8 +412,6 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
         if (ownTransaction) await runner.release();
       }  
   }
-
-
   async deleteVehicle(deletedByID:number,deletedVehicleID:number, queryRunner?: QueryRunner):Promise<any> {
       const runner = queryRunner || this.dataSource.createQueryRunner();
       let ownTransaction = false;
@@ -442,7 +436,7 @@ export class VehiclesService extends GenericQueryService<Tblvehicle>{
           return { success:false, message: 'error deleteing vehicle'  };  
         }
         const auditLog:TblAuditLog={
-          createdby: userDeleting.email,
+          createdby: userDeleting.username,
           createddate : new Date(),
           type:'Delete Vehicle',
           message: `Delete vehicle id: ${vehicleToDelete.id} device: ${vehicleToDelete.deviceId} `

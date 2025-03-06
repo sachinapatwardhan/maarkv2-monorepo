@@ -34,11 +34,30 @@ UPDATE tblgpsdevice g JOIN tblappinfo a ON g.AppName = a.AppName SET g.idApp = a
 ALTER TABLE `maarkdb`.`tblvehicle` ADD COLUMN `idApp` INT NULL AFTER `Average`;
 UPDATE `maarkdb`.`tblvehicle` v JOIN `maarkdb`.`tbluserinformation` u ON v.iduser = u.id SET v.idApp = u.idApp;
 
+UPDATE `maarkdb`.`tblgpsdevice` G JOIN `maarkdb`.`tblsimdetails` S ON G.idSim = S.id SET G.TelCoID = S.idTelCo
+where G.TelCoID is null;
+
 -- REFER TO TELCOID IN SIMEDETAILS, NOT THE ONE IN tblgpsdevice
 
 ALTER TABLE `maarkdb`.`tbluserinformation` 
 ADD COLUMN `StateProvince` VARCHAR(100) NULL DEFAULT NULL AFTER `refreshToken`,
 ADD COLUMN `City` VARCHAR(100) NULL DEFAULT NULL AFTER `StateProvince`;
+
+ALTER TABLE `maarkdb`.`tblgpsdevice` 
+ADD COLUMN `Country` VARCHAR(100) NULL DEFAULT NULL AFTER `idApp`,
+ADD COLUMN `StateProvince` VARCHAR(100) NULL DEFAULT NULL AFTER `Country`,
+ADD COLUMN `City` VARCHAR(100) NULL DEFAULT NULL AFTER `StateProvince`;
+
+UPDATE `maarkdb`.`tblgpsdevice` G JOIN `maarkdb`.`tblcountrymgmt` S ON G.COUNTRYID = S.id SET G.COUNTRY = S.COUNTRY;
+
+ALTER TABLE `maarkdb`.`tblsimdetails` 
+ADD COLUMN `CreatedBy` VARCHAR(50) NULL DEFAULT NULL AFTER `SimAccount`,
+ADD COLUMN `ModifiedDate` DATETIME NULL DEFAULT NULL AFTER `CreatedBy`,
+ADD COLUMN `ModifiedBy` VARCHAR(50) NULL DEFAULT NULL AFTER `ModifiedDate`;
+
+
+
+
 
 
 

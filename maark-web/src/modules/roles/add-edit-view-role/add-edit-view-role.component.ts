@@ -129,10 +129,6 @@ export class AddEditViewRoleComponent  extends BaseEntityComponent implements On
       !this.selectedPermissions?.some(selected => selected.name === permission.name)
     );
     return this.filteredPermissions;
-    // return permissions.filter(permission => 
-    //   permission.name === searchName && 
-    //   !selectedPermissions.some(selected => selected.name === permission.name)
-    // );
   }
   async refreshPermissions(){
     this.distinctTags = Array.from(

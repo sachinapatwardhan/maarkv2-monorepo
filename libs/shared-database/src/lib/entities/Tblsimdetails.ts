@@ -1,7 +1,8 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tbltelco } from "./Tbltelco";
 import { Expose } from "class-transformer";
+import { Tblappinfo } from "./Tblappinfo";
 
 
 @Index("SerialNum_UNIQUE", ["serialNum"], { unique: true })
@@ -19,6 +20,14 @@ export class Tblsimdetails {
 
   @Column("datetime", { name: "CreatedDate", nullable: true })
   createdDate?: Date | null;
+  @Column("varchar", { name: "CreatedBy", nullable: true})
+  createdBy?: string | null;
+
+  @Column("datetime", { name: "ModifiedDate", nullable: true })
+  modifiedDate?: Date | null;
+
+  @Column("varchar", { name: "ModifiedBy", nullable: true })
+  modifiedBy?: string | null;
  
   @Column("int", { name: "idTelCo", nullable: true })
   idTelCo?: number | null;
@@ -29,6 +38,10 @@ export class Tblsimdetails {
 
   @Column("int", { name: "idApp", nullable: true })
   idApp?: number | null;
+
+  @ManyToOne(() => Tblappinfo, (appInfo) => appInfo.sims)
+  @JoinColumn([{ name: "idApp", referencedColumnName: "id"}])
+  app?: Tblappinfo;
 
   @Column("datetime", { name: "SpoilDate", nullable: true })
   spoilDate?: Date | null;
@@ -43,18 +56,19 @@ export class Tblsimdetails {
   simAccount?: string | null;
 
   @OneToOne(() => Tblgpsdevice, (tblgpsdevice) => tblgpsdevice.simDetail)
-  tblgpsdevice?: Tblgpsdevice;
-
+  gpsdevice?: Tblgpsdevice;
 
 
   @Expose()
   get statusColor(): string {
-    if (this.status === 'Terminate' || this.status === 'Spoil') {
-      return 'grid-icon-delete';
-    } else if (!this.status) {  // Checks for null, undefined, or empty string
-        return 'grid-icon-edit';
-    } else {
-        return 'gray-icon'; // Any other status
+    switch(this.status){
+      case 'Terminate' :
+      case 'Spoil' :
+        return 'grid-icon-delete'; break;
+      case 'Unassigned':
+        return 'unassigned-color'; break;
+      default: 
+        return 'gray-icon';
     }
   }
   

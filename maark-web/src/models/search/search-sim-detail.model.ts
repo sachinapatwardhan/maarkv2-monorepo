@@ -1,16 +1,21 @@
 
 export class SearchSimDetailModel { 
+    app?=[];  
+    andApp?=true;
+    appNames?:string;
+    
     serialNum?: string = ''; 
-    andSerialNum? = false; 
+    andSerialNum? = true; 
 
     phoneNum?: string=''; 
-    andPhoneNum? = false; 
+    andPhoneNum? = true; 
 
     simStatus?:string='';
-    andSimStatus?:boolean;
+    andSimStatus?=true;
 
-    telCompany?:string='';
-    andTelCompany?=false;
+    telCompany?=[];  
+    andTelCompany?=true;
+    telCompanyNames?:string;
     
     close?: boolean=false; 
 }

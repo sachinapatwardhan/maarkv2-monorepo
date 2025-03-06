@@ -150,7 +150,6 @@ export class AddEditViewLicenceComponent  extends BaseEntityComponent implements
       imei: this.datasource?.imei,
       type: this.datasource?.type,
       version: this.datasource?.version,
-      countryId: this.datasource?.country?.id,
       idSim: this.datasource?.simDetail?.id,
       remark: this.datasource?.remark,
       status: this.datasource?.status
@@ -189,8 +188,7 @@ export class AddEditViewLicenceComponent  extends BaseEntityComponent implements
         imei: this.frmDevice.value.imei,
         deviceId: this.frmDevice.value.deviceId,
         type: this.frmDevice.value.type,
-        countryId: this.frmDevice.value.countryId,
-        idSim: this.frmDevice.value.idSim,
+        // idSim: this.frmDevice.value.idSim,
         version: this.frmDevice.value.version,
         status:this.frmDevice.value.status,
         remark: this.frmDevice.value.remark,

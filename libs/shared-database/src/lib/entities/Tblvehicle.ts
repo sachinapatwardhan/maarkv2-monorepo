@@ -4,6 +4,7 @@ import { Tblgpsdevice } from "./Tblgpsdevice";
 import { Tblvehicletype } from "./Tblvehicletype";
 import { Tblappinfo } from "./Tblappinfo";
 import { TblVehicleGroup } from "./Tblvehiclegroup";
+import { Expose } from "class-transformer";
 
 @Entity("tblvehicle")
 export class Tblvehicle {
@@ -18,13 +19,16 @@ export class Tblvehicle {
   @JoinColumn([{ name: "iduser", referencedColumnName: "id"}])
   user?: Tbluserinformation;
 
-  @Column("varchar", { name: "deviceid", nullable: true })
+  @Column("varchar", { name: "deviceId", nullable: true })
   deviceId?: string | null;
 
+  // @ManyToOne(() => Tblgpsdevice, (device) => device.vehicle)
+  // @JoinColumn({name: "deviceId", referencedColumnName: "deviceId"})
+  // device?: Tblgpsdevice;
   @OneToOne(() => Tblgpsdevice, (device) => device.vehicle)
-  @JoinColumn({name: "deviceid", referencedColumnName: "deviceId"})
+  @JoinColumn({ name: 'deviceId', referencedColumnName: 'deviceId' }) // Map deviceId in both tables
   device?: Tblgpsdevice;
-  
+
   @Column("varchar", { name: "Name", nullable: true, length: 200 })
   name?: string | null;
 
@@ -164,22 +168,10 @@ export class Tblvehicle {
   @Column("tinyint", {name: "IsFuel", nullable: true, width: 1, default: () => "'0'",})
   isFuel?: boolean | null;
 
-  @Column("decimal", {
-    name: "FuelRatio",
-    nullable: true,
-    precision: 18,
-    scale: 2,
-    default: () => "'4.70'",
-  })
+  @Column("decimal", {name: "FuelRatio", nullable: true, precision: 18, scale: 2, default: () => "'4.70'",})
   fuelRatio?: string | null;
 
-  @Column("decimal", {
-    name: "FuelCapacity",
-    nullable: true,
-    precision: 18,
-    scale: 2,
-    default: () => "'90.00'",
-  })
+  @Column("decimal", { name: "FuelCapacity",nullable: true,precision: 18, scale: 2,default: () => "'90.00'",})
   fuelCapacity?: string | null;
 
   @Column("decimal", {
@@ -310,6 +302,11 @@ export class Tblvehicle {
   @ManyToOne(() => TblVehicleGroup, (vehiclegroup) => vehiclegroup.vehicles)
   @JoinColumn([{ name: "IdGroup", referencedColumnName: "id"}])
   group?: TblVehicleGroup;
+
+  @Expose()
+  get statusColor(): string {
+    return (this.isOnline)? 'grid-icon-edit':'grid-icon-delete';
+  }
 
 
 
