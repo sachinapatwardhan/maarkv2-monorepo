@@ -5,21 +5,25 @@
   --mat-expansion-header-collapsed-state-height: 38px;
   --mat-expansion-header-expanded-state-height: 45px;
 }
-[class*="Mui"] {
+[class*='Mui'] {
   min-height: 37px;
 }
-mat-icon{
-color: var(--primary-color) !important;
-}
+// mat-icon{
+// color: var(--primary-color) !important;
+// }
 
 .mat-accent {
-  --mdc-circular-progress-active-indicator-color: var(--primary-color) !important;
+  --mdc-circular-progress-active-indicator-color: var(
+    --primary-color
+  ) !important;
   --mdc-slider-handle-color: var(--accent-color) !important;
   --mdc-slider-focus-handle-color: var(--primary-color) !important;
   --mdc-slider-hover-handle-color: var(--primary-color) !important;
-  --mdc-slider-active-track-color:var(--primary-color) !important;
-  --mdc-slider-inactive-track-color:var(--primary-color) !important;
-  --mdc-slider-with-tick-marks-inactive-container-color: var(--primary-color) !important;
+  --mdc-slider-active-track-color: var(--primary-color) !important;
+  --mdc-slider-inactive-track-color: var(--primary-color) !important;
+  --mdc-slider-with-tick-marks-inactive-container-color: var(
+    --primary-color
+  ) !important;
   --mdc-slider-with-tick-marks-active-container-color: white;
   --mat-slider-ripple-color: var(--accent-color) !important;
   --mat-slider-hover-state-layer-color: rgba(255, 64, 129, 0.05);
@@ -63,9 +67,13 @@ color: var(--primary-color) !important;
   color: var(--primary-color) !important;
 }
 .mat-mdc-option .mat-pseudo-checkbox {
-  --mat-minimal-pseudo-checkbox-selected-checkmark-color: var(--primary-color, var(--mat-app-on-secondary-container));
+  --mat-minimal-pseudo-checkbox-selected-checkmark-color: var(
+    --primary-color,
+    var(--mat-app-on-secondary-container)
+  );
 }
-.mat-mdc-tab-group, .mat-mdc-tab-nav-bar {
+.mat-mdc-tab-group,
+.mat-mdc-tab-nav-bar {
   --mdc-tab-indicator-active-indicator-color: var(--primary-color) !important;
   --mat-tab-header-disabled-ripple-color: rgba(0, 0, 0, 0.38);
   --mat-tab-header-pagination-icon-color: black;
@@ -75,10 +83,18 @@ color: var(--primary-color) !important;
   --mat-tab-header-inactive-ripple-color: var(--primary-color) !important;
   --mat-tab-header-inactive-focus-label-text-color: rgba(0, 0, 0, 0.6);
   --mat-tab-header-inactive-hover-label-text-color: rgba(0, 0, 0, 0.6);
-  --mat-tab-header-active-focus-label-text-color: var(--primary-color) !important;
-  --mat-tab-header-active-hover-label-text-color:var(--primary-color) !important;
-  --mat-tab-header-active-focus-indicator-color: var(--primary-color) !important;
-  --mat-tab-header-active-hover-indicator-color: var(--primary-color) !important;
+  --mat-tab-header-active-focus-label-text-color: var(
+    --primary-color
+  ) !important;
+  --mat-tab-header-active-hover-label-text-color: var(
+    --primary-color
+  ) !important;
+  --mat-tab-header-active-focus-indicator-color: var(
+    --primary-color
+  ) !important;
+  --mat-tab-header-active-hover-indicator-color: var(
+    --primary-color
+  ) !important;
 }
 .mat-accent {
   --mdc-slider-handle-color: var(--primary-color) !important;
@@ -86,20 +102,26 @@ color: var(--primary-color) !important;
   --mdc-slider-hover-handle-color: var(--primary-color) !important;
   --mdc-slider-active-track-color: var(--primary-color) !important;
   --mdc-slider-inactive-track-color: var(--primary-color) !important;
-  --mdc-slider-with-tick-marks-inactive-container-color: var(--primary-color) !important;
+  --mdc-slider-with-tick-marks-inactive-container-color: var(
+    --primary-color
+  ) !important;
   --mdc-slider-with-tick-marks-active-container-color: white;
   --mat-slider-ripple-color: var(--accent-color) !important;
   --mat-slider-hover-state-layer-color: rgba(255, 64, 129, 0.05);
   --mat-slider-focus-state-layer-color: rgba(255, 64, 129, 0.2);
 }
 .mat-primary {
-  --mat-full-pseudo-checkbox-selected-icon-color: var(--primary-color) !important;
+  --mat-full-pseudo-checkbox-selected-icon-color: var(
+    --primary-color
+  ) !important;
   --mat-full-pseudo-checkbox-selected-checkmark-color: #fafafa;
   --mat-full-pseudo-checkbox-unselected-icon-color: rgba(0, 0, 0, 0.54);
   --mat-full-pseudo-checkbox-disabled-selected-checkmark-color: #fafafa;
   --mat-full-pseudo-checkbox-disabled-unselected-icon-color: #b0b0b0;
   --mat-full-pseudo-checkbox-disabled-selected-icon-color: #b0b0b0;
-  --mat-minimal-pseudo-checkbox-selected-checkmark-color:var(--primary-color) !important;
+  --mat-minimal-pseudo-checkbox-selected-checkmark-color: var(
+    --primary-color
+  ) !important;
   --mat-minimal-pseudo-checkbox-disabled-selected-checkmark-color: #b0b0b0;
 }
 .hover-row {
@@ -112,9 +134,9 @@ color: var(--primary-color) !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 100vh; 
+  height: 100vh;
   border: 0px solid var(--primary-color) !important;
-  box-sizing: border-box; 
+  box-sizing: border-box;
   // overflow-y: scroll !important;
 }
 .container-child {
@@ -122,10 +144,10 @@ color: var(--primary-color) !important;
   flex-direction: column;
   justify-content: space-between;
   overflow-y: scroll !important;
-  height: 100vh; 
+  height: 100vh;
   border-color: var(--primary-color) !important;
   border: 0px solid var(--primary-color) !important;
-  box-sizing: border-box; 
+  box-sizing: border-box;
 }
 
 .mat-expansion-panel-body {
@@ -135,49 +157,49 @@ color: var(--primary-color) !important;
 .snackbar-success {
   background-color: green; // Green
   color: white !important;
-  .mat-mdc-snackbar-surface{
+  .mat-mdc-snackbar-surface {
     background: green !important;
     color: white !important;
   }
-  .mat-mdc-button.mat-mdc-snack-bar-action{
+  .mat-mdc-button.mat-mdc-snack-bar-action {
     color: white !important;
   }
 }
 .snackbar-error {
   background-color: #f44336 !important; // Red
   color: white !important;
-  .mat-mdc-snackbar-surface{
+  .mat-mdc-snackbar-surface {
     background: #f44336 !important;
     color: white !important;
   }
-  .mat-mdc-button.mat-mdc-snack-bar-action{
+  .mat-mdc-button.mat-mdc-snack-bar-action {
     color: white !important;
   }
 }
 .snackbar-warning {
   background-color: #ff9800 !important; // Green
   color: white !important;
-  .mat-mdc-snackbar-surface{
+  .mat-mdc-snackbar-surface {
     background: #ff9800 !important;
     color: white !important;
   }
-  .mat-mdc-button.mat-mdc-snack-bar-action{
+  .mat-mdc-button.mat-mdc-snack-bar-action {
     color: black !important;
   }
 }
 .snackbar-info {
   background-color: #2196f3 !important; // Green
   color: white !important;
-  .mat-mdc-snackbar-surface{
+  .mat-mdc-snackbar-surface {
     background: #2196f3 !important;
     color: white !important;
   }
-  .mat-mdc-button.mat-mdc-snack-bar-action{
+  .mat-mdc-button.mat-mdc-snack-bar-action {
     color: black !important;
   }
 }
 mat-card {
-	border-radius:10px;
+  border-radius: 10px;
   padding: 10px !important;
 }
 mat-card-header {
@@ -206,16 +228,16 @@ mat-paginator {
   white-space: nowrap; /* Prevent text from wrapping */
 }
 
-.date-column{
+.date-column {
   width: 115px; /* Set a fixed width for the first column */
   max-width: 115px; /* Prevent it from stretching */
 }
-.flex-center{
+.flex-center {
   display: flex;
   align-items: center;
 }
 
-.flex-justify{
+.flex-justify {
   display: flex;
   justify-content: space-between;
 }
@@ -223,11 +245,11 @@ mat-card-content {
   display: block;
   padding: 5px !important;
 }
-image-icon{
+image-icon {
   cursor: pointer;
 }
-mat-list-option{
-    max-height: 40px !important;
+mat-list-option {
+  max-height: 40px !important;
 }
 .form-checkbox {
   display: flex;
@@ -239,29 +261,29 @@ mat-checkbox {
   color: var(--primary-color) !important;
 }
 .flex-row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-  }
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
 .flex-spacer {
-    flex: 1 1 auto;
+  flex: 1 1 auto;
 }
-.grid-icon-add{
-    color: yellow;
+.grid-icon-add {
+  color: yellow;
 }
-.grid-icon-edit{
-   color: green !important;
+.grid-icon-edit {
+  color: green !important;
 }
-.grid-icon-view{
+.grid-icon-view {
   color: blue;
 }
-.grid-icon-delete{
-    color: red !important;
+.grid-icon-delete {
+  color: red !important;
 }
-.gray-icon{
+.gray-icon {
   color: lightgray !important;
 }
-.unassigned-color{
+.unassigned-color {
   color: #ff9800 !important;
 }
 .example-spacer {
@@ -283,7 +305,7 @@ mat-checkbox {
 }
 
 .unauthorized {
-  color:#333333;
+  color: #333333;
   position: absolute;
   left: 0;
   right: 0;
@@ -292,7 +314,7 @@ mat-checkbox {
   padding: 0px 0px;
   width: 384px;
   max-width: 384px;
-  margin:auto;
+  margin: auto;
 }
 
 .unauthorized-container {
@@ -322,6 +344,8 @@ mat-checkbox {
 
 /* Scrollbar thumb hover effect */
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--mat-primary-dark, #303f9f); /* Darker shade of primary color */
+  background: var(
+    --mat-primary-dark,
+    #303f9f
+  ); /* Darker shade of primary color */
 }
-

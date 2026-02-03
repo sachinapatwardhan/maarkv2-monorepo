@@ -2,10 +2,6 @@
 npx nx run-many --target=serve  --projects=web-api    --configuration=development
 npx nx run-many --target=serve  --projects=maark-web  --configuration=development
 
-
-
-
-
 npx nx generate @nestjs/schematics:controller --name=users --sourceRoot=web-api/src/controllers
 npx nx generate @nestjs/schematics:service --name=users --sourceRoot=web-api/src/services
 npx nx generate @nx/js:library --directory=shared --bundler=esbuild --linter=eslint --no-interactive

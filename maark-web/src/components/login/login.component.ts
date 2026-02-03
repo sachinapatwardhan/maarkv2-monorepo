@@ -1,8 +1,22 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators,} from '@angular/forms';
+import {
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  OnDestroy,
+  OnInit,
+  Renderer2,
+} from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AppLoginSelectDto, LoginRequestDto, LoginResponseDto, MultiResponseDto, SingleResponseDto, UrlAppInfoDto, } from '@bugz-mono/shared-dtos';
+import {
+  AppLoginSelectDto,
+  LoginRequestDto,
+  LoginResponseDto,
+  MultiResponseDto,
+  SingleResponseDto,
+  UrlAppInfoDto,
+} from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments';
 import { AppInfoApiService, AuthApiService } from '@bugz-mono/shared-services';
 import { BaseEntityComponent } from '../../shared/base-components/base-entity.component';
@@ -17,20 +31,24 @@ import { DOCUMENT } from '@angular/common';
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
-export class LoginComponent extends BaseEntityComponent implements OnInit, OnDestroy {
-  appLoginSelection?:any[]=[];
-  selectedApp?: AppLoginSelectDto|null=null;
+export class LoginComponent
+  extends BaseEntityComponent
+  implements OnInit, OnDestroy
+{
+  appLoginSelection?: any[] = [];
+  selectedApp?: AppLoginSelectDto | null = null;
 
-  selectedLogins: { username:string ,password:string }[]=[
-    {username: 'sachin.a.patwardhan@gmail.com', password: 'sachin@1975'},
-    {username: 'tthtrd@yahoo.com', password: 'tth0123353821'},
-    {username: 'admin@itcdtracking.com', password: 'admin@123'},
-  ]
-  selectedUser:any=null;
-  returnUrl=''; 
+  selectedLogins: { username: string; password: string }[] = [
+    { username: 'sachin.a.patwardhan@gmail.com', password: 'sachin@1975' },
+    { username: 'tthtrd@yahoo.com', password: 'tth0123353821' },
+    { username: 'admin@itcdtracking.com', password: 'admin@123' },
+    { username: 'soumyoadmin', password: '1234567890' },
+  ];
+  selectedUser: any = null;
+  returnUrl = '';
   appInfoDto?: UrlAppInfoDto;
-  logoUrl= ``;
-  appVersion= environment.version;
+  logoUrl = ``;
+  appVersion = environment.version;
   isLoggedIn = false;
   frmLogin!: FormGroup;
   hide = true;
@@ -38,15 +56,14 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private formBuilder: FormBuilder,
-    private authService : AuthApiService,
-    private appInfoService : AppInfoApiService,
+    private authService: AuthApiService,
+    private appInfoService: AppInfoApiService,
     private readonly snackbarService: SnackbarService,
     private accountsService: AccountsService,
     private cdr: ChangeDetectorRef,
-    private themeService: ThemeService,
+    private themeService: ThemeService
   ) {
-    
-    super(activatedRoute,accountsService)
+    super(activatedRoute, accountsService);
   }
 
   override ngOnInit(): void {
@@ -55,13 +72,13 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
     this.initAppInfo();
     this.initLoginForm();
     // console.log('login redirect url:',this.activatedRoute.snapshot.queryParams['returnUrl']);
-    this.returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'] || '/';
+    this.returnUrl =
+      this.activatedRoute.snapshot.queryParams['returnUrl'] || '/';
   }
   ngOnDestroy(): void {
     // console.log('destroyed');
   }
-  initAppLoginSelect(){
-  
+  initAppLoginSelect() {
     this.appInfoService.getLoginSelect().subscribe({
       next: (res: MultiResponseDto<any>) => {
         if (!res.success) {
@@ -71,25 +88,24 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
       },
       error: (err) => {
         console.error('Error fetching login selection:', err);
-        this.snackbarService.showMessage('error', 'Failed to fetch login selection');
+        this.snackbarService.showMessage(
+          'error',
+          'Failed to fetch login selection'
+        );
       },
-      complete: () => {
-        
-      }
+      complete: () => {},
     });
     this.appInfoService.getLoginSelect().subscribe({
       next: (res: MultiResponseDto<any>) => {
         if (!res.success) {
           return this.snackbarService.showMessage('warning', res.message);
         }
-        this.appLoginSelection= res.result;
+        this.appLoginSelection = res.result;
       },
-      complete: () => {
-        
-       }
+      complete: () => {},
     });
   }
-  initAppInfo(){
+  initAppInfo() {
     const domainName = window.location.hostname;
     // console.log('Current domain name:', domainName);
     this.appInfoService.getByUrl(domainName).subscribe({
@@ -98,12 +114,10 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
           return this.snackbarService.showMessage('warning', res.message);
         }
       },
-      complete: () => {
-        
-       }
+      complete: () => {},
     });
   }
-  
+
   initLoginForm(): void {
     // another user: tthtrd@yahoo.com pwd: tth0123353821
     this.frmLogin = this.formBuilder.group({
@@ -124,11 +138,11 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   }
   submitForm(): void {
     try {
-      const dto: LoginRequestDto ={ 
-        username: this.frmLogin.value.username, 
+      const dto: LoginRequestDto = {
+        username: this.frmLogin.value.username,
         password: this.frmLogin.value.password,
         appId: this.selectedApp?.id,
-        adminOnly: this.selectedApp?.admin
+        adminOnly: this.selectedApp?.admin,
       };
       // console.log('login request :',dto);
       this.authService.login(dto).subscribe({
@@ -140,20 +154,16 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
           this.accountsService.resetOnLogin(res.data);
           this.themeService.loadSavedTheme();
           console.log('return url:', this.returnUrl);
-          if(this.returnUrl.length>1){
+          if (this.returnUrl.length > 1) {
             this.router.navigateByUrl(this.returnUrl);
-          }
-          else{
-            this.goToHome();  
+          } else {
+            this.goToHome();
           }
         },
-        complete: () => {
-          
-         }
+        complete: () => {},
       });
-      
     } catch (error) {
-      this.snackbarService.showMessage("error",error as string, );
+      this.snackbarService.showMessage('error', error as string);
     }
   }
   async goToHome() {
@@ -161,21 +171,21 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
   }
 
   async onAppSelectionChange(event: MatSelectChange): Promise<void> {
-      this.selectedApp = event.value;
-      this.logoUrl= `${environment.appImageUrl}${this.selectedApp?.WebAppLoginLogo}`;
-      if(this.selectedApp?.backColor){
-        this.accountService.setBackColor(this.selectedApp?.backColor);
-      }
-      if(this.selectedApp?.foreColor){
-        this.accountService.setForeColor(this.selectedApp?.foreColor);
-      }
-      this.themeService.loadSavedTheme();
-      this.resetAppColors();
-      this.frmLogin.patchValue({
-        appId: this.selectedApp?.id,
-        adminOnly: this.selectedApp?.admin,
-      });
-      this.cdr.markForCheck(); 
+    this.selectedApp = event.value;
+    this.logoUrl = `${environment.appImageUrl}${this.selectedApp?.WebAppLoginLogo}`;
+    if (this.selectedApp?.backColor) {
+      this.accountService.setBackColor(this.selectedApp?.backColor);
+    }
+    if (this.selectedApp?.foreColor) {
+      this.accountService.setForeColor(this.selectedApp?.foreColor);
+    }
+    this.themeService.loadSavedTheme();
+    this.resetAppColors();
+    this.frmLogin.patchValue({
+      appId: this.selectedApp?.id,
+      adminOnly: this.selectedApp?.admin,
+    });
+    this.cdr.markForCheck();
   }
   async onUserSelectionChange(event: MatSelectChange): Promise<void> {
     this.selectedUser = event.value;
@@ -183,7 +193,6 @@ export class LoginComponent extends BaseEntityComponent implements OnInit, OnDes
       username: this.selectedUser?.username,
       password: this.selectedUser?.password,
     });
-    this.cdr.markForCheck(); 
+    this.cdr.markForCheck();
   }
-
 }

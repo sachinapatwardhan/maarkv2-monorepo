@@ -1,59 +1,93 @@
-<div *ngIf="isLoading" class="overlay" >
-  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
-  <p *ngIf="isLoading"></p> 
+<div *ngIf="isLoading" class="overlay">
+  <mat-progress-spinner
+    *ngIf="isLoading"
+    mode="indeterminate"
+  ></mat-progress-spinner>
+  <p *ngIf="isLoading"></p>
 </div>
-<div *ngIf="showContent===false" class="unauthorized">
-  <mat-card> 
+<div *ngIf="showContent === false" class="unauthorized">
+  <mat-card>
     <mat-card-content>
       <mat-card-title>Unauthorized access</mat-card-title>
     </mat-card-content>
   </mat-card>
 </div>
-<div *ngIf="showContent===true" class="content">
-  <mat-card class="container-parent" style="padding:0px !important;">
-    <app-custom-header >
+<div *ngIf="showContent === true" class="content">
+  <mat-card class="container-parent" style="padding: 0px !important">
+    <app-custom-header>
       <div title>
-        <h1 color="primary"> 
-          Renew Management
-        </h1>
+        <h1 color="primary">Renew Management</h1>
       </div>
-      <div headeractions style="display: flex;align-items: center;" *ngIf="!this.isSmallScreen">
-        <mat-slide-toggle labelPosition="before" [(ngModel)]="isSearchVisible"><span style="color: white !important;font-size: 12px ;">Search...</span>
-        </mat-slide-toggle>&nbsp;&nbsp;
-        <button mat-icon-button *ngIf="addFlag===true">
-          <mat-icon class="image-icon" matTooltip="send email">outgoing_mail</mat-icon>
-        </button>&nbsp;
-        <button mat-icon-button *ngIf="addFlag===true">
-          <mat-icon class="image-icon" matTooltip="download Excel data" (click)="downloadExcel()">file_download</mat-icon>
-        </button>&nbsp;
-        <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode" aria-label="Example icon-button with a menu">
+      <div
+        headeractions
+        style="display: flex; align-items: center"
+        *ngIf="!this.isSmallScreen"
+      >
+        <mat-slide-toggle labelPosition="before" [(ngModel)]="isSearchVisible"
+          ><span style="color: white !important; font-size: 12px"
+            >Search...</span
+          > </mat-slide-toggle
+        >&nbsp;&nbsp;
+        <button mat-icon-button *ngIf="addFlag === true">
+          <mat-icon class="image-icon" matTooltip="send email"
+            >outgoing_mail</mat-icon
+          ></button
+        >&nbsp;
+        <button mat-icon-button *ngIf="addFlag === true">
+          <mat-icon
+            class="image-icon"
+            matTooltip="download Excel data"
+            (click)="downloadExcel()"
+            >file_download</mat-icon
+          ></button
+        >&nbsp;
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="menuDisplayMode"
+          aria-label="Example icon-button with a menu"
+        >
           <mat-icon>display_settings</mat-icon>
         </button>
         <mat-menu #menuDisplayMode="matMenu">
-          <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+          <button
+            mat-menu-item
+            (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)"
+          >
             <mat-icon>view_list</mat-icon>
             <span>List View</span>
           </button>
-          <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+          <button
+            mat-menu-item
+            (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)"
+          >
             <mat-icon>grid_view</mat-icon>
             <span>Card View</span>
           </button>
         </mat-menu>
       </div>
       <div menuactions *ngIf="this.isSmallScreen">
-        <div style="padding-left:15px;padding-bottom: 5px;">
-          <mat-slide-toggle labelPosition="after" [(ngModel)]="isSearchVisible"> &nbsp;Search Options</mat-slide-toggle>
+        <div style="padding-left: 15px; padding-bottom: 5px">
+          <mat-slide-toggle labelPosition="after" [(ngModel)]="isSearchVisible">
+            &nbsp;Search Options</mat-slide-toggle
+          >
         </div>
-        <mat-divider></mat-divider>  
-        <button mat-menu-item *ngIf="addFlag===true">
-          <mat-icon class="image-icon" matTooltip="send email">outgoing_mail</mat-icon>
+        <mat-divider></mat-divider>
+        <button mat-menu-item *ngIf="addFlag === true">
+          <mat-icon class="image-icon" matTooltip="send email"
+            >outgoing_mail</mat-icon
+          >
           <span>Send Email</span>
         </button>
-        <button mat-menu-item *ngIf="addFlag===true">
-          <mat-icon class="image-icon" matTooltip="download Excel data" (click)="downloadExcel()">file_download</mat-icon>
+        <button mat-menu-item *ngIf="addFlag === true">
+          <mat-icon
+            class="image-icon"
+            matTooltip="download Excel data"
+            (click)="downloadExcel()"
+            >file_download</mat-icon
+          >
           <span>Download Excel</span>
         </button>
-        <mat-divider></mat-divider>  
+        <mat-divider></mat-divider>
         <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
           <mat-icon>view_list</mat-icon>
           <span>List View</span>
@@ -62,138 +96,238 @@
           <mat-icon>grid_view</mat-icon>
           <span>Card View</span>
         </button>
-        <mat-divider></mat-divider>  
+        <mat-divider></mat-divider>
       </div>
     </app-custom-header>
     <mat-card-content class="container-child">
       <mat-card-content *ngIf="isSearchVisible">
-        <app-search-licences [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-licences>
+        <app-search-licences
+          [filter]="filter"
+          (onFilterChange)="onFilterChangeTriggered($event)"
+        ></app-search-licences>
       </mat-card-content>
-      <mat-card-content *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW">
-        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      <mat-card-content *ngIf="displayMode === DISPLAY_MODE.LIST_VIEW">
+        <ng-container
+          *ngTemplateOutlet="tableViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
       </mat-card-content>
-      <mat-card-content *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW" class="pt-2">
-        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      <mat-card-content
+        *ngIf="displayMode === DISPLAY_MODE.CARD_VIEW"
+        class="pt-2"
+      >
+        <ng-container
+          *ngTemplateOutlet="cardViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
       </mat-card-content>
-      <mat-card-content *ngIf="displayMode===DISPLAY_MODE.BROWSER_VIEW" class="pt-2">
-        <ng-container *ngTemplateOutlet="browseViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      <mat-card-content
+        *ngIf="displayMode === DISPLAY_MODE.BROWSER_VIEW"
+        class="pt-2"
+      >
+        <ng-container
+          *ngTemplateOutlet="browseViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
       </mat-card-content>
     </mat-card-content>
     <mat-paginator
-        [length]="dataSourceFilteredLength"
-        [pageSize]="pageSize"
-        [pageSizeOptions]="pageSizeOptions"
-        (page)="gridChange($event)"
-        aria-label="Select page">
+      [length]="dataSourceFilteredLength"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="gridChange($event)"
+      aria-label="Select page"
+    >
     </mat-paginator>
   </mat-card>
 </div>
-<ng-template #searchForm>
-</ng-template>
+<ng-template #searchForm> </ng-template>
 <ng-template #tableViewTemplate>
-  <mat-table  [dataSource]="entities" class="mat-elevation-z8" >
+  <mat-table [dataSource]="entities" class="mat-elevation-z8">
     <ng-container matColumnDef="id">
-      <mat-header-cell *matHeaderCellDef class="fixed-column">#</mat-header-cell>
-      <mat-cell *matCellDef="let element; let i = index" data-label="#" class="fixed-column">
-        <mat-icon [class]="element.licenceStatus" [matTooltip]="element.licenceStatus" matTooltipPosition="above" matTooltipShowDelay="500" style="cursor: pointer;">label</mat-icon>
-        &nbsp;{{ ((pageNo-1) * +pageSize) + i + 1 }}
+      <mat-header-cell *matHeaderCellDef class="fixed-column"
+        >#</mat-header-cell
+      >
+      <mat-cell
+        *matCellDef="let element; let i = index"
+        data-label="#"
+        class="fixed-column"
+      >
+        <mat-icon
+          [class]="element.licenceStatus"
+          [matTooltip]="element.licenceStatus"
+          matTooltipPosition="above"
+          matTooltipShowDelay="500"
+          style="cursor: pointer"
+          >label</mat-icon
+        >
+        &nbsp;{{ (pageNo - 1) * +pageSize + i + 1 }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="deviceInfo">
-      <mat-header-cell *matHeaderCellDef >Device Info</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>Device Info</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="deviceInfo">
         <div class="row w-100">
           <div class="col-md-12 col-lg-12">
-            <span><b>{{element?.deviceId}}</b>&nbsp;({{element?.deviceType}})</span>
+            <span
+              ><b>{{ element?.deviceId }}</b
+              >&nbsp;({{ element?.deviceType }})</span
+            >
           </div>
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
-            <span class="pt-1"><mat-icon style="color:gray;">{{getVehicleTypeIcon(element.vehicleType)}}</mat-icon></span>&nbsp;
-            <span>{{element?.vehicleName}}</span>
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <span class="pt-1"
+              ><mat-icon style="color: gray">{{
+                getVehicleTypeIcon(element.vehicleType)
+              }}</mat-icon></span
+            >&nbsp;
+            <span>{{ element?.vehicleName }}</span>
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="simInfo">
-      <mat-header-cell *matHeaderCellDef >SIM info</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>SIM info</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="simInfo">
         <div class="row w-100">
           <div class="col-md-12 col-lg-12">
-            <span>{{element?.simSerialNum}}</span>&nbsp;
+            <span>{{ element?.simSerialNum }}</span
+            >&nbsp;
           </div>
           <div class="col-md-12 col-lg-12">
-            <span *ngIf="element?.simPhoneNum">{{element?.simPhoneNum}}</span>&nbsp;<span *ngIf="element?.simStatus">({{element?.simStatus}})</span>
+            <span *ngIf="element?.simPhoneNum">{{ element?.simPhoneNum }}</span
+            >&nbsp;<span *ngIf="element?.simStatus"
+              >({{ element?.simStatus }})</span
+            >
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="userInfo">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >User</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="userInfo" >
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >User</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="userInfo">
         <div class="row w-100">
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
-            <mat-icon style="color: gainsboro;">alternate_email</mat-icon>&nbsp;{{element?.email}}
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">alternate_email</mat-icon
+            >&nbsp;{{ element?.email }}
           </div>
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
-            <mat-icon style="color: gainsboro;">call</mat-icon>&nbsp;{{element?.phone}}
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">call</mat-icon>&nbsp;{{
+              element?.phone
+            }}
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="licenceInfo">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Licence</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="licenceInfo" >
-        <div class="row w-100 ">
-          <div class="col-md-12 col-lg-12" style="display: flex;justify-content: space-between;">
-            <span [class]="element.licenceStatus">expiery:&nbsp;{{ element?.expiryDate | date: 'dd-MM-yyyy' }}</span>
-            <span [class]="element.licenceStatus" *ngIf="element?.daysLeft">{{element?.daysLeft}}</span>
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Licence</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="licenceInfo">
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; justify-content: space-between"
+          >
+            <span [class]="element.licenceStatus"
+              >expiery:&nbsp;{{
+                element?.expiryDate | date : 'dd-MM-yyyy'
+              }}</span
+            >
+            <span [class]="element.licenceStatus" *ngIf="element?.daysLeft">{{
+              element?.daysLeft
+            }}</span>
           </div>
           <div class="col-md-12 col-lg-12">
-            <span>{{element?.licenceType}}</span>&nbsp;
-            <span *ngIf="element?.licenceRenewalType">( {{element?.licenceRenewalType}} )</span>
+            <span>{{ element?.licenceType }}</span
+            >&nbsp;
+            <span *ngIf="element?.licenceRenewalType"
+              >( {{ element?.licenceRenewalType }} )</span
+            >
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="recentActivity">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Recent</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="recentActivity" >
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Recent</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="recentActivity">
         <div class="row w-100">
-          <div class="col-md-12 col-lg-12" style="display: flex;">
+          <div class="col-md-12 col-lg-12" style="display: flex">
             <span>Last Login:&nbsp;</span>
-            <span>{{element?.lastLoginDate | date: 'dd-MM-yyyy hh:mm a' }}</span>
+            <span>{{
+              element?.lastLoginDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
           </div>
           <div class="col-md-12 col-lg-12">
             <span>Last GPS:</span>
-            <span>{{element?.lastGpsDate | date: 'dd-MM-yyyy hh:mm a' }}</span>
+            <span>{{
+              element?.lastGpsDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="assistance">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Assistance</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="assistance" >
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Assistance</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="assistance">
         <div class="row w-100">
-          <div class="col-md-12 col-lg-12" *ngIf="element.emailDistributor" style="display: flex;">
+          <div
+            class="col-md-12 col-lg-12"
+            *ngIf="element.emailDistributor"
+            style="display: flex"
+          >
             <span>distributor:&nbsp;</span>
-            <span>{{element?.emailDistributor}}</span>
+            <span>{{ element?.emailDistributor }}</span>
           </div>
-          <div class="col-md-12 col-lg-12" *ngIf="element.emailRetailer" style="display: flex;">
+          <div
+            class="col-md-12 col-lg-12"
+            *ngIf="element.emailRetailer"
+            style="display: flex"
+          >
             <span>retailer:&nbsp;</span>
-            <span>{{element?.emailRetailer}}</span>
+            <span>{{ element?.emailRetailer }}</span>
           </div>
-          <div class="col-md-12 col-lg-12" *ngIf="element.emailAgent" style="display: flex;">
+          <div
+            class="col-md-12 col-lg-12"
+            *ngIf="element.emailAgent"
+            style="display: flex"
+          >
             <span>agent:&nbsp;</span>
-            <span>{{element?.emailAgent}}</span>
+            <span>{{ element?.emailAgent }}</span>
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="fixed-column">Action</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="Action" class="fixed-column">
-        {{element.action}}
-        <button mat-mini-fab aria-label="Example icon button with a menu icon" (click)="openRenewLicencesDialog(45)">
-          <mat-icon>restore</mat-icon>
+      <mat-header-cell *matHeaderCellDef class="fixed-column"
+        >Action</mat-header-cell
+      >
+      <mat-cell
+        *matCellDef="let element"
+        data-label="Action"
+        class="fixed-column"
+      >
+        {{ element.action }}
+        <button
+          mat-mini-fab
+          aria-label="Example icon button with a menu icon"
+          (click)="openRenewLicencesDialog(45)"
+        >
+          <mat-icon style="color: aliceblue">restore</mat-icon>
         </button>
         <!-- <button mat-mini-fab>
           <mat-icon class="image-icon" matTooltip="Renew Licence">sync_lock</mat-icon>
@@ -201,7 +335,7 @@
       </mat-cell>
     </ng-container>
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row">
+    <mat-row *matRowDef="let row; columns: displayedColumns" class="hover-row">
     </mat-row>
   </mat-table>
 </ng-template>
@@ -211,13 +345,29 @@
     <mat-card *ngFor="let element of entities" class="card">
       <mat-card-header appearance="outlined" [class]="element.licenceStatus">
         <div class="row w-100">
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;justify-content: space-between;" >
-            <span><b>{{element?.deviceId}}</b></span>
-            <span>{{element?.deviceType}}</span>
+          <div
+            class="col-md-12 col-lg-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <span
+              ><b>{{ element?.deviceId }}</b></span
+            >
+            <span>{{ element?.deviceType }}</span>
           </div>
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
-            <span class="pt-1"><mat-icon style="color:gray;">{{getVehicleTypeIcon(element.vehicleType)}}</mat-icon></span>&nbsp;
-            <span>{{element?.vehicleName}}</span>
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <span class="pt-1"
+              ><mat-icon style="color: gray">{{
+                getVehicleTypeIcon(element.vehicleType)
+              }}</mat-icon></span
+            >&nbsp;
+            <span>{{ element?.vehicleName }}</span>
           </div>
         </div>
       </mat-card-header>
@@ -226,37 +376,63 @@
         SIM Info.
         <div class="row w-100">
           <div class="col-md-12 col-lg-12">
-            <span>Serial.&nbsp;{{element?.simSerialNum}}</span>&nbsp;
+            <span>Serial.&nbsp;{{ element?.simSerialNum }}</span
+            >&nbsp;
           </div>
           <div class="col-md-12 col-lg-12">
-            <span *ngIf="element?.simPhoneNum">Phone:&nbsp;{{element?.simPhoneNum}}</span>&nbsp;<span *ngIf="element?.simStatus">({{element?.simStatus}})</span>
+            <span *ngIf="element?.simPhoneNum"
+              >Phone:&nbsp;{{ element?.simPhoneNum }}</span
+            >&nbsp;<span *ngIf="element?.simStatus"
+              >({{ element?.simStatus }})</span
+            >
           </div>
         </div>
       </mat-card-content>
       <mat-divider></mat-divider>
       <mat-card-content appearance="outlined">
         User
-      
+
         <div class="row w-100">
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
-            <mat-icon style="color: gainsboro;">alternate_email</mat-icon>&nbsp;{{element?.email}}
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">alternate_email</mat-icon
+            >&nbsp;{{ element?.email }}
           </div>
-          <div class="col-md-12 col-lg-12" style="display: flex;align-items: center;">
-            <mat-icon style="color: gainsboro;">call</mat-icon>&nbsp;{{element?.phone}}
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">call</mat-icon>&nbsp;{{
+              element?.phone
+            }}
           </div>
         </div>
       </mat-card-content>
       <mat-divider></mat-divider>
       <mat-card-content appearance="outlined">
         licence Info.
-        <div class="row w-100 ">
-          <div class="col-md-12 col-lg-12" style="display: flex;justify-content: space-between;">
-            <span [class]="element.licenceStatus">expiery:&nbsp;{{ element?.expiryDate | date: 'dd-MM-yyyy' }}</span>
-            <span [class]="element.licenceStatus" *ngIf="element?.daysLeft">{{element?.daysLeft}}</span>
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; justify-content: space-between"
+          >
+            <span [class]="element.licenceStatus"
+              >expiery:&nbsp;{{
+                element?.expiryDate | date : 'dd-MM-yyyy'
+              }}</span
+            >
+            <span [class]="element.licenceStatus" *ngIf="element?.daysLeft">{{
+              element?.daysLeft
+            }}</span>
           </div>
           <div class="col-md-12 col-lg-12">
-            <span>{{element?.licenceType}}</span>&nbsp;
-            <span *ngIf="element?.licenceRenewalType">( {{element?.licenceRenewalType}} )</span>
+            <span>{{ element?.licenceType }}</span
+            >&nbsp;
+            <span *ngIf="element?.licenceRenewalType"
+              >( {{ element?.licenceRenewalType }} )</span
+            >
           </div>
         </div>
       </mat-card-content>
@@ -264,13 +440,17 @@
       <mat-card-content appearance="outlined">
         Recent activity
         <div class="row w-100">
-          <div class="col-md-12 col-lg-12" style="display: flex;">
+          <div class="col-md-12 col-lg-12" style="display: flex">
             <span>Last Login:&nbsp;</span>
-            <span>{{element?.lastLoginDate | date: 'dd-MM-yyyy hh:mm a' }}</span>
+            <span>{{
+              element?.lastLoginDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
           </div>
           <div class="col-md-12 col-lg-12">
             <span>Last GPS:</span>
-            <span>{{element?.lastGpsDate | date: 'dd-MM-yyyy hh:mm a' }}</span>
+            <span>{{
+              element?.lastGpsDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
           </div>
         </div>
       </mat-card-content>
@@ -280,29 +460,26 @@
 </ng-template>
 
 <ng-template #browseViewTemplate>
-<div class="row">
-  <div class="col-lg-2 col-md-2 col-sm-12">
-    <div class="row" *ngFor="let element of entities">
-      <mat-card appearance="outlined" >
-        <mat-card-content appearance="outlined" >
-          {{element?.deviceId}}
+  <div class="row">
+    <div class="col-lg-2 col-md-2 col-sm-12">
+      <div class="row" *ngFor="let element of entities">
+        <mat-card appearance="outlined">
+          <mat-card-content appearance="outlined">
+            {{ element?.deviceId }}
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+    <div class="col-lg-10 col-md-10 col-sm-12">
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <mat-tab-group>
+            <mat-tab label="General Info."> Content 1 </mat-tab>
+            <mat-tab label="Tracking info."> Content 2 </mat-tab>
+            <mat-tab label="Other Statistics"> Content 3 </mat-tab>
+          </mat-tab-group>
         </mat-card-content>
       </mat-card>
     </div>
-    
   </div>
-  <div class="col-lg-10 col-md-10 col-sm-12">
-    <mat-card appearance="outlined" >
-      <mat-card-content>
-        <mat-tab-group>
-          <mat-tab label="General Info."> Content 1 </mat-tab>
-          <mat-tab label="Tracking info."> Content 2 </mat-tab>
-          <mat-tab label="Other Statistics"> Content 3 </mat-tab>
-        </mat-tab-group>
-      </mat-card-content>
-    </mat-card>
-    
-  </div>
-</div>
-
 </ng-template>

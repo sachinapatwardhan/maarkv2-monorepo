@@ -55,23 +55,6 @@ ADD COLUMN `CreatedBy` VARCHAR(50) NULL DEFAULT NULL AFTER `SimAccount`,
 ADD COLUMN `ModifiedDate` DATETIME NULL DEFAULT NULL AFTER `CreatedBy`,
 ADD COLUMN `ModifiedBy` VARCHAR(50) NULL DEFAULT NULL AFTER `ModifiedDate`;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 -- -- CREATE TABLE FOR DELETED USERS HAVING NO APP
 -- CREATE TABLE user_without_app AS 
 -- select a.*
