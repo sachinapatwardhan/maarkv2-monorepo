@@ -1,40 +1,56 @@
 <mat-card appearance="outlined">
   <mat-card-content class="mat-primary-bg my-div">
-      <h2>Renew Licences</h2>
+    <h2>Renew Licences</h2>
   </mat-card-content>
   <mat-divider></mat-divider>
   <mat-card-content class="pt-2" appearance="outlined">
     <form [formGroup]="frmFileUpload">
       <div class="row">
-        <section class="example-section" >
-          <p><mat-checkbox >Details of Licence #1</mat-checkbox></p>
-          <p><mat-checkbox >Details of Licence #2</mat-checkbox></p>
-          <p><mat-checkbox >Details of Licence #3</mat-checkbox></p>
-          <p><mat-checkbox >Mushroom</mat-checkbox></p>
+        <section class="example-section">
+          <p><mat-checkbox>Details of Licence #1</mat-checkbox></p>
+          <p><mat-checkbox>Details of Licence #2</mat-checkbox></p>
+          <p><mat-checkbox>Details of Licence #3</mat-checkbox></p>
+          <p><mat-checkbox>Mushroom</mat-checkbox></p>
         </section>
       </div>
     </form>
     <div class="row">
       <div class="file-upload-container">
-        <input matInput placeholder="choose excel file" [value]="selectedFileName" class="w-100" readonly="true">
-        <button mat-mini-fab >
-          <mat-icon class="image-icon" matTooltip="attach excel file to upload" (click)="fileInput.click()">attach_file</mat-icon>
+        <input
+          matInput
+          placeholder="choose excel file"
+          [value]="selectedFileName"
+          class="w-100"
+          readonly="true"
+        />
+        <button mat-mini-fab>
+          <mat-icon
+            style="color: #fff"
+            matTooltip="attach excel file to upload"
+            (click)="fileInput.click()"
+            >attach_file</mat-icon
+          >
         </button>
-        <input #fileInput type="file" accept=".xlsx, .xls" (change)="onFileSelected($event)" style="display: none;" />
+        <input
+          #fileInput
+          type="file"
+          accept=".xlsx, .xls"
+          (change)="onFileSelected($event)"
+          style="display: none"
+        />
       </div>
     </div>
-    <div class="row mat-primary-bg" >
+    <div class="row mat-primary-bg">
       <mat-form-field appearance="fill">
         <mat-label>Remark</mat-label>
-      </mat-form-field> 
+      </mat-form-field>
     </div>
   </mat-card-content>
   <mat-divider></mat-divider>
   <mat-card-content class="pt-2 pb-2">
-        <button mat-flat-button color="primary" >
-          <mat-icon>backup</mat-icon>Renew
-        </button>&nbsp;
-       <button mat-flat-button color="accent" mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary">
+      <mat-icon>backup</mat-icon>Renew</button
+    >&nbsp;
+    <button mat-flat-button color="accent" mat-dialog-close>Cancel</button>
   </mat-card-content>
-
 </mat-card>

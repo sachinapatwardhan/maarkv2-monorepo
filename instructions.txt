@@ -1,3 +1,9 @@
+1. It is mandatory to have idApp in vehicles, otherwise will not display proper records in vehicle list
+UPDATE `maarkdb`.`tblvehicle` v JOIN `maarkdb`.`tbluserinformation` u ON v.iduser = u.id SET v.idApp = u.idApp;
+
+
+
+
 
 npx nx run-many --target=serve  --projects=web-api    --configuration=development
 npx nx run-many --target=serve  --projects=maark-web  --configuration=development

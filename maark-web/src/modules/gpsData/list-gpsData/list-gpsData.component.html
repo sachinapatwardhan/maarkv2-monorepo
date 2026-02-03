@@ -1,17 +1,20 @@
-<div *ngIf="isLoading" class="overlay" >
-  <mat-progress-spinner *ngIf="isLoading" mode="indeterminate"></mat-progress-spinner> 
-  <p *ngIf="isLoading"></p> 
+<div *ngIf="isLoading" class="overlay">
+  <mat-progress-spinner
+    *ngIf="isLoading"
+    mode="indeterminate"
+  ></mat-progress-spinner>
+  <p *ngIf="isLoading"></p>
 </div>
-<div *ngIf="showContent===false" class="unauthorized">
-  <mat-card> 
+<div *ngIf="showContent === false" class="unauthorized">
+  <mat-card>
     <mat-card-content>
       <mat-card-title>Unauthorized access</mat-card-title>
     </mat-card-content>
   </mat-card>
 </div>
-<div *ngIf="showContent===true" class="content">
-  <mat-card class="container-parent" style="padding:0px !important;">
-    <app-custom-header >
+<div *ngIf="showContent === true" class="content">
+  <mat-card class="container-parent" style="padding: 0px !important">
+    <app-custom-header>
       <div title>
         <h1 color="primary">GPS</h1>
       </div>
@@ -21,15 +24,24 @@
             <mat-icon>display_settings</mat-icon>
           </button>
           <mat-menu #menuDisplayMode="matMenu">
-            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+            <button
+              mat-menu-item
+              (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)"
+            >
               <mat-icon>view_list</mat-icon>
               <span>List View</span>
             </button>
-            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+            <button
+              mat-menu-item
+              (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)"
+            >
               <mat-icon>grid_view</mat-icon>
               <span>Card View</span>
             </button>
-            <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW);">
+            <button
+              mat-menu-item
+              (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW)"
+            >
               <mat-icon>travel_explore</mat-icon>
               <span>Map View</span>
             </button>
@@ -45,174 +57,296 @@
           <mat-icon>grid_view</mat-icon>
           <span>Card View</span>
         </button>
-        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW);loadMap();">
+        <button
+          mat-menu-item
+          (click)="setDisplayMode(DISPLAY_MODE.BROWSER_VIEW); loadMap()"
+        >
           <mat-icon>travel_explore</mat-icon>
           <span>Map View</span>
         </button>
-        <mat-divider></mat-divider>  
+        <mat-divider></mat-divider>
       </div>
-
     </app-custom-header>
     <mat-card-content class="container-child">
       <mat-card-content>
         <mat-accordion>
-          <mat-expansion-panel #panelSearch>
+          <mat-expansion-panel
+            #panelSearch
+            [expanded]="isDeviceIdInvalid() || panelExpanded"
+            (opened)="panelExpanded = true"
+            (closed)="panelExpanded = false"
+          >
             <mat-expansion-panel-header>
-              <mat-panel-title class="header-container" style="display: flex; justify-content: space-between;">
-                <div style="display: flex; align-items: center;">
-                  <mat-icon color="primary" class="icon-section ">filter_alt</mat-icon>
+              <mat-panel-title
+                class="header-container"
+                style="display: flex; justify-content: space-between"
+              >
+                <div style="display: flex; align-items: center">
+                  <mat-icon color="primary" class="icon-section"
+                    >filter_alt</mat-icon
+                  >
                   <mat-chip-set *ngIf="!this.isSmallScreen">
-                    <mat-chip *ngFor="let chip of filterDescription" (removed)="removeFilter(chip)">
+                    <mat-chip
+                      *ngFor="let chip of filterDescription"
+                      (removed)="removeFilter(chip)"
+                    >
                       {{ chip }}
                       <button matChipRemove>
                         <mat-icon>cancel</mat-icon>
                       </button>
                     </mat-chip>
                   </mat-chip-set>
-                </div> 
-                <span color="accent"><b>{{dataSourceFilteredLength}}</b> found.</span>
+                </div>
+                <div
+                  style="display: flex; align-items: center; color: red"
+                  *ngIf="
+                    filter.deviceId === null ||
+                    filter.deviceId === undefined ||
+                    filter.deviceId.trim() === ''
+                  "
+                >
+                  must to have a device
+                </div>
+                <span color="accent"
+                  ><b>{{ dataSourceFilteredLength }}</b> found.</span
+                >
               </mat-panel-title>
             </mat-expansion-panel-header>
-            <app-search-gps-data class="pt-2" [filter]="filter" (onFilterChange)="onFilterChangeTriggered($event)"></app-search-gps-data>    
+            <app-search-gps-data
+              class="pt-2"
+              [filter]="filter"
+              (onFilterChange)="onFilterChangeTriggered($event)"
+            ></app-search-gps-data>
           </mat-expansion-panel>
         </mat-accordion>
       </mat-card-content>
-      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.LIST_VIEW" class="pt-2">
-        <ng-container *ngTemplateOutlet="tableViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      <mat-card-content
+        *ngIf="displayMode === DISPLAY_MODE.LIST_VIEW"
+        class="pt-2"
+      >
+        <ng-container
+          *ngTemplateOutlet="tableViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
       </mat-card-content>
-      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.CARD_VIEW" class="pt-2">
-        <ng-container *ngTemplateOutlet="cardViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      <mat-card-content
+        *ngIf="displayMode === DISPLAY_MODE.CARD_VIEW"
+        class="pt-2"
+      >
+        <ng-container
+          *ngTemplateOutlet="cardViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
       </mat-card-content>
-      <mat-card-content  *ngIf="displayMode===DISPLAY_MODE.BROWSER_VIEW" class="pt-2">
-        <ng-container *ngTemplateOutlet="browseViewTemplate" style="overflow-y: scroll !important;" ></ng-container>
+      <mat-card-content
+        *ngIf="displayMode === DISPLAY_MODE.BROWSER_VIEW"
+        class="pt-2"
+      >
+        <ng-container
+          *ngTemplateOutlet="browseViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
       </mat-card-content>
     </mat-card-content>
     <mat-paginator
-        [length]="dataSourceFilteredLength"
-        [pageSize]="pageSize"
-        [pageSizeOptions]="pageSizeOptions"
-        (page)="gridChange($event)"
-        aria-label="Select page">
+      [length]="dataSourceFilteredLength"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="gridChange($event)"
+      aria-label="Select page"
+    >
     </mat-paginator>
   </mat-card>
 </div>
 
-
-<ng-template #searchForm>
-  
-</ng-template>
+<ng-template #searchForm> </ng-template>
 
 <ng-template #tableViewTemplate>
-  <mat-table  [dataSource]="entities"  class="mat-elevation-z8">
+  <mat-table [dataSource]="entities" class="mat-elevation-z8">
     <ng-container matColumnDef="id">
-      <mat-header-cell *matHeaderCellDef class="fixed-column">#</mat-header-cell>
-      <mat-cell *matCellDef="let element; let i = index" data-label="#" class="fixed-column">
+      <mat-header-cell *matHeaderCellDef class="fixed-column"
+        >#</mat-header-cell
+      >
+      <mat-cell
+        *matCellDef="let element; let i = index"
+        data-label="#"
+        class="fixed-column"
+      >
         <div class="row">
           <div class="col-md-12">
-            <mat-icon [class]="element.gpsPositioning" [matTooltip]="element.gpsPositioning" matTooltipPosition="above" matTooltipShowDelay="500" style="cursor: pointer;">label</mat-icon>
+            <mat-icon
+              [class]="element.gpsPositioning"
+              [matTooltip]="element.gpsPositioning"
+              matTooltipPosition="above"
+              matTooltipShowDelay="500"
+              style="cursor: pointer"
+              >label</mat-icon
+            >
           </div>
           <div class="col-md-12">
-            {{ ( (pageNo-1) * +pageSize) + i + 1 }}
+            {{ (pageNo - 1) * +pageSize + i + 1 }}
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="datetime">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >datetime</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >datetime</mat-header-cell
+      >
       <mat-cell *matCellDef="let element" data-label="datetime">
         <div class="row">
           <div class="col-md-12">
-            {{element?.datetime | date: 'dd-MM-yyyy'}}
+            {{ element?.datetime | date : 'dd-MM-yyyy' }}
           </div>
           <div class="col-md-12">
-            {{element?.datetime | date: 'hh:mm:ss a'}}
+            {{ element?.datetime | date : 'hh:mm:ss a' }}
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="latitude">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >Position</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Position</mat-header-cell
+      >
       <mat-cell *matCellDef="let element" data-label="latitude">
         <div class="row w-100">
-          <div class="col-md-12 w-100" >
-            <span [class]="element.gpsPositioning">lat. {{element?.latitude}}</span>
-          </div>
           <div class="col-md-12 w-100">
-            lon.{{element?.longitude}}
+            <span [class]="element.gpsPositioning"
+              >lat. {{ element?.latitude }}</span
+            >
           </div>
+          <div class="col-md-12 w-100">lon.{{ element?.longitude }}</div>
         </div>
-        </mat-cell>
+      </mat-cell>
     </ng-container>
     <ng-container matColumnDef="speed">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >speed/ Direction </mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="speed" >
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >speed/ Direction
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="speed">
         <div class="row w-100">
-          <div class="col-md-12" style="display: flex;align-items: center;justify-content: space-between;">
-            <mat-icon [ngStyle]="{color: element?.SpeedIconColor }">{{element?.SpeedIcon}}</mat-icon>
-            <span [ngStyle]="{color: element?.SpeedIconColor }">{{element?.speed}}mph</span>   
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <mat-icon [ngStyle]="{ color: element?.SpeedIconColor }">{{
+              element?.SpeedIcon
+            }}</mat-icon>
+            <span [ngStyle]="{ color: element?.SpeedIconColor }"
+              >{{ element?.speed }}mph</span
+            >
           </div>
-          <div class="col-md-12" style="display: flex;align-items: center;justify-content: space-between;">
-            <mat-icon style="font-size: small;width: 50px;padding-top: 3px;">{{transformDirection(element?.CompassDirection)}}</mat-icon>
-            <span>{{element?.direction}}&deg;&nbsp;{{element?.CompassDirection}}</span>
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <mat-icon style="font-size: small; width: 50px; padding-top: 3px">{{
+              transformDirection(element?.CompassDirection)
+            }}</mat-icon>
+            <span
+              >{{ element?.direction }}&deg;&nbsp;{{
+                element?.CompassDirection
+              }}</span
+            >
           </div>
         </div>
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="engine">
-      <mat-header-cell *matHeaderCellDef class="bool-col" >engine</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="engine" class="bool-col" >
-        <mat-icon *ngIf="element?.isEngine" style="color: green;">check_circle</mat-icon>
-        <mat-icon *ngIf="!element?.isEngine" style="color: red;">cancel</mat-icon>
+      <mat-header-cell *matHeaderCellDef class="bool-col"
+        >engine</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="engine" class="bool-col">
+        <mat-icon *ngIf="element?.isEngine" style="color: green"
+          >check_circle</mat-icon
+        >
+        <mat-icon *ngIf="!element?.isEngine" style="color: red"
+          >cancel</mat-icon
+        >
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="odoMeter">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >odoMeter</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="odoMeter" >
-        {{element?.odoMeter}}
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >odoMeter</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="odoMeter">
+        {{ element?.odoMeter }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="ad1">
-      <mat-header-cell *matHeaderCellDef class="bool-col" >AD1</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="ad1" class="bool-col" >
-        {{element?.ad1}}
+      <mat-header-cell *matHeaderCellDef class="bool-col">AD1</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="ad1" class="bool-col">
+        {{ element?.ad1 }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="ad2">
-      <mat-header-cell *matHeaderCellDef class="bool-col" >AD2</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="ad2" class="bool-col" >
-        {{element?.ad2}}
+      <mat-header-cell *matHeaderCellDef class="bool-col">AD2</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="ad2" class="bool-col">
+        {{ element?.ad2 }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="status">
-      <mat-header-cell *matHeaderCellDef class="mobile-display-header" >status</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="status" >
-        {{element?.status}}
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >status</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="status">
+        {{ element?.status }}
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="isRelayToStopTheCar">
-      <mat-header-cell *matHeaderCellDef class="bool-col"  >Relay</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="isRelayToStopTheCar" class="bool-col"  >
-        <mat-icon *ngIf="element?.isRelayToStopTheCar" style="color: green;">check_circle</mat-icon>
-        <mat-icon *ngIf="!element?.isRelayToStopTheCar" style="color: red;">cancel</mat-icon>
+      <mat-header-cell *matHeaderCellDef class="bool-col"
+        >Relay</mat-header-cell
+      >
+      <mat-cell
+        *matCellDef="let element"
+        data-label="isRelayToStopTheCar"
+        class="bool-col"
+      >
+        <mat-icon *ngIf="element?.isRelayToStopTheCar" style="color: green"
+          >check_circle</mat-icon
+        >
+        <mat-icon *ngIf="!element?.isRelayToStopTheCar" style="color: red"
+          >cancel</mat-icon
+        >
       </mat-cell>
     </ng-container>
-    <ng-container matColumnDef="isWiringForAntiTamper" >
-      <mat-header-cell *matHeaderCellDef class="bool-col"  >External Powercut</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-label="isWiringForAntiTamper" class="bool-col"  >
-        <mat-icon *ngIf="element?.isWiringForAntiTamper" style="color: green;">check_circle</mat-icon>
-        <mat-icon *ngIf="!element?.isWiringForAntiTamper" style="color: red;">cancel</mat-icon>
+    <ng-container matColumnDef="isWiringForAntiTamper">
+      <mat-header-cell *matHeaderCellDef class="bool-col"
+        >External Powercut</mat-header-cell
+      >
+      <mat-cell
+        *matCellDef="let element"
+        data-label="isWiringForAntiTamper"
+        class="bool-col"
+      >
+        <mat-icon *ngIf="element?.isWiringForAntiTamper" style="color: green"
+          >check_circle</mat-icon
+        >
+        <mat-icon *ngIf="!element?.isWiringForAntiTamper" style="color: red"
+          >cancel</mat-icon
+        >
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="isSOS">
-      <mat-header-cell *matHeaderCellDef class="bool-col" >SOS</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef class="bool-col">SOS</mat-header-cell>
       <mat-cell *matCellDef="let element" data-label="isSOS" class="bool-col">
-        <mat-icon *ngIf="element?.isSOS" style="color: green;">check_circle</mat-icon>
-        <mat-icon *ngIf="!element?.isSOS" style="color: red;">cancel</mat-icon>
+        <mat-icon *ngIf="element?.isSOS" style="color: green"
+          >check_circle</mat-icon
+        >
+        <mat-icon *ngIf="!element?.isSOS" style="color: red">cancel</mat-icon>
       </mat-cell>
     </ng-container>
 
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns;" class="hover-row">
+    <mat-row *matRowDef="let row; columns: displayedColumns" class="hover-row">
     </mat-row>
   </mat-table>
 </ng-template>
@@ -221,84 +355,184 @@
   <div class="card-container">
     <mat-card *ngFor="let element of entities" class="card">
       <mat-card-header>
-        <mat-card-subtitle [class]="element.gpsPositioning">{{element?.datetime | date: 'dd-MM-yyyy hh:mm:ss a'}}</mat-card-subtitle>
+        <mat-card-subtitle [class]="element.gpsPositioning">{{
+          element?.datetime | date : 'dd-MM-yyyy hh:mm:ss a'
+        }}</mat-card-subtitle>
       </mat-card-header>
       <mat-divider></mat-divider>
       <mat-card-content appearance="outlined" [class]="element.gpsPositioning">
         <div class="row w-100">
-          <div class="col-md-12" style="display: flex;align-items: center;justify-content: space-between;font-size:small ;">
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              font-size: small;
+            "
+          >
             <span>latitude:</span>
-            <span>longitude:</span>  
+            <span>longitude:</span>
           </div>
-          <div class="col-md-12" style="display: flex;align-items: center;justify-content: space-between;">
-            <span [ngStyle]="{color: element?.gpsPositioning}">{{element?.latitude}}</span> 
-            <span>{{element?.longitude}}</span>
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <span [ngStyle]="{ color: element?.gpsPositioning }">{{
+              element?.latitude
+            }}</span>
+            <span>{{ element?.longitude }}</span>
           </div>
         </div>
       </mat-card-content>
       <mat-card-content appearance="outlined">
         <div class="row">
-          <div class="col-md-12" style="display: flex;align-items: center;justify-content: space-between;">
-            <mat-icon [ngStyle]="{color: element?.SpeedIconColor }">{{element?.SpeedIcon}}</mat-icon>
-            <mat-icon style="font-size: small;width: 50px;padding-top: 3px;">{{transformDirection(element?.CompassDirection)}}</mat-icon>
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <mat-icon [ngStyle]="{ color: element?.SpeedIconColor }">{{
+              element?.SpeedIcon
+            }}</mat-icon>
+            <mat-icon style="font-size: small; width: 50px; padding-top: 3px">{{
+              transformDirection(element?.CompassDirection)
+            }}</mat-icon>
           </div>
-          <div class="col-md-12" style="display: flex;align-items: center;justify-content: space-between;">
-            <span [ngStyle]="{color: element?.SpeedIconColor }">{{element?.speed}}mph</span>
-            <span>{{element?.direction}}&deg;&nbsp;{{element?.CompassDirection}}</span>
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <span [ngStyle]="{ color: element?.SpeedIconColor }"
+              >{{ element?.speed }}mph</span
+            >
+            <span
+              >{{ element?.direction }}&deg;&nbsp;{{
+                element?.CompassDirection
+              }}</span
+            >
           </div>
         </div>
       </mat-card-content>
       <mat-card-content appearance="outlined">
-        <div class="row w-100" >
-          <div>Status : {{element?.status}}</div>
+        <div class="row w-100">
+          <div>Status : {{ element?.status }}</div>
         </div>
         <div class="row w-100">
-          <div class="col-md-4 col-sm-4" style="display: flex;align-items: center;">
-            <mat-icon *ngIf="element?.isEngine" style="color: green;">check_circle</mat-icon>
-            <mat-icon *ngIf="!element?.isEngine" style="color: red;">cancel</mat-icon>
+          <div
+            class="col-md-4 col-sm-4"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon *ngIf="element?.isEngine" style="color: green"
+              >check_circle</mat-icon
+            >
+            <mat-icon *ngIf="!element?.isEngine" style="color: red"
+              >cancel</mat-icon
+            >
             <span>&nbsp;Engine</span>
           </div>
-          <div class="col-md-4  col-sm-4" style="display: flex;align-items: center;">
-            <mat-icon *ngIf="element?.isRelayToStopTheCar" style="color: green;">check_circle</mat-icon>
-            <mat-icon *ngIf="!element?.isRelayToStopTheCar" style="color: red;">cancel</mat-icon>
+          <div
+            class="col-md-4 col-sm-4"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon *ngIf="element?.isRelayToStopTheCar" style="color: green"
+              >check_circle</mat-icon
+            >
+            <mat-icon *ngIf="!element?.isRelayToStopTheCar" style="color: red"
+              >cancel</mat-icon
+            >
             <span>&nbsp;Relay</span>
           </div>
-          <div class="col-md-4  col-sm-4" style="display: flex;align-items: center;">
-            <mat-icon *ngIf="element?.isSOS" style="color: green;">check_circle</mat-icon>
-            <mat-icon *ngIf="!element?.isSOS" style="color: red;">cancel</mat-icon>
+          <div
+            class="col-md-4 col-sm-4"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon *ngIf="element?.isSOS" style="color: green"
+              >check_circle</mat-icon
+            >
+            <mat-icon *ngIf="!element?.isSOS" style="color: red"
+              >cancel</mat-icon
+            >
             <span>&nbsp;SOS</span>
           </div>
-          <div class="col-md-12 col-sm-12" style="display: flex;align-items: center;">
-            <mat-icon *ngIf="element?.isWiringForAntiTamper" style="color: green;">check_circle</mat-icon>
-            <mat-icon *ngIf="!element?.isWiringForAntiTamper" style="color: red;">cancel</mat-icon>
+          <div
+            class="col-md-12 col-sm-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon
+              *ngIf="element?.isWiringForAntiTamper"
+              style="color: green"
+              >check_circle</mat-icon
+            >
+            <mat-icon *ngIf="!element?.isWiringForAntiTamper" style="color: red"
+              >cancel</mat-icon
+            >
             <span>&nbsp;External Powercut</span>
           </div>
-          
         </div>
       </mat-card-content>
       <mat-divider></mat-divider>
-      <mat-card-content appearance="outlined" class="mt-2" >
+      <mat-card-content appearance="outlined" class="mt-2">
         <div class="row">
-          <div class="col-md-12" style="display: flex;justify-content: space-between;align-items: center;">
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
             <span>Voltage</span>
             <span>Odometer</span>
           </div>
-          <div class="col-md-12" style="display: flex;justify-content: space-between;align-items: center;">
-            <span>{{element?.voltage}}</span>
-            <span>{{element?.odoMeter}}</span>
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <span>{{ element?.voltage }}</span>
+            <span>{{ element?.odoMeter }}</span>
           </div>
         </div>
       </mat-card-content>
       <mat-divider></mat-divider>
-      <mat-card-content appearance="outlined" class="mt-2" >
+      <mat-card-content appearance="outlined" class="mt-2">
         <div class="row">
-          <div class="col-md-12" style="display: flex;justify-content: space-between;align-items: center;">
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
             <span>AD1</span>
             <span>AD2</span>
           </div>
-          <div class="col-md-12" style="display: flex;justify-content: space-between;align-items: center;">
-            <span>{{element?.ad1}}</span>
-            <span>{{element?.ad2}}</span>
+          <div
+            class="col-md-12"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <span>{{ element?.ad1 }}</span>
+            <span>{{ element?.ad2 }}</span>
           </div>
         </div>
       </mat-card-content>
@@ -307,7 +541,5 @@
 </ng-template>
 
 <ng-template #browseViewTemplate>
-  <div #mapContainer style="width: 100%; height: 700px;"></div>
+  <div #mapContainer style="width: 100%; height: 700px"></div>
 </ng-template>
-
-

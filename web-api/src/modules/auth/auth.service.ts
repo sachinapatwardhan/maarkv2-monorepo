@@ -63,8 +63,6 @@ export class AuthService {
 
   async login(dto: LoginRequestDto): Promise<SingleResponseDto<any>> {
     try {
-      this.logger.log('login DTO:');
-      console.log(JSON.stringify(dto));
       const user = await this.validateUser(dto);
       if (!user) {
         return {
@@ -74,15 +72,11 @@ export class AuthService {
       }
 
       if (dto.adminOnly == 1) {
-        const hasSuperAdminRole =
-          user.roleNames?.some((role) => role === 'Super Admin') ?? false;
-        if (!hasSuperAdminRole) {
-          if (user.idApp !== dto.appId) {
-            return {
-              success: false,
-              message: 'Invalid source Url',
-            };
-          }
+        if (user.idApp !== dto.appId) {
+          return {
+            success: false,
+            message: 'Invalid source Url',
+          };
         }
         const hasAdminRole =
           user.roleNames?.some(

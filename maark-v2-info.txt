@@ -2,21 +2,13 @@ HC Cargo
 soumyoadmin 
 1234567890
 
-
+npx nx serve maark-web
+VIP8979
 test vehicle: 
 SWB7337 
 
 SMH4018
 GJ 05 RK 2367
-
-sachin.a@bugzstudio.com
-
-
-sachin.a.patwardhan@gmail.com
-doitnow@1975
-
-MONITOR
-Samsung model: LS24C330GAWXXL
 
 MOTHERBOARD
 product: H610M S2 DDR4
@@ -50,9 +42,9 @@ https://adminv2.hc-cargo.com.my/login
 
 
 FTP MAARKV3 FOR ANGULAR FRONT-END APP (np VPN)
-ftp: 10.10.0.181 :21
-adminv2@hc-cargo.com.my
-BHzeWPQKhU6uwYMejnU7
+ftp: 10.10.0.35 :21
+adminv2maark
+WmyHry2iDHp8TkFA
 
 
 FTP MAARKV3 FOR NESTJS BACKEND-END API (VPN required)
@@ -91,6 +83,8 @@ http://git.bugzstudio.com:17778/MaarkAppAngular.git
 tthtrd@yahoo.com
 tth0123353821
 
+SWAGGER
+http://localhost:5100/swagger/index.html
 
 
 maarkdbuser@10.10.1.12:3306
