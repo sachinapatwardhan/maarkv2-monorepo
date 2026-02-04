@@ -17,22 +17,18 @@ import { provideNativeDateAdapter } from '@angular/material/core';
     SimDetailsComponent,
     ListSimDetailsComponent,
     SearchSimDetailsComponent,
-    AddEditViewSimDetailComponent
+    AddEditViewSimDetailComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
-    ReactiveFormsModule, 
+    ReactiveFormsModule,
     RouterModule,
     SharedModule,
     SharedServicesModule,
     SimDetailsRoutingModule,
     NgxMatSelectSearchModule,
-
   ],
-  providers: [
-      provideNativeDateAdapter()
-    ],
-
+  providers: [provideNativeDateAdapter()],
 })
-export class SimDetailsModule { }
+export class SimDetailsModule {}

@@ -1,8 +1,11 @@
 .login-container {
 	position: relative;
 	height: 100vh;
+	height: -webkit-fill-available; /* iOS Safari/Chrome fallback */
+	height: 100dvh; /* Dynamic viewport height - fixes iOS Safari address bar issue */
 	width: 100%;
 	overflow: hidden;
+	background-color: #1a1a2e; /* Fallback background if video fails to load */
   }
   
   .background-video {

@@ -6,19 +6,19 @@ import { AddEditViewSimDetailComponent } from './add-edit-view-sim-detail/add-ed
 
 const routes: Routes = [
   {
-    path: '', component: SimDetailsComponent,
+    path: '',
+    component: SimDetailsComponent,
     children: [
       { path: 'list', component: ListSimDetailsComponent },
       { path: 'add', component: AddEditViewSimDetailComponent },
-      { path: 'edit', component: AddEditViewSimDetailComponent, },
-      { path: 'view', component: AddEditViewSimDetailComponent,  },
-    ]
-  }
+      { path: 'edit', component: AddEditViewSimDetailComponent },
+      { path: 'view', component: AddEditViewSimDetailComponent },
+    ],
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-
-export class SimDetailsRoutingModule { }
+export class SimDetailsRoutingModule {}

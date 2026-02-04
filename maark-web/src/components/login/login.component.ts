@@ -95,15 +95,6 @@ export class LoginComponent
       },
       complete: () => {},
     });
-    this.appInfoService.getLoginSelect().subscribe({
-      next: (res: MultiResponseDto<any>) => {
-        if (!res.success) {
-          return this.snackbarService.showMessage('warning', res.message);
-        }
-        this.appLoginSelection = res.result;
-      },
-      complete: () => {},
-    });
   }
   initAppInfo() {
     const domainName = window.location.hostname;
@@ -194,5 +185,10 @@ export class LoginComponent
       password: this.selectedUser?.password,
     });
     this.cdr.markForCheck();
+  }
+
+  onVideoError(event: Event): void {
+    console.warn('Background video failed to load:', event);
+    // Video will fallback to CSS background color
   }
 }

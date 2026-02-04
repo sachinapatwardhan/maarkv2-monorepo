@@ -1,5 +1,5 @@
 <div class="login-container">
-  <video autoplay muted loop class="background-video">
+  <video autoplay muted loop playsinline webkit-playsinline preload="auto" class="background-video" (error)="onVideoError($event)">
     <source src="https://admin.hc-cargo.com.my/assets/images/backgrounds/bg-map.mp4" type="video/mp4" />
   </video>
   <div class="login-form">

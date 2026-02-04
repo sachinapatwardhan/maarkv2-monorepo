@@ -14,7 +14,7 @@
             matInput
             placeholder="Enter a name"
             [(ngModel)]="filter.deviceId"
-            (ngModelChange)="onModelChange()"
+            (blur)="onModelChange()"
           />
         </mat-form-field>
       </div>

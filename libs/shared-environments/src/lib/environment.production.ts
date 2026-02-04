@@ -3,6 +3,6 @@ export const environment = {
   apiUrl: 'https://apiv2.maark.my/api',
   appImageUrl: 'https://apiv2.maark.my/MediaUploads/FileUpload/',
   appName: 'maarkV2',
-  version: '20260203.01.21577fb',
+  version: '20260204.01.c064d59',
   googleMapsKey: 'AIzaSyAzzv0uzTJsDnsxVoBKYg1xNn8bCBrMErM',
 };

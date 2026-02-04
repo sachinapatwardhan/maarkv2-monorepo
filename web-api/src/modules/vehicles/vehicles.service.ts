@@ -145,8 +145,8 @@ export class VehiclesService extends GenericQueryService<Tblvehicle> {
       this.applyFilters(queryBuilder, this.alias, filters);
 
       const total = await queryBuilder.getCount();
-      const qry = await queryBuilder.getQueryAndParameters();
-      console.log('Count : ', total);
+      // const qry = await queryBuilder.getQueryAndParameters();
+      // console.log('Count : ', total);
       const pagination: Pagination = paginationJson
         ? JSON.parse(paginationJson)
         : { page: 1, limit: 10 };
