@@ -332,6 +332,15 @@
               <span>Attach SIM</span><mat-icon>sim_card</mat-icon>
             </button>
             <button
+              mat-raised-button
+              (click)="goToSimWarranty()"
+              *ngIf="hasPermission('ATTACH-SIM.MENU')"
+              class="w-100"
+              style="display: flex; justify-content: space-between"
+            >
+              <span>SIM Warranty</span><mat-icon>sim_card_alert</mat-icon>
+            </button>
+            <!-- <button
               disabled="true"
               mat-raised-button
               *ngIf="hasPermission('TERMINATE-SIM.MENU')"
@@ -340,7 +349,7 @@
             >
               <span>Terminate SIM</span
               ><mat-icon matListItemIcon>sim_card_alert</mat-icon>
-            </button>
+            </button> -->
           </div>
         </mat-expansion-panel>
         <mat-expansion-panel [expanded]="step() === 6" (opened)="setStep(6)">

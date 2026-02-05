@@ -1,8 +1,29 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { Tblalarm, Tblappinfo, TblAuditLog, Tblcountrymgmt, Tbldeviceagentretailer, TblEmailTemplate, TblGpsData2, TblGpsDeleteCash, Tblgpsdevice, Tbllicencemanager, Tblpermission, Tblrole, Tblrolepermission, Tblsimdetails, Tbltelco, Tbluserinformation, Tblvehicle, TblVehicleGroup, Tblvehicletype } from './entities';
+import {
+  Tblalarm,
+  Tblappinfo,
+  TblAuditLog,
+  Tblcountrymgmt,
+  Tbldeviceagentretailer,
+  TblEmailTemplate,
+  TblGpsData2,
+  TblGpsDeleteCash,
+  Tblgpsdevice,
+  Tbllicencemanager,
+  Tblpermission,
+  Tblrole,
+  Tblrolepermission,
+  Tblsimdetails,
+  Tbltelco,
+  Tbluserinformation,
+  Tblvehicle,
+  TblVehicleGroup,
+  Tblvehicletype,
+} from './entities';
 import { Tbluserinrole } from './entities/Tbluserinrole';
+import { Tblsimreplace } from './entities/Tblsimreplace';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -19,16 +40,18 @@ import { Tbluserinrole } from './entities/Tbluserinrole';
         synchronize: false, // Database-first: Use migrations or update entity classes manually
         // entities: [__dirname + '/entities/*.ts'],
         entities: [
-          Tblalarm, 
-          Tblappinfo, 
-          Tblcountrymgmt, 
-          Tbldeviceagentretailer, 
-          Tblgpsdevice, 
-          Tbllicencemanager, 
-          Tblpermission, 
-          Tblrole, 
+          Tblalarm,
+          Tblappinfo,
+          TblAuditLog,
+          Tblcountrymgmt,
+          Tbldeviceagentretailer,
+          Tblgpsdevice,
+          Tbllicencemanager,
+          Tblpermission,
+          Tblrole,
           Tblrolepermission,
           Tblsimdetails,
+          Tblsimreplace,
           Tbltelco,
           Tbluserinformation,
           Tbluserinrole,
@@ -39,13 +62,11 @@ import { Tbluserinrole } from './entities/Tbluserinrole';
           TblEmailTemplate,
           TblGpsDeleteCash,
           TblAuditLog,
-
         ],
         // autoLoadEntities: true,
         // 'query',
-        logging: [ 'error'],
+        logging: ['error'],
         logger: 'advanced-console', // Use console for detailed logging
-
       }),
     }),
   ],

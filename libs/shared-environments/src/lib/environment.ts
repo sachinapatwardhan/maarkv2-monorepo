@@ -3,5 +3,5 @@ export const environment = {
   apiUrl: 'http://localhost:5100/api',
   appImageUrl: 'http://localhost:5100/MediaUploads/FileUpload/',
   appName: 'maarkV2',
-  version: '20260204.01.c064d59',
+  version: '20260204.01.8b400b7',
 };

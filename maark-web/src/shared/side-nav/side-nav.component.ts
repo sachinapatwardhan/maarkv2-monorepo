@@ -246,4 +246,17 @@ export class SideNavComponent implements OnInit {
       return;
     }
   }
+
+  async goToSimWarranty() {
+    try {
+      if (this.isMobile) {
+        this.accountService.setToggleSideNav();
+      }
+      const routePath = `pages/sim-operations/warranty`;
+      return this.router.navigate([routePath]);
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
 }

@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { AttachSimComponent } from './attach-sim/attach-sim.component';
 import { SimOperationsComponent } from './sim-operations.component';
 import { DetachSimComponent } from './detach-sim/detach-sim.component';
+import { SimWarrantyComponent } from './sim-warranty/sim-warranty.component';
 
 const routes: Routes = [
   {
@@ -12,6 +13,7 @@ const routes: Routes = [
     children: [
       { path: 'attach', component: AttachSimComponent },
       { path: 'detach', component: DetachSimComponent },
+      { path: 'warranty', component: SimWarrantyComponent },
     ],
   },
 ];

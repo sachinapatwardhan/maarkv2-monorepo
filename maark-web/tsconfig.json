@@ -1,16 +1,15 @@
 {
   "compilerOptions": {
-    "target": "es2022",
+    "target": "es2015",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
+    "noFallthroughCasesInSwitch": true
     // "paths": {
     //   "@bugz-mono/shared-dto": ["libs/shared-dto/src/index.ts"]
     // }
-    
   },
   "files": [],
   "include": [],

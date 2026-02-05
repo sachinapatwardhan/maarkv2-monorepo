@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es2022",
+    "target": "ES2022",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "noImplicitOverride": true,
@@ -10,7 +10,7 @@
   },
   "files": [],
   "include": [],
-    "references": [
+  "references": [
     {
       "path": "./tsconfig.lib.json"
     },

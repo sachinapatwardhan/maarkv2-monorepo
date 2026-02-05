@@ -10,14 +10,16 @@
     "importHelpers": true,
     "target": "es2015",
     "module": "esnext",
-    "lib": ["es2020", "dom"],
+    "lib": ["es2015", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
       "@bugz-mono/shared-database": ["libs/shared-database/src/index.ts"],
       "@bugz-mono/shared-dtos": ["libs/shared-dtos/src/index.ts"],
-      "@bugz-mono/shared-environments": ["libs/shared-environments/src/index.ts"],
+      "@bugz-mono/shared-environments": [
+        "libs/shared-environments/src/index.ts"
+      ],
       "@bugz-mono/shared-interfaces": ["libs/shared-interfaces/src/index.ts"],
       "@bugz-mono/shared-services": ["libs/shared-services/src/index.ts"],
       "@bugz-mono/shared-web-dialogs": ["libs/shared-web-dialogs/src/index.ts"]

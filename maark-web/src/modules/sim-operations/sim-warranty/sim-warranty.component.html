@@ -1,0 +1,111 @@
+<div *ngIf="isLoading" class="overlay">
+  <mat-progress-spinner
+    *ngIf="isLoading"
+    mode="indeterminate"
+  ></mat-progress-spinner>
+  <p *ngIf="isLoading"></p>
+</div>
+<app-unauthorized *ngIf="!showContent"></app-unauthorized>
+<div *ngIf="showContent === true" class="content">
+  <mat-card class="container-parent" style="padding: 0px !important">
+    <app-custom-header>
+      <div title>
+        <div class="heading">{{ title }}</div>
+      </div>
+    </app-custom-header>
+    <mat-card class="container-child">
+      <mat-card-content>
+        <form [formGroup]="frmSimDetail">
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <div class="row">
+                <div class="col-lg-6 col-md-6 col-sm-12">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>Old SIM</mat-label>
+                    <input
+                      matInput
+                      formControlName="oldSIM"
+                      placeholder="Enter Old SIM Serial"
+                      (blur)="GetSimBySerialNum('oldSIM')"
+                      (keydown.enter)="
+                        GetSimBySerialNum('oldSIM'); $event.preventDefault()
+                      "
+                    />
+                    <mat-error
+                      *ngIf="frmSimDetail.get('oldSIM')?.hasError('required')"
+                    >
+                      Old SIM Serial is required
+                    </mat-error>
+                    <mat-error
+                      *ngIf="frmSimDetail.get('oldSIM')?.hasError('pattern')"
+                    >
+                      Old SIM Serial must contain 10-25 digits
+                    </mat-error>
+                  </mat-form-field>
+                  <div *ngIf="oldSimRemark.trim().length > 0">
+                    {{ oldSimRemark }}
+                  </div>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-12">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>New SIM</mat-label>
+                    <input
+                      matInput
+                      formControlName="newSIM"
+                      placeholder="Enter New SIM Serial"
+                      (blur)="GetSimBySerialNum('newSIM')"
+                      (keydown.enter)="
+                        GetSimBySerialNum('newSIM'); $event.preventDefault()
+                      "
+                    />
+                    <mat-error
+                      *ngIf="frmSimDetail.get('newSIM')?.hasError('required')"
+                    >
+                      New SIM Serial No. is required
+                    </mat-error>
+                    <mat-error
+                      *ngIf="frmSimDetail.get('newSIM')?.hasError('pattern')"
+                    >
+                      New SIM Serial must contain 10-25 digits
+                    </mat-error>
+                    <mat-error
+                      *ngIf="frmSimDetail.get('newSIM')?.hasError('simMatch')"
+                    >
+                      New SIM cannot be same as Old SIM
+                    </mat-error>
+                  </mat-form-field>
+                  <div *ngIf="newSimRemark.trim().length > 0">
+                    {{ newSimRemark }}
+                  </div>
+                </div>
+              </div>
+            </mat-card-content>
+            <mat-card-content class="mt-2">
+              <div class="row">
+                <div
+                  fxLayout="row"
+                  fxLayoutAlign="start center"
+                  fxLayoutGap="8px"
+                >
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    style="margin-right: 8px"
+                    [disabled]="!frmSimDetail.valid"
+                    (click)="onSubmit()"
+                  >
+                    Replace SIM Warranty
+                  </button>
+
+                  <button mat-flat-button color="warn" (click)="cancel()">
+                    Back
+                  </button>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </mat-card>
+</div>
