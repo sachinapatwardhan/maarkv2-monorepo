@@ -14,10 +14,12 @@
       },
       "configurations": {
         "production": {
-          "tsConfig": "libs/shared-environments/tsconfig.lib.prod.json"},
-        "development": {
-          "tsConfig": "libs/shared-environments/tsconfig.lib.json"}
+          "tsConfig": "libs/shared-environments/tsconfig.lib.json"
         },
+        "development": {
+          "tsConfig": "libs/shared-environments/tsconfig.lib.json"
+        }
+      },
       "defaultConfiguration": "development"
     },
     "test": {

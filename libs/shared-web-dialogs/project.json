@@ -10,16 +10,11 @@
       "executor": "@nx/angular:ng-packagr-lite",
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
-        "project": "libs/shared-web-dialogs/ng-package.json",
-        "styles": [
-          "node_modules/bootstrap/dist/css/bootstrap.min.css",
-          "maark-web/src/styles.scss",
-          "node_modules/@angular/material/prebuilt-themes/indigo-pink.css"
-        ]
+        "project": "libs/shared-web-dialogs/ng-package.json"
       },
       "configurations": {
         "production": {
-          "tsConfig": "libs/shared-web-dialogs/tsconfig.lib.prod.json"
+          "tsConfig": "libs/shared-web-dialogs/tsconfig.lib.json"
         },
         "development": {
           "tsConfig": "libs/shared-web-dialogs/tsconfig.lib.json"

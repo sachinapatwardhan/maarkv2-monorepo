@@ -1,99 +1,103 @@
 .login-container {
-	position: relative;
-	height: 100vh;
-	height: -webkit-fill-available; /* iOS Safari/Chrome fallback */
-	height: 100dvh; /* Dynamic viewport height - fixes iOS Safari address bar issue */
-	width: 100%;
-	overflow: hidden;
-	background-color: #1a1a2e; /* Fallback background if video fails to load */
-  }
-  
-  .background-video {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	z-index: -1;
-  }
-  
-  .login-form {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	height: 100%;
-  }
-  
-  mat-card {
-	width: 100%;
-	max-width: 420px;
-	padding: 20px;
-	background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
-	box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-	border-radius: 10px;
-  }
-
-  
-
- .container {
-	color:#333333;
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 50%;
-	transform: translateY(-50%);
-	padding: 0px 0px;
-	width: 420px;
-	max-width: 420px;
-	margin:auto;
-  }
-
-.mat-card {padding: 0!important;}
-
-.grey-icon {color:#676767;}
-
-.titletop {
-	display: flex;
-    align-items: center;
-	padding: 20px 15px ;
-	justify-content: space-between;
-	background-color: #f6faff;
-	border-radius: 10px 10px 0 0;
+  position: relative;
+  height: 100vh;
+  height: -webkit-fill-available; /* iOS Safari/Chrome fallback */
+  height: 100dvh; /* Dynamic viewport height - fixes iOS Safari address bar issue */
+  width: 100%;
+  overflow: hidden;
+  /* background-color: #1a1a2e; Fallback background if video fails to load */
 }
 
-.footerlinks {
-	display: flex;
-    align-items: center;
-	padding:0 0 10px 0;
-	justify-content: space-between;
+.background-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
 }
 
-.desktopview {display:none;}
-
-.logosize {
-	width:145px;
-	padding: 5px 0px;
-}
-
-::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
-  background-color: #052a60!important;
-}
-
-::ng-deep .mat-checkbox-ripple .mat-ripple-element {
-  background-color: #052a60!important;
-}
-
-::ng-deep .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
-  background-color: #052a60!important;
+.login-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
 }
 
 mat-card {
-	border-radius:10px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+
+.container {
+  color: #333333;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0px 0px;
+  width: 420px;
+  max-width: 420px;
+  margin: auto;
+}
+
+.mat-card {
+  padding: 0 !important;
+}
+
+.grey-icon {
+  color: #676767;
+}
+
+.titletop {
+  display: flex;
+  align-items: center;
+  padding: 20px 15px;
+  justify-content: space-between;
+  background-color: #f6faff;
+  border-radius: 10px 10px 0 0;
+}
+
+.footerlinks {
+  display: flex;
+  align-items: center;
+  padding: 0 0 10px 0;
+  justify-content: space-between;
+}
+
+.desktopview {
+  display: none;
+}
+
+.logosize {
+  width: 145px;
+  padding: 5px 0px;
+}
+
+::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+  background-color: #052a60 !important;
+}
+
+::ng-deep .mat-checkbox-ripple .mat-ripple-element {
+  background-color: #052a60 !important;
+}
+
+::ng-deep .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
+  background-color: #052a60 !important;
+}
+
+mat-card {
+  border-radius: 10px;
 }
 
 #container {
-  color:#333333;
+  color: #333333;
   position: absolute;
   left: 0;
   right: 0;
@@ -102,7 +106,7 @@ mat-card {
   padding: 0px 0px;
   width: 384px;
   max-width: 384px;
-  margin:auto;
+  margin: auto;
 }
 
 #container strong {
@@ -133,11 +137,11 @@ mat-grid-tile div {
 .forgotpassword {
   width: 100%;
   text-align: right;
-  cursor:pointer;
+  cursor: pointer;
 }
 
 .forgotpassword:hover {
-	color: #052a60;
+  color: #052a60;
 }
 
 .example-full-width {
@@ -145,133 +149,135 @@ mat-grid-tile div {
 }
 
 .login-button {
-	padding:5px 0;
-	border-radius: 25px;
-	margin: 0;
-	background-color:#052a60;
-	color:#ffffff;
-	width:75%;
-	font-weight:500;
+  padding: 5px 0;
+  border-radius: 25px;
+  margin: 0;
+  background-color: #052a60;
+  color: #ffffff;
+  width: 75%;
+  font-weight: 500;
 }
 
 .icon-color {
-	color:#fc1555;
+  color: #fc1555;
 }
 
 .margin-bottom {
-	margin-bottom:30px;
+  margin-bottom: 30px;
 }
 
-
 .heading-text {
-	font-size:14px;
-	color:#80a3b8;
-	text-align:right;
-	font-weight:600;
-	text-transform: uppercase;
+  font-size: 14px;
+  color: #80a3b8;
+  text-align: right;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .heading-subtext {
-	font-size:10px;
-	color:#0065a5;
-	text-align:right;
-	font-weight:600;
-	text-transform: uppercase;
-	line-height: 12px;
+  font-size: 10px;
+  color: #0065a5;
+  text-align: right;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 12px;
 }
 
-.loginpad {margin: 30px 0 20px 0;}
-.formpad {margin: 0 10px;}
+.loginpad {
+  margin: 30px 0 20px 0;
+}
+.formpad {
+  margin: 0 10px;
+}
 
 .heading-login {
-	font-size:18px;
-	color:#0065a5;
-	text-align:center;
-	font-weight:500;
-	text-transform: uppercase;
-	line-height: 24px;
+  font-size: 18px;
+  color: #0065a5;
+  text-align: center;
+  font-weight: 500;
+  text-transform: uppercase;
+  line-height: 24px;
 }
 
 .heading-sublogin {
-	font-size:12px;
-	color:#676767;
-	text-align:center;
-	font-weight:300;
-	line-height: 12px;
+  font-size: 12px;
+  color: #676767;
+  text-align: center;
+  font-weight: 300;
+  line-height: 12px;
 }
 
 .example-button-row {
-	text-align:center;
+  text-align: center;
 }
 
 .martop {
-	margin:15px 0;
-	font-size: 13px;
+  margin: 15px 0;
+  font-size: 13px;
 }
 
 .grey-icon {
-    color: #f1f1f1;
+  color: #f1f1f1;
 }
 
 @media screen and (max-width: 1900px) {
-	#container {
-	padding: 0px 10px;
-	width: 90%;
-	margin:auto;
-	max-width: 100%;
-	}
-	.logosize {
-		width:320px;
-	}
+  #container {
+    padding: 0px 10px;
+    width: 90%;
+    margin: auto;
+    max-width: 100%;
+  }
+  .logosize {
+    width: 320px;
+  }
 }
 
 @media screen and (max-width: 980px) {
-	#container {
-	padding: 0px 10px;
-	width: 90%;
-	margin:auto;
-	max-width: 100%;
-	}
-	.logosize {
-		width:320px;
-	}
+  #container {
+    padding: 0px 10px;
+    width: 90%;
+    margin: auto;
+    max-width: 100%;
+  }
+  .logosize {
+    width: 320px;
+  }
 }
 
 @media screen and (max-width: 420px) {
-#container {
-  padding: 0px 10px;
-  width: 90%;
-  margin:auto;
-  max-width: 100%;
-}
+  #container {
+    padding: 0px 10px;
+    width: 90%;
+    margin: auto;
+    max-width: 100%;
+  }
 
-.heading-text {
-	font-size:14px;
-	color:#80a3b8;
-	text-align:right;
-	font-weight:600;
-	text-transform: uppercase;
-}
+  .heading-text {
+    font-size: 14px;
+    color: #80a3b8;
+    text-align: right;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
 
-.logosize {
-	width:125px;
-	padding:5px 0;
-}
+  .logosize {
+    width: 125px;
+    padding: 5px 0;
+  }
 
-.titletop {
-	display: flex;
-	align-items: center;
-	padding: 5px 10px;
-}
+  .titletop {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+  }
 
-.footerlinks {
-	display: flex;
-    align-items: center;	
-	flex-direction: column;
-}
+  .footerlinks {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+  }
 
-.forgotpassword {
-  margin-top:10px;
-}
-
+  .forgotpassword {
+    margin-top: 10px;
+  }
 }

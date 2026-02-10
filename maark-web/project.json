@@ -18,11 +18,11 @@
   "prefix": "app",
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/maark-web",
         "index": "maark-web/src/index.html",
-        "browser": "maark-web/src/main.ts",
+        "main": "maark-web/src/main.ts",
         "polyfills": ["zone.js"],
         "tsConfig": "maark-web/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
@@ -39,7 +39,7 @@
           "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
           "node_modules/leaflet/dist/leaflet.css"
         ],
-        "scripts": []
+        "scripts": ["node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"]
       },
       "configurations": {
         "production": {
