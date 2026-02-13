@@ -1,29 +1,38 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams  } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, Observable, of, throwError } from 'rxjs';
-import { QueryRequestDto, MultiResponseDto, SingleResponseDto,   GetByIdDto, LicenceInfoDto,  } from '@bugz-mono/shared-dtos';
-import { environment } from '@bugz-mono/shared-environments'
+import {
+  QueryRequestDto,
+  MultiResponseDto,
+  SingleResponseDto,
+  GetByIdDto,
+  LicenceInfoDto,
+  RenewLicenceRequestDto,
+} from '@bugz-mono/shared-dtos';
+import { environment } from '@bugz-mono/shared-environments';
 
 @Injectable({
-  providedIn: 'root', 
+  providedIn: 'root',
 })
 export class BillingsApiService {
-  private apiUrl= `${environment.apiUrl}/billings`;
-  
-  constructor(private http: HttpClient) {
-  }
-  getOne(dto:GetByIdDto) :Observable<SingleResponseDto<any>>{
+  private apiUrl = `${environment.apiUrl}/billings`;
+
+  constructor(private http: HttpClient) {}
+  getOne(dto: GetByIdDto): Observable<SingleResponseDto<any>> {
     try {
       let params = new HttpParams();
       if (dto?.id) {
         params = params.append('id', dto?.id);
       }
-      return this.http.get<SingleResponseDto<LicenceInfoDto>>(`${this.apiUrl}/getOne`,{params});  
+      return this.http.get<SingleResponseDto<LicenceInfoDto>>(
+        `${this.apiUrl}/getOne`,
+        { params }
+      );
     } catch (error) {
       console.log(error);
-      return of( {
-        success:false,
+      return of({
+        success: false,
         message: 'API Error',
       });
     }
@@ -40,7 +49,10 @@ export class BillingsApiService {
     if (dto?.propertyJson) {
       params = params.append('propertyJson', dto?.propertyJson);
     }
-    return this.http.get<MultiResponseDto<LicenceInfoDto>>(`${this.apiUrl}/get-licences`, {params});  
+    return this.http.get<MultiResponseDto<LicenceInfoDto>>(
+      `${this.apiUrl}/get-licences`,
+      { params }
+    );
   }
 
   downloadLicencesExcel(dto?: QueryRequestDto) {
@@ -51,13 +63,16 @@ export class BillingsApiService {
     if (dto?.propertyJson) {
       params = params.append('propertyJson', dto?.propertyJson);
     }
-    return this.http.get(`${this.apiUrl}/download-licences`, { params, responseType: 'blob',}).pipe(
-      catchError((error) => {
-        console.error('Download failed:', error);
-        return throwError(() => new Error('Failed to download Excel file'));
-      })
-    );
+    return this.http
+      .get(`${this.apiUrl}/download-licences`, { params, responseType: 'blob' })
+      .pipe(
+        catchError((error) => {
+          console.error('Download failed:', error);
+          return throwError(() => new Error('Failed to download Excel file'));
+        })
+      );
   }
-  
-
+  renewLicences(dto: RenewLicenceRequestDto): Observable<any> {
+    return this.http.post(`${this.apiUrl}/SaveOrderServiceRenew`, dto);
+  }
 }

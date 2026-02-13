@@ -1,0 +1,478 @@
+<div *ngIf="isLoading" class="overlay">
+  <mat-progress-spinner
+    *ngIf="isLoading"
+    mode="indeterminate"
+  ></mat-progress-spinner>
+  <p *ngIf="isLoading"></p>
+</div>
+<div *ngIf="showContent === false" class="unauthorized">
+  <mat-card>
+    <mat-card-content>
+      <mat-card-title>Unauthorized access</mat-card-title>
+    </mat-card-content>
+  </mat-card>
+</div>
+<div *ngIf="showContent === true" class="content">
+  <mat-card class="container-parent" style="padding: 0px !important">
+    <app-custom-header>
+      <div title>Renew Licences User : {{ this.renewUser?.email }}</div>
+      <div
+        headeractions
+        style="display: flex; align-items: center"
+        *ngIf="!this.isSmallScreen"
+      >
+        <button mat-icon-button *ngIf="addFlag === true">
+          <mat-icon class="image-icon" matTooltip="send email"
+            >outgoing_mail</mat-icon
+          ></button
+        >&nbsp;
+        <button mat-icon-button *ngIf="addFlag === true">
+          <mat-icon
+            class="image-icon"
+            matTooltip="renew selected licences"
+            (click)="renewLicences()"
+            >update</mat-icon
+          >
+        </button>
+        &nbsp;
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="menuDisplayMode"
+          aria-label="Example icon-button with a menu"
+        >
+          <mat-icon>display_settings</mat-icon>
+        </button>
+        <mat-menu #menuDisplayMode="matMenu">
+          <button
+            mat-menu-item
+            (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)"
+          >
+            <mat-icon>view_list</mat-icon>
+            <span>List View</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)"
+          >
+            <mat-icon>grid_view</mat-icon>
+            <span>Card View</span>
+          </button>
+        </mat-menu>
+      </div>
+      <div menuactions *ngIf="this.isSmallScreen">
+        <button mat-menu-item *ngIf="addFlag === true">
+          <mat-icon class="image-icon" matTooltip="send email"
+            >outgoing_mail</mat-icon
+          >
+          <span>Send Email</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)">
+          <mat-icon>view_list</mat-icon>
+          <span>List View</span>
+        </button>
+        <button mat-menu-item (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)">
+          <mat-icon>grid_view</mat-icon>
+          <span>Card View</span>
+        </button>
+        <mat-divider></mat-divider>
+      </div>
+    </app-custom-header>
+    <mat-accordion>
+      <mat-expansion-panel #panelSearch>
+        <mat-expansion-panel-header>
+          <mat-panel-title
+            class="header-container"
+            style="display: flex; justify-content: space-between"
+          >
+            <div style="display: flex; align-items: center">
+              <mat-icon color="primary" class="icon-section"
+                >filter_alt</mat-icon
+              >
+            </div>
+            <div>
+              <span color="accent">
+                <b>{{ selectedCount }}</b> licences selected.
+              </span>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <form [formGroup]="frmRenew">
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                  <mat-form-field appearance="fill" class="w-100">
+                    <mat-label>remarks</mat-label>
+                    <input
+                      matInput
+                      formControlName="remark"
+                      placeholder="remarks"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    style="margin-right: 8px"
+                    [disabled]="!frmRenew.valid"
+                    (click)="renewLicences()"
+                  >
+                    Save
+                  </button>
+                  <button mat-flat-button color="warn" (click)="cancel()">
+                    Back
+                  </button>
+                </div>
+              </div>
+              <div class="row">
+                <div
+                  fxLayout="row"
+                  fxLayoutAlign="start center"
+                  fxLayoutGap="8px"
+                ></div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </form>
+      </mat-expansion-panel>
+    </mat-accordion>
+    <!-- <mat-card-content>
+      
+    </mat-card-content> -->
+    <mat-card-content class="container-child">
+      <!-- <mat-card-content *ngIf="isSearchVisible">
+        <app-search-licences
+          [filter]="filter"
+          (onFilterChange)="onFilterChangeTriggered($event)"
+        ></app-search-licences>
+      </mat-card-content> -->
+
+      <mat-card-content *ngIf="displayMode === DISPLAY_MODE.LIST_VIEW">
+        <ng-container
+          *ngTemplateOutlet="tableViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
+      </mat-card-content>
+      <mat-card-content
+        *ngIf="displayMode === DISPLAY_MODE.CARD_VIEW"
+        class="pt-2"
+      >
+        <ng-container
+          *ngTemplateOutlet="cardViewTemplate"
+          style="overflow-y: scroll !important"
+        ></ng-container>
+      </mat-card-content>
+    </mat-card-content>
+    <!-- <mat-paginator
+      [length]="dataSourceFilteredLength"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="gridChange($event)"
+      aria-label="Select page"
+    >
+    </mat-paginator> -->
+  </mat-card>
+</div>
+
+<ng-template #tableViewTemplate>
+  <mat-table [dataSource]="expiredLicences" class="mat-elevation-z8">
+    <ng-container matColumnDef="id">
+      <mat-header-cell *matHeaderCellDef class="fixed-column"
+        >#</mat-header-cell
+      >
+      <mat-cell
+        *matCellDef="let element; let i = index"
+        data-label="#"
+        class="fixed-column"
+      >
+        <mat-icon
+          [class]="element.device?.licences?.[0]?.licenceStatus"
+          [matTooltip]="element.device?.licences?.[0]?.licenceStatus"
+          matTooltipPosition="above"
+          matTooltipShowDelay="500"
+          style="cursor: pointer"
+          >label</mat-icon
+        >
+        &nbsp;{{ i + 1 }}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="deviceInfo">
+      <mat-header-cell *matHeaderCellDef>Device Info</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="deviceInfo">
+        <div class="row w-100">
+          <div class="col-md-12 col-lg-12">
+            <span
+              ><b>{{ element?.device?.deviceId }}</b
+              >&nbsp;({{ element?.deviceCompany }})</span
+            >
+          </div>
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <span class="pt-1"
+              ><mat-icon style="color: gray">{{
+                getVehicleTypeIcon(element.vehicleType?.type)
+              }}</mat-icon></span
+            >&nbsp;
+            <span>{{ element?.name }}</span>
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <!-- <ng-container matColumnDef="simInfo">
+      <mat-header-cell *matHeaderCellDef>SIM info</mat-header-cell>
+      <mat-cell *matCellDef="let element" data-label="simInfo">
+        <div class="row w-100">
+          <div class="col-md-12 col-lg-12">
+            <span>{{ element?.simSerialNum }}</span
+            >&nbsp;
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span *ngIf="element?.simPhoneNum">{{ element?.simPhoneNum }}</span
+            >&nbsp;<span *ngIf="element?.simStatus"
+              >({{ element?.simStatus }})</span
+            >
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container> -->
+    <ng-container matColumnDef="userInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >User</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="userInfo">
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">alternate_email</mat-icon
+            >&nbsp;{{ element?.user?.email }}
+          </div>
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">call</mat-icon>&nbsp;{{
+              element?.user?.phone
+            }}
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="licenceInfo">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Licence</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="licenceInfo">
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; justify-content: space-between"
+          >
+            <span [class]="element.device?.licences?.[0]?.licenceStatus"
+              >expiery:&nbsp;{{
+                element?.device?.licences?.[0]?.expiryDate | date : 'dd-MM-yyyy'
+              }}</span
+            >
+            <span
+              [class]="element.device?.licences?.[0]?.licenceStatus"
+              *ngIf="element?.device?.licences?.[0]?.daysLeft"
+              >{{ element?.device?.licences?.[0]?.daysLeft }}</span
+            >
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span>{{ element?.device?.licences?.[0]?.licenceType }}</span
+            >&nbsp;
+            <span *ngIf="element?.licenceRenewalType"
+              >(
+              {{ element?.device?.licences?.[0]?.licenceRenewalType }} )</span
+            >
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <!-- <ng-container matColumnDef="daysToExpire">
+      <mat-header-cell *matHeaderCellDef class="mobile-display-header"
+        >Recent</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element" data-label="recentActivity">
+        <div class="row w-100">
+          <div class="col-md-12 col-lg-12" style="display: flex">
+            <span>Last Login:&nbsp;</span>
+            <span>{{
+              element?.lastLoginDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span>Last GPS:</span>
+            <span>{{
+              element?.lastGpsDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
+          </div>
+        </div>
+      </mat-cell>
+    </ng-container> -->
+
+    <ng-container matColumnDef="action">
+      <mat-header-cell *matHeaderCellDef class="fixed-column">
+        <mat-checkbox (change)="toggleAll($event)" [checked]="isAllSelected()">
+        </mat-checkbox>
+      </mat-header-cell>
+      <mat-cell
+        *matCellDef="let element"
+        data-label="Action"
+        class="fixed-column"
+      >
+        <mat-checkbox
+          [(ngModel)]="element.selected"
+          (change)="updateSelectionCount()"
+        >
+        </mat-checkbox>
+      </mat-cell>
+    </ng-container>
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns" class="hover-row">
+    </mat-row>
+  </mat-table>
+</ng-template>
+
+<ng-template #cardViewTemplate>
+  <div class="card-container">
+    <mat-card *ngFor="let element of expiredLicences" class="card">
+      <mat-card-header
+        appearance="outlined"
+        [class]="element.device?.licences[0]?.licenceStatus"
+      >
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+            "
+          >
+            <span
+              ><b>{{ element?.deviceId }}</b></span
+            >
+            <span>{{ element?.device?.deviceType }}</span>
+          </div>
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <span class="pt-1"
+              ><mat-icon style="color: gray">{{
+                getVehicleTypeIcon(element?.vehicleType?.type)
+              }}</mat-icon></span
+            >&nbsp;
+            <span>{{ element?.name }}</span>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        SIM Info.
+        <!-- <div class="row w-100">
+          <div class="col-md-12 col-lg-12">
+            <span>Serial.&nbsp;{{ element?.simSerialNum }}</span
+            >&nbsp;
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span *ngIf="element?.simPhoneNum"
+              >Phone:&nbsp;{{ element?.simPhoneNum }}</span
+            >&nbsp;<span *ngIf="element?.simStatus"
+              >({{ element?.simStatus }})</span
+            >
+          </div>
+        </div> -->
+      </mat-card-content>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        User
+
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">alternate_email</mat-icon
+            >&nbsp;{{ element?.email }}
+          </div>
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; align-items: center"
+          >
+            <mat-icon style="color: gainsboro">call</mat-icon>&nbsp;{{
+              element?.phone
+            }}
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        licence Info.
+        <div class="row w-100">
+          <div
+            class="col-md-12 col-lg-12"
+            style="display: flex; justify-content: space-between"
+          >
+            <span [class]="element.device?.licences[0]?.licenceStatus"
+              >expiery:&nbsp;{{
+                element?.device?.licences[0]?.expiryDate | date : 'dd-MM-yyyy'
+              }}</span
+            >
+            <span
+              [class]="element.device?.licences[0]?.licenceStatus"
+              *ngIf="element?.daysLeft"
+              >{{ element?.device?.licences[0]?.daysLeft }}</span
+            >
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span>{{ element?.device?.licences[0]?.licenceType }}</span
+            >&nbsp;
+            <span *ngIf="element?.device?.licences[0]?.licenceRenewalType"
+              >( {{ element?.device?.licences[0]?.licenceRenewalType }} )</span
+            >
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-divider></mat-divider>
+      <mat-card-content appearance="outlined">
+        Recent activity
+        <!-- <div class="row w-100">
+          <div class="col-md-12 col-lg-12" style="display: flex">
+            <span>Last Login:&nbsp;</span>
+            <span>{{
+              element?.lastLoginDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
+          </div>
+          <div class="col-md-12 col-lg-12">
+            <span>Last GPS:</span>
+            <span>{{
+              element?.lastGpsDate | date : 'dd-MM-yyyy hh:mm a'
+            }}</span>
+          </div>
+        </div> -->
+      </mat-card-content>
+      <mat-divider></mat-divider>
+    </mat-card>
+  </div>
+</ng-template>
+
+<!-- <app-custom-header>
+  <div title>
+    <div class="heading">RENEW LICENCES</div>
+  </div>
+  <div headeractions>
+    
+  </div>
+</app-custom-header>
+<mat-card class="container-parent">
+  <mat-card-content> </mat-card-content>
+</mat-card> -->

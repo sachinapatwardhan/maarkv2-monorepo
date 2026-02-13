@@ -5,13 +5,19 @@ import {
   Tblalarm,
   Tblappinfo,
   TblAuditLog,
+  Tblbillingaddress,
   Tblcountrymgmt,
+  Tblcountrystatemgmt,
   Tbldeviceagentretailer,
   TblEmailTemplate,
   TblGpsData2,
   TblGpsDeleteCash,
   Tblgpsdevice,
   Tbllicencemanager,
+  Tblorderservice,
+  Tblorderserviceitem,
+  Tblorderservicestatus,
+  Tblorderstatus,
   Tblpermission,
   Tblrole,
   Tblrolepermission,
@@ -24,6 +30,7 @@ import {
 } from './entities';
 import { Tbluserinrole } from './entities/Tbluserinrole';
 import { Tblsimreplace } from './entities/Tblsimreplace';
+import { TblOrder } from './entities/Tblorder';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -62,6 +69,14 @@ import { Tblsimreplace } from './entities/Tblsimreplace';
           TblEmailTemplate,
           TblGpsDeleteCash,
           TblAuditLog,
+          TblOrder,
+          Tblorderstatus,
+          Tblorderservice,
+          Tblorderserviceitem,
+          Tblorderservicestatus,
+          Tblbillingaddress,
+          Tblcountrymgmt,
+          Tblcountrystatemgmt,
         ],
         // autoLoadEntities: true,
         // 'query',

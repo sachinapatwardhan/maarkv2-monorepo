@@ -325,9 +325,9 @@
         <button
           mat-mini-fab
           aria-label="Example icon button with a menu icon"
-          (click)="openRenewLicencesDialog(45)"
+          (click)="onActionClick(ACTION_MODE.EDIT, element.idUser)"
         >
-          <mat-icon style="color: aliceblue">restore</mat-icon>
+          <mat-icon style="color: aliceblue">event_repeat</mat-icon>
         </button>
         <!-- <button mat-mini-fab>
           <mat-icon class="image-icon" matTooltip="Renew Licence">sync_lock</mat-icon>

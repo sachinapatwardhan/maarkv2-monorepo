@@ -627,6 +627,19 @@ export class VehiclesService extends GenericQueryService<Tblvehicle> {
       if (ownTransaction) await runner.release();
     }
   }
+  async getAllVehicleExpireByUser(idUser: number): Promise<any[]> {
+    const vehicles = await this.vehicleRepository
+      .createQueryBuilder(this.alias)
+      .leftJoinAndSelect(`${this.alias}.user`, 'user')
+      .leftJoinAndSelect(`${this.alias}.device`, 'device')
+      .innerJoinAndSelect('device.licences', 'licenceManager')
+      .leftJoinAndSelect(`${this.alias}.vehicleType`, 'vehicleType')
+      .where(`${this.alias}.iduser = :idUser`, { idUser })
+      .andWhere(`${this.alias}.isDelete = :isDelete`, { isDelete: 0 })
+      .getMany();
+    console.log('vehicles: ', vehicles);
+    return vehicles;
+  }
   //#region MANAGE EXCEL IMPORT EXPORT
   async generateVehiclesExcelFile(filtersJson?: string): Promise<string> {
     try {

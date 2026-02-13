@@ -13,18 +13,21 @@ import { AddEditViewLicenceComponent } from './add-edit-view-licence/add-edit-vi
 import { LicencesRoutingModule } from './licences-routing.module';
 import { LicenceMaterialModule } from './licence-material.module';
 import { RenewLicencesDialogComponent } from './renew-licences-dialog/renew-licences-dialog';
+import { RenewLicencesComponent } from './renew-licences/renew-licences.component';
+
 @NgModule({
   declarations: [
     LicencesComponent,
     ListLicencesComponent,
     SearchLicencesComponent,
+    RenewLicencesComponent,
     AddEditViewLicenceComponent,
-    RenewLicencesDialogComponent
+    RenewLicencesDialogComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
-    ReactiveFormsModule, 
+    ReactiveFormsModule,
     HttpClientModule,
     RouterModule,
     SharedModule,
@@ -33,11 +36,6 @@ import { RenewLicencesDialogComponent } from './renew-licences-dialog/renew-lice
     LicencesRoutingModule,
     NgxMatSelectSearchModule,
   ],
-  providers: [
-    
-  ],
-
+  providers: [],
 })
-export class LicencesModule {
-
- }
+export class LicencesModule {}
