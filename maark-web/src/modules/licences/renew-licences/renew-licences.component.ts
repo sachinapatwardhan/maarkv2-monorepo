@@ -28,6 +28,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   RenewLicenceProductDto,
   RenewLicenceRequestDto,
+  SendRenewEmailDto,
   SingleResponseDto,
 } from '@bugz-mono/shared-dtos';
 
@@ -141,12 +142,14 @@ export class RenewLicencesComponent
       this.expiredLicences.every((row) => row.selected)
     );
   }
+
   async renewLicences() {
     if (!this.frmRenew.valid) return;
-
-    const lstProduct = this.prepareProductsForRenew(
-      this.expiredLicences.filter((x) => x.selected)
+    if (this.selectedCount == 0) return;
+    const selectedProducts = (this.expiredLicences ?? []).filter(
+      (x) => x.selected === true
     );
+    const lstProduct = this.prepareProductsForRenew(selectedProducts);
     const payload: RenewLicenceRequestDto = {
       idUser: this.renewUser.idUser,
       idApp: Number(window.localStorage.getItem('appId')),

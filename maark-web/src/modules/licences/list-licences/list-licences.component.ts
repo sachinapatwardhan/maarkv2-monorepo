@@ -3,6 +3,7 @@ import {
   BillingsApiService,
   GPSDevicesApiService,
 } from '@bugz-mono/shared-services';
+import { SendRenewEmailDto, SingleResponseDto } from '@bugz-mono/shared-dtos';
 import { BaseEntityListComponent } from '../../../shared/base-components/base-entity-list.component';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,6 +20,8 @@ import { SharedDialogService } from '@bugz-mono/shared-web-dialogs';
 import { MatDialog } from '@angular/material/dialog';
 import { SearchLicenceModel } from '../../../models/search/search-licence.model';
 import { RenewLicencesDialogComponent } from '../renew-licences-dialog/renew-licences-dialog';
+import { SelectionModel } from '@angular/cdk/collections';
+
 @Component({
   selector: 'app-list-licences',
   templateUrl: './list-licences.component.html',
@@ -36,13 +39,15 @@ export class ListLicencesComponent
 
   filter: SearchLicenceModel = new SearchLicenceModel();
   filterDescription = '';
+  selection = new SelectionModel<any>(true, []);
+  selectedCount = 0;
   queryOptions: QueryRequestDto = {};
   isSearchVisible = true;
   deviceDetails: any;
   constructor(
     breakpointObserver: BreakpointObserver,
     private readonly commonServie: CommonService,
-    private readonly billingsService: BillingsApiService,
+    private readonly billingsApiService: BillingsApiService,
     private router: Router,
     private route: ActivatedRoute,
     accountService: AccountsService,
@@ -97,7 +102,7 @@ export class ListLicencesComponent
       return;
     }
 
-    let searchAppJson = `{"field":"app.id","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
+    let searchAppJson = `{"field":"idApp","operator":"eq","value":"${this.accountService.getAppId()}","combine":"and"}`;
     let searchDeviceJson = '';
     if (this.filter.device && this.filter.device.length > 0) {
       searchDeviceJson = `{"field":"gpsDevice.deviceId","operator":"like","value":"${this.filter.device}","combine":"and"}`;
@@ -128,7 +133,7 @@ export class ListLicencesComponent
   async loadData() {
     await this.generateQueryOptions();
     this.isLoading = true;
-    this.billingsService.getAllLicences(this.queryOptions).subscribe({
+    this.billingsApiService.getAllLicences(this.queryOptions).subscribe({
       next: (res) => {
         if (!res.success) {
           this.snackbarService.showMessage('error', 'Failure', res.message);
@@ -149,17 +154,99 @@ export class ListLicencesComponent
       `${res.data?.resultCount} found`,
       'Successfully Fetched Devices'
     );
-    this.entities = res.data?.result ?? [];
+    if (res.data?.resultCount > 0) {
+      this.entities = res.data?.result ?? [];
+    }
     this.dataSourceFilteredLength = res.data?.resultCount;
+    this.selection.clear();
   }
   gridChange(event: PageEvent): void {
     this.setPagination(event.pageIndex + 1, event.pageSize);
     this.loadData();
   }
+  async updateSelectionCount() {
+    this.selectedCount = this.entities.filter((x) => x.selected).length;
+  }
+  isAllSelected(): boolean {
+    const numSelected = this.selection?.selected?.length || 0;
+    const numRows = this.entities?.length || 0;
+    return numSelected === numRows && numRows > 0;
+  }
+  masterToggle(): void {
+    if (!this.entities) return;
+
+    if (this.isAllSelected()) {
+      this.selection.clear();
+    } else {
+      this.entities.forEach((row) => this.selection.select(row));
+    }
+  }
+  toggleRow(row: any): void {
+    this.selection.toggle(row);
+  }
+
+  isSelected(row: any): boolean {
+    return this.selection.isSelected(row);
+  }
+
+  async sendEmail() {
+    console.log('selected devices: ', this.selection.selected.length);
+    if (this.selection.selected.length === 0) {
+      return this.snackbarService.showMessage(
+        'error',
+        'Failure',
+        'Please select at least one device'
+      );
+    }
+    const idApp = Number(localStorage.getItem('appId'));
+    const selectedProducts = this.selection.selected.map((x) => {
+      const licence = x.device?.licences?.[0];
+
+      return {
+        deviceId: x.deviceId,
+        vehicleName: x.vehicleName,
+        expiryDate: licence?.expiryDate,
+        idUser: x.idUser,
+        idApp: x.idApp,
+        email: x.user?.email,
+        appName: x.device?.appName,
+      };
+    });
+
+    console.log('selectedProducts: ', selectedProducts);
+    const dto: SendRenewEmailDto = {
+      idApp: Number(localStorage.getItem('appId')),
+      lstRenewalList: selectedProducts,
+    };
+    console.log('DTO: ', dto);
+    this.billingsApiService.sendEmailNotification(dto).subscribe({
+      next: (res: SingleResponseDto<any>) => {
+        console.log('update response:', res);
+        if (!res.success) {
+          this.dialogService.openAlertDialog(
+            'warning',
+            'Send email failed',
+            res.message
+          );
+          return;
+        }
+
+        this.dialogService.openAlertDialog(
+          'success',
+          'Success',
+          `Send Email success!!`
+        );
+        // this.location.back();
+      },
+      error: (err) => {
+        this.snackbarService.showMessage('info', 'Unable to send emails.');
+      },
+    });
+  }
 
   downloadExcel() {
     this.generateQueryOptions();
-    this.billingsService
+    this.billingsApiService
       .downloadLicencesExcel(this.queryOptions)
       .subscribe((blob) => {
         const url = window.URL.createObjectURL(blob);

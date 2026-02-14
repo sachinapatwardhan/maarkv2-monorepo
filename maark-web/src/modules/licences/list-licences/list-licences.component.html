@@ -24,11 +24,9 @@
         *ngIf="!this.isSmallScreen"
       >
         <mat-slide-toggle labelPosition="before" [(ngModel)]="isSearchVisible"
-          ><span style="color: white !important; font-size: 12px"
-            >Search...</span
-          > </mat-slide-toggle
+          ><span>Search...</span> </mat-slide-toggle
         >&nbsp;&nbsp;
-        <button mat-icon-button *ngIf="addFlag === true">
+        <button mat-icon-button (click)="sendEmail()">
           <mat-icon class="image-icon" matTooltip="send email"
             >outgoing_mail</mat-icon
           ></button
@@ -72,10 +70,14 @@
           >
         </div>
         <mat-divider></mat-divider>
-        <button mat-menu-item *ngIf="addFlag === true">
-          <mat-icon class="image-icon" matTooltip="send email"
-            >outgoing_mail</mat-icon
+        <button mat-menu-item>
+          <mat-icon
+            class="image-icon"
+            matTooltip="send email"
+            (click)="sendEmail()"
           >
+            outgoing_mail
+          </mat-icon>
           <span>Send Email</span>
         </button>
         <button mat-menu-item *ngIf="addFlag === true">
@@ -313,15 +315,21 @@
       </mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
-      <mat-header-cell *matHeaderCellDef class="fixed-column"
-        >Action</mat-header-cell
-      >
+      <mat-header-cell *matHeaderCellDef>
+        <mat-checkbox (change)="masterToggle()" [checked]="isAllSelected()">
+        </mat-checkbox>
+      </mat-header-cell>
       <mat-cell
         *matCellDef="let element"
         data-label="Action"
         class="fixed-column"
       >
-        {{ element.action }}
+        <mat-checkbox
+          [checked]="isSelected(element)"
+          (change)="toggleRow(element)"
+        >
+        </mat-checkbox>
+
         <button
           mat-mini-fab
           aria-label="Example icon button with a menu icon"
@@ -329,6 +337,7 @@
         >
           <mat-icon style="color: aliceblue">event_repeat</mat-icon>
         </button>
+
         <!-- <button mat-mini-fab>
           <mat-icon class="image-icon" matTooltip="Renew Licence">sync_lock</mat-icon>
         </button> -->

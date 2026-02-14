@@ -12,7 +12,7 @@ export class SharedDialogService {
 
   openAlertDialog(type: 'success' | 'error' | 'warning' | 'info',title: string, message?: string): Observable<boolean> {
     const dialogRef = this.dialog.open(AlertDialogComponent, {
-      data: { title, message },
+      data: { type, title, message, showCancel: false },
       width: '400px',
       panelClass: `dialog-${type}`,
     },
@@ -24,8 +24,9 @@ export class SharedDialogService {
     type: 'success' | 'error' | 'warning' | 'info',title: string, message?: string
   ): Observable<boolean> {
     const dialogRef = this.dialog.open(AlertDialogComponent, {
-      data: { title, message },
+      data: { type, title, message, showCancel: true, confirmText: 'OK', cancelText: 'Cancel' },
       width: '400px',
+      panelClass: `dialog-${type}`,
     });
     return dialogRef.afterClosed();
   }

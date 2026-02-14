@@ -27,3 +27,4 @@ export * from './Tblorderstatus';
 export * from './Tblorderservice';
 export * from './Tblorderserviceitem';
 export * from './Tblorderservicestatus';
+export * from './Tblemailsettingsys';

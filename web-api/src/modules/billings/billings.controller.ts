@@ -16,6 +16,7 @@ import {
   MultiResponseDto,
   RenewLicenceRequestDto,
   SingleResponseDto,
+  SendRenewEmailDto,
 } from '@bugz-mono/shared-dtos';
 import { createReadStream } from 'fs';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -85,6 +86,24 @@ export class BillingsController {
       return await this.billingsService.saveOrderServiceRenew(dto, req.user);
     } catch (error) {
       this.logger.error('SaveOrderServiceRenew=>', error);
+      return {
+        success: false,
+        message:
+          error?.response?.message || error?.message || 'Something went wrong',
+      };
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('SendEmailNotification')
+  async sendRenewEmail(
+    @Request() req: any,
+    @Body() dto: SendRenewEmailDto
+  ): Promise<SingleResponseDto<any>> {
+    try {
+      return await this.billingsService.sendRenewEmail(dto, req.user);
+    } catch (error) {
+      this.logger.error('SendEmailNotification=>', error);
       return {
         success: false,
         message:

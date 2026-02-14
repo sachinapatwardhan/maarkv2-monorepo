@@ -9,6 +9,7 @@ import {
   GetByIdDto,
   LicenceInfoDto,
   RenewLicenceRequestDto,
+  SendRenewEmailDto,
 } from '@bugz-mono/shared-dtos';
 import { environment } from '@bugz-mono/shared-environments';
 
@@ -74,5 +75,9 @@ export class BillingsApiService {
   }
   renewLicences(dto: RenewLicenceRequestDto): Observable<any> {
     return this.http.post(`${this.apiUrl}/SaveOrderServiceRenew`, dto);
+  }
+
+  sendEmailNotification(dto: SendRenewEmailDto): Observable<any> {
+    return this.http.post(`${this.apiUrl}/SendEmailNotification`, dto);
   }
 }

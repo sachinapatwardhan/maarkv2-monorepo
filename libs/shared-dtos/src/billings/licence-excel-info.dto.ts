@@ -5,6 +5,7 @@ export class LicenceExcelInfoDto {
     phone?: string;
     expiryDate?: Date;
     daysLeft?: string;
+    licenceStatus?: string;
     licenceType?: string;
     licenceRenewalType?: string;
     lastLoginDate?: Date;

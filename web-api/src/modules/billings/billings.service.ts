@@ -4,9 +4,11 @@ import {
   BadRequestException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { GenericQueryService } from '../../services/generic-query.service';
 import {
   Tbldeviceagentretailer,
+  TblEmailSettingSys,
   Tblgpsdevice,
   Tbllicencemanager,
   Tblorderservice,
@@ -28,18 +30,39 @@ import {
   LicenceInfoDto,
   PropertyFilter,
   RenewLicenceRequestDto,
+  SendRenewEmailDto,
   SingleResponseDto,
 } from '@bugz-mono/shared-dtos';
 import { Pagination } from '@bugz-mono/shared-interfaces';
 import * as XLSX from 'xlsx';
 import { join } from 'path';
-import { generateRandomFileName } from '../../services/utilities';
+import {
+  generateRandomFileName,
+  replacePlaceholders,
+} from '../../services/utilities';
+import * as nodemailer from 'nodemailer';
+import { EmailTemplateService } from '../emailTemplate/emailTemplate.service';
+import { AuditLogService } from '../auditLog/auditLog.service';
 
 @Injectable()
 export class BillingsService extends GenericQueryService<Tbllicencemanager> {
   private readonly logger = new Logger(BillingsService.name);
   private alias = 'tbllicencemanager';
   excelColumns = ['IMEI', 'SIMSerialnumber', 'SIMPhoneno', 'Version'];
+
+  private computeLicenceStatus(expiryDate?: Date | string | null): string {
+    if (!expiryDate) return 'undefined';
+    const expiry =
+      expiryDate instanceof Date ? expiryDate : new Date(expiryDate);
+    if (!Number.isFinite(expiry.getTime())) return 'undefined';
+
+    const today = new Date();
+    const timeDiff = expiry.getTime() - today.getTime();
+    const days = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    if (days <= 0) return 'Expired';
+    if (days <= 30) return 'ExpiringSoon';
+    return 'Active';
+  }
 
   private generateOrderNumber(): string {
     const random = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -49,9 +72,224 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager> {
   constructor(
     private readonly dataSource: DataSource,
     @InjectRepository(Tbllicencemanager)
-    private readonly licenceRepository: Repository<Tbllicencemanager>
+    private readonly licenceRepository: Repository<Tbllicencemanager>,
+    @InjectRepository(TblEmailSettingSys)
+    private readonly emailSettingRepository: Repository<TblEmailSettingSys>,
+    private readonly emailTemplateService: EmailTemplateService,
+    private readonly auditLogService: AuditLogService,
+    private readonly configService: ConfigService
   ) {
     super(licenceRepository);
+  }
+
+  private smtpPort(): number {
+    const raw =
+      this.configService.get<string | number>('SMTPport') ??
+      this.configService.get<string | number>('SMTP_PORT') ??
+      465;
+    const port = Number(raw);
+    return Number.isFinite(port) && port > 0 ? port : 465;
+  }
+
+  private smtpSecure(port: number): boolean {
+    const raw =
+      this.configService.get<string>('SMTPsecure') ??
+      this.configService.get<string>('SMTP_SECURE');
+
+    if (raw == null) return port === 465;
+    return raw === 'true' || raw === '1';
+  }
+
+  private async sendEmailUsingSmtpSettings(
+    settings: TblEmailSettingSys,
+    mail: { from: string; to: string; subject: string; html: string }
+  ): Promise<void> {
+    const port = this.smtpPort();
+    const secure = this.smtpSecure(port);
+
+    const transporter = nodemailer.createTransport({
+      service: settings.smtpService || undefined,
+      host: settings.smtpHost || undefined,
+      port,
+      secure,
+      auth: {
+        user: settings.smtpUser,
+        pass: settings.smtpPass,
+      },
+      tls: {
+        rejectUnauthorized: false,
+      },
+    });
+
+    await transporter.sendMail(mail);
+  }
+
+  async sendRenewEmail(
+    dto: SendRenewEmailDto,
+    actor: { userId: number; username: string }
+  ): Promise<SingleResponseDto<any>> {
+    if (
+      !dto ||
+      !Array.isArray(dto.lstRenewalList) ||
+      dto.lstRenewalList.length === 0
+    ) {
+      throw new BadRequestException('lstRenewalList is required');
+    }
+
+    const template = await this.emailTemplateService.getByName(
+      'Renew Device Email'
+    );
+    if (!template) {
+      return {
+        success: false,
+        message: 'Please Add Renew Device Email Template.',
+      };
+    }
+
+    const grouped = new Map<
+      string,
+      {
+        idUser: number;
+        idApp: number;
+        email: string;
+        appName: string;
+        vehicles: {
+          vehicleName?: string;
+          deviceId?: string;
+          expiryDate?: string;
+        }[];
+      }
+    >();
+
+    for (const row of dto.lstRenewalList) {
+      const idUser = Number(row?.idUser);
+      const idApp = Number(row?.idApp ?? dto.idApp);
+      const email = (row?.email ?? '').toString();
+      const appName = (row?.appName ?? '').toString();
+
+      if (!Number.isFinite(idUser) || idUser <= 0) continue;
+      if (!Number.isFinite(idApp) || idApp <= 0) continue;
+      if (!email) continue;
+
+      const key = `${idUser}#${idApp}`;
+      const existing = grouped.get(key);
+
+      const vehicle = {
+        vehicleName: row?.vehicleName,
+        deviceId: row?.deviceId,
+        expiryDate: row?.expiryDate,
+      };
+
+      if (existing) {
+        existing.vehicles.push(vehicle);
+      } else {
+        grouped.set(key, {
+          idUser,
+          idApp,
+          email,
+          appName,
+          vehicles: [vehicle],
+        });
+      }
+    }
+
+    const groups = Array.from(grouped.values());
+    if (groups.length === 0) {
+      throw new BadRequestException('No valid renewal rows found.');
+    }
+
+    const appIds = Array.from(new Set(groups.map((g) => g.idApp)));
+    const settings = await this.emailSettingRepository.find({
+      where: { idApp: In(appIds) },
+    });
+
+    const failures: Array<{ idApp: number; email: string; error: string }> = [];
+    let sentCount = 0;
+
+    for (const g of groups) {
+      const smtp = settings.find((s) => s.idApp === g.idApp);
+      if (!smtp) {
+        failures.push({
+          idApp: g.idApp,
+          email: g.email,
+          error: `Email settings not found for IdApp=${g.idApp}`,
+        });
+        continue;
+      }
+
+      const orderDetail = g.vehicles
+        .map((v, idx) => {
+          const vehicleName = v.vehicleName ?? '';
+          const deviceId = v.deviceId ?? '';
+          const expiryDate = v.expiryDate ?? '';
+          return (
+            '<div>&nbsp;</div>' +
+            '<div>' +
+            String(idx + 1) +
+            '.<span style="white-space:pre"> </span>' +
+            vehicleName +
+            ' (' +
+            deviceId +
+            ') -&gt; ' +
+            expiryDate +
+            '</div>' +
+            '<div>-----------------------------------------</div>'
+          );
+        })
+        .join('');
+
+      const html = replacePlaceholders(template.emailBody ?? '', {
+        Email: g.email,
+        AppName: g.appName,
+        OrderDetail: orderDetail,
+      });
+
+      const from =
+        smtp.defaultEmailFrom || template.emailFrom || smtp.smtpUser || '';
+      const subject = template.emailSubject ?? 'Renew Device Email';
+
+      try {
+        await this.sendEmailUsingSmtpSettings(smtp, {
+          from,
+          to: g.email,
+          subject,
+          html,
+        });
+
+        sentCount += 1;
+        await this.auditLogService.create({
+          type: 'Renew Device Email',
+          createdby: actor?.username,
+          message: `Renew Device Email Send: (${g.email})`,
+        });
+      } catch (error: any) {
+        failures.push({
+          idApp: g.idApp,
+          email: g.email,
+          error: error?.message || error?.toString?.() || 'Unknown error',
+        });
+      }
+    }
+
+    if (failures.length > 0) {
+      return {
+        success: false,
+        message: `Email sending failed for ${failures.length} recipient(s).`,
+        data: {
+          result: {
+            sentCount,
+            failureCount: failures.length,
+            failures,
+          },
+        },
+      };
+    }
+
+    return {
+      success: true,
+      message: 'Email Send to Customer Successfully.',
+      data: { result: { sentCount } },
+    };
   }
 
   private toNumber(value: unknown, fallback = 0): number {
@@ -392,7 +630,6 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager> {
         : { page: 1, limit: 50 };
       this.applyPagination(queryBuilder, pagination);
       const result = await queryBuilder.getMany();
-      console.log('licences result: ', result);
       const licences: LicenceInfoDto[] = result.map((entity) => {
         return {
           id: entity.id,
@@ -497,14 +734,26 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager> {
           phone: entity.gpsDevice?.vehicle?.user?.phone,
           expiryDate: entity.expiryDate,
           daysLeft: entity.daysToExpire,
-          licenceStatus: entity.licenceStatus,
+          licenceStatus: this.computeLicenceStatus(entity.expiryDate),
           licenceRenewalType: entity.licenceRenewalType,
           lastLoginDate: entity.gpsDevice?.vehicle?.user?.lastLogin,
           simStatus: entity.gpsDevice?.simDetail?.status,
         };
       });
 
-      const worksheet = XLSX.utils.json_to_sheet(licences);
+      const worksheet = XLSX.utils.json_to_sheet(licences, {
+        header: [
+          'deviceId',
+          'email',
+          'phone',
+          'expiryDate',
+          'daysLeft',
+          'licenceStatus',
+          'licenceRenewalType',
+          'lastLoginDate',
+          'simStatus',
+        ],
+      });
       this.autoFitColumns(worksheet, licences);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'GPS Devices');

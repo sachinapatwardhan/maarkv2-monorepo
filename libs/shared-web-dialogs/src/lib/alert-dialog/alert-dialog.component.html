@@ -1,12 +1,40 @@
-<mat-card-content>
-  <mat-card-header color="accent" >
-    <H2>{{data.title}}</H2>
-  </mat-card-header>
-  <mat-card-content >
-    <p>{{data.message}}</p>
-    <mat-card-footer>
-      <button mat-flat-button color="accent" (click)="onConfirm()" cdkFocusInitial >OK</button>
-      <button mat-button (click)="onCancel()">Cancel</button>
-    </mat-card-footer>  
-  </mat-card-content>
-</mat-card-content>  
+<div
+  class="alert-dialog"
+  [class.alert-dialog--success]="data.type === 'success'"
+  [class.alert-dialog--error]="data.type === 'error'"
+  [class.alert-dialog--warning]="data.type === 'warning'"
+  [class.alert-dialog--info]="data.type === 'info'"
+>
+  <div class="alert-dialog__header">
+    <div class="alert-dialog__badge" aria-hidden="true"></div>
+
+    <div class="alert-dialog__heading">
+      <h2 mat-dialog-title class="alert-dialog__title">{{ data.title }}</h2>
+    </div>
+  </div>
+
+  <div mat-dialog-content class="alert-dialog__content">
+    <p class="alert-dialog__message">{{ data.message }}</p>
+  </div>
+
+  <div mat-dialog-actions align="end" class="alert-dialog__actions">
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="onConfirm()"
+      cdkFocusInitial
+    >
+      {{ data.confirmText ?? 'OK' }}
+    </button>
+
+    <button
+      *ngIf="data.showCancel"
+      mat-button
+      type="button"
+      (click)="onCancel()"
+    >
+      {{ data.cancelText ?? 'Cancel' }}
+    </button>
+  </div>
+</div>
