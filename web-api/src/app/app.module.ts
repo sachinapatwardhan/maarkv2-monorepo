@@ -1,10 +1,13 @@
-import { MiddlewareConsumer, Module, NestModule,  } from '@nestjs/common';
-import { ConfigModule, } from '@nestjs/config';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from '../modules/users/users.module';
-import { SharedDatabaseModule, TypeOrmConfigModule } from '@bugz-mono/shared-database';
+import {
+  SharedDatabaseModule,
+  TypeOrmConfigModule,
+} from '@bugz-mono/shared-database';
 import { RolesModule } from '../modules/roles/roles.module';
 
 import { AuthModule } from '../modules/auth/auth.module';
@@ -29,19 +32,19 @@ import { MailModule } from '../modules/mailerModule/mail.module';
 import { GpsDeleteCashModule } from '../modules/gpsDeleteCash/gpsDeleteCash.module';
 import { AuditLogModule } from '../modules/auditLog/auditLog.module';
 import { VehicleGroupsModule } from '../modules/vehicleGroups/vehicleGroups.module';
-
+import { OrderServiceModule } from '../modules/orderService/orderService.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       envFilePath: [
-        path.resolve(__dirname, '../../../.env'),  // path to the common .env file
-        path.resolve(__dirname, '../../../.env.' + process.env.NODE_ENV)  // environment-specific override
+        path.resolve(__dirname, '../../../.env'), // path to the common .env file
+        path.resolve(__dirname, '../../../.env.' + process.env.NODE_ENV), // environment-specific override
       ],
-      isGlobal: true, 
+      isGlobal: true,
       cache: true,
     }),
-    
+
     SharedDatabaseModule,
     TypeOrmConfigModule,
     AppInfoModule,
@@ -65,32 +68,27 @@ import { VehicleGroupsModule } from '../modules/vehicleGroups/vehicleGroups.modu
     GpsDeleteCashModule,
     AuditLogModule,
     VehicleGroupsModule,
+    OrderServiceModule,
     ServeStaticModule.forRoot(
       {
-      rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically
-      serveRoot: '/uploads', // accessible at /uploads
+        rootPath: path.join(__dirname, 'uploads'), // serve the 'uploads' folder statically
+        serveRoot: '/uploads', // accessible at /uploads
       },
       {
         rootPath: path.join(__dirname, 'MediaUploads'), // serve the 'MediaUploads' folder statically
-        serveRoot: '/MediaUploads', 
+        serveRoot: '/MediaUploads',
         serveStaticOptions: {
           index: false, // Disable default index.html
         },
-      },
+      }
     ),
   ],
   controllers: [AppController],
-  providers: [
-    AppService,
-    
- 
-  ],
+  providers: [AppService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(LoggerMiddleware).forRoutes('*'); // Apply to all routes
     // consumer.apply(CorsMiddleware).forRoutes('*'); // Apply to all routes
   }
-  
-    
 }

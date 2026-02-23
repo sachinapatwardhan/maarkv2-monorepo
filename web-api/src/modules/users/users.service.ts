@@ -316,7 +316,7 @@ export class UsersService extends GenericQueryService<Tbluserinformation> {
     if (!user) {
       return null;
     }
-    console.log('user:', user);
+    // console.log('user:', user);
     if (!user.newPassword) {
       await this.updatePassword(dto.username, dto.password, user.email);
       const newUser = await this.userRepository.findOne({

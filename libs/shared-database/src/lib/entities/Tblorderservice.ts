@@ -6,10 +6,12 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Tblappinfo } from './Tblappinfo';
 import { Tbluserinformation } from './Tbluserinformation';
 import { Tblbillingaddress } from './Tblbillingaddress';
 import { Tblcountrymgmt } from './Tblcountrymgmt';
 import { Tblcountrystatemgmt } from './Tblcountrystatemgmt';
+import { Tblorderservicestatus } from './Tblorderservicestatus';
 
 @Index('FK_tblorderservice_tblBillingAddress', ['billingAddressId'], {})
 @Index('FK_tblorderservice_tblCountryMgmt', ['shippidCountry'], {})
@@ -19,6 +21,10 @@ import { Tblcountrystatemgmt } from './Tblcountrystatemgmt';
 export class Tblorderservice {
   @PrimaryGeneratedColumn({ type: 'int', name: 'id' })
   id?: number;
+
+  @ManyToOne(() => Tblorderservicestatus)
+  @JoinColumn({ name: 'OrderStatusId' })
+  orderStatus?: Tblorderservicestatus;
 
   @ManyToOne(() => Tbluserinformation)
   @JoinColumn({ name: 'CustomerId' })
@@ -302,6 +308,10 @@ export class Tblorderservice {
 
   @Column('int', { name: 'SubscriptionTransactionId', nullable: true })
   subscriptionTransactionId?: number | null;
+
+  @ManyToOne(() => Tblappinfo)
+  @JoinColumn({ name: 'SubscriptionTransactionId' })
+  app?: Tblappinfo;
 
   @Column('varchar', {
     name: 'PurchaseOrderNumber',

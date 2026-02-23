@@ -259,4 +259,16 @@ export class SideNavComponent implements OnInit {
       return;
     }
   }
+  async goToOrderServiceList() {
+    try {
+      if (this.isMobile) {
+        this.accountService.setToggleSideNav();
+      }
+      const routePath = `pages/orderservice/list`;
+      return this.router.navigate([routePath]);
+    } catch (error) {
+      console.log('route error:', error);
+      return;
+    }
+  }
 }

@@ -45,6 +45,8 @@ import { TblOrder } from './entities/Tblorder';
         username: configService.get<string>('TYPEORM_USERNAME'),
         password: configService.get<string>('TYPEORM_PASSWORD'),
         database: configService.get<string>('TYPEORM_DATABASE'),
+        // Treat DATETIME values as UTC (DB stores `CreatedOnUtc`).
+        timezone: 'Z',
         synchronize: false, // Database-first: Use migrations or update entity classes manually
         // entities: [__dirname + '/entities/*.ts'],
         entities: [

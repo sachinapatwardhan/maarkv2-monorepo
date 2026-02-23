@@ -275,9 +275,8 @@
               <mat-icon matListItemIcon>people_alt</mat-icon>
             </button>
             <button
-              disabled="true"
               mat-raised-button
-              (click)="goToCustomersList()"
+              (click)="goToOrderServiceList()"
               *ngIf="hasPermission('ORDER.MENU')"
               class="w-100"
               style="display: flex; justify-content: space-between"

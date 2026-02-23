@@ -138,6 +138,14 @@ const routes: Routes = [
           ),
         canActivate: [AuthGuard],
       },
+      {
+        path: 'orderservice',
+        loadChildren: () =>
+          import('../order-service/order-service.module').then(
+            (m) => m.OrderServiceModule
+          ),
+        canActivate: [AuthGuard],
+      },
     ],
   },
 ];

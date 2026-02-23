@@ -16,13 +16,13 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     UnauthorizedComponent,
     ConfirmationDialogComponent,
     RowTooltipComponent,
-    ManagePasswordDialogComponent
+    ManagePasswordDialogComponent,
   ],
   imports: [
     CommonModule,
     SharedMaterialModule,
     FormsModule,
-    ReactiveFormsModule, 
+    ReactiveFormsModule,
   ],
   exports: [
     CustomHeaderComponent,
@@ -32,6 +32,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     RowTooltipComponent,
     ManagePasswordDialogComponent,
     SharedMaterialModule,
-  ]
+  ],
 })
-export class SharedModule { }
+export class SharedModule {}
