@@ -1,0 +1,80 @@
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <div class="row">
+      <div class="col-lg-3 col-md-6 col-sm-12" *ngIf="isSuperAdmin()">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Application</mat-label>
+          <mat-select [(ngModel)]="filter.appId" (ngModelChange)="onAppChange()">
+            <mat-option [value]="null">Select app</mat-option>
+            <mat-option *ngFor="let item of apps" [value]="item.id">
+              {{ item.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-3 col-md-6 col-sm-12">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Search Devices</mat-label>
+          <input
+            matInput
+            placeholder="Device ID, IMEI, SIM, telco"
+            [(ngModel)]="filter.search"
+            (ngModelChange)="onModelChange()"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-3 col-md-6 col-sm-12">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Assignment Status</mat-label>
+          <mat-select
+            [(ngModel)]="filter.assignmentStatus"
+            (ngModelChange)="onModelChange()"
+          >
+            <mat-option
+              *ngFor="let option of statusOptions"
+              [value]="option.value"
+            >
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-3 col-md-6 col-sm-12">
+        <mat-form-field appearance="fill" class="w-100">
+          <mat-label>Sales Agent Context</mat-label>
+          <mat-select
+            [(ngModel)]="filter.agentId"
+            (ngModelChange)="onAgentSelectionChange()"
+          >
+            <mat-option>
+              <ngx-mat-select-search
+                [ngModel]="agentSearch"
+                (ngModelChange)="onAgentSearchChange($event)"
+                placeholderLabel="Search agents"
+                noEntriesFoundLabel="No agents found"
+              ></ngx-mat-select-search>
+            </mat-option>
+            <mat-option [value]="null">No agent selected</mat-option>
+            <mat-option *ngFor="let agent of agents" [value]="agent.id">
+              {{ agent.username || agent.email }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12 actions">
+        <button mat-icon-button matTooltip="Clear filters" (click)="clearFilters()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <button mat-icon-button matTooltip="Apply and close" (click)="triggerSearch()">
+          <mat-icon>expand_less</mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

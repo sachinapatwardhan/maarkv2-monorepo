@@ -1,23 +1,11 @@
-export class SearchAssignDeviceModel { 
+import { DeviceAssignmentStatus } from '@bugz-mono/shared-dtos';
 
-    assignStatus?: string = 'unassigned'; 
-    andAssignStatus? = true;
-
-    appName?: any=''; 
-    andAppName? = true; 
-
-    deviceType?: any=''; 
-    andDeviceType? = true; 
-
-    telCompany?:[];
-    andTelCompany?=true;
-    telCompanyNames?:string;
-
-    deviceId?: string = ''; 
-    anddeviceId? = true;
-
-    IMEI?: string=''; 
-    andIMEI? = true; 
- 
-    close?: boolean=false; 
+export class SearchAssignDeviceModel {
+  appId?: number | null = null;
+  appName?: string;
+  search?: string = '';
+  agentId?: number | null = null;
+  agentLabel?: string;
+  assignmentStatus: DeviceAssignmentStatus = DeviceAssignmentStatus.ALL;
+  close?: boolean = false;
 }

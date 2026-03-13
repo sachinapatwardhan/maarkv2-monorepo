@@ -33,6 +33,7 @@ import { GpsDeleteCashModule } from '../modules/gpsDeleteCash/gpsDeleteCash.modu
 import { AuditLogModule } from '../modules/auditLog/auditLog.module';
 import { VehicleGroupsModule } from '../modules/vehicleGroups/vehicleGroups.module';
 import { OrderServiceModule } from '../modules/orderService/orderService.module';
+import { DeviceAssignmentsModule } from '../modules/deviceAssignments/device-assignments.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { OrderServiceModule } from '../modules/orderService/orderService.module'
     PermissionsModule,
     GpsDataModule,
     AssignModule,
+    DeviceAssignmentsModule,
     EmailTemplateModule,
     MailModule,
     GpsDeleteCashModule,

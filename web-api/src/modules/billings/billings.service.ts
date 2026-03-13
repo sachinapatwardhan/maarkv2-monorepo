@@ -649,11 +649,36 @@ export class BillingsService extends GenericQueryService<Tbllicencemanager> {
           licenceType: entity.licenceType,
           lastLoginDate: entity.gpsDevice?.vehicle?.user?.lastLogin,
           simStatus: entity.gpsDevice?.simDetail?.status,
-          emailAgent: entity.gpsDevice?.agentRetailerDistributor?.agent?.email,
-          emailRetailer:
-            entity.gpsDevice?.agentRetailerDistributor?.retailer?.email,
-          emailDistributor:
-            entity.gpsDevice?.agentRetailerDistributor?.distributor?.email,
+          emailAgent: (() => {
+            const ard =
+              entity.gpsDevice?.agentRetailerDistributor &&
+              entity.gpsDevice?.agentRetailerDistributor.length > 0
+                ? entity.gpsDevice?.agentRetailerDistributor[
+                    entity.gpsDevice.agentRetailerDistributor.length - 1
+                  ]
+                : undefined;
+            return ard?.agent?.email;
+          })(),
+          emailRetailer: (() => {
+            const ard =
+              entity.gpsDevice?.agentRetailerDistributor &&
+              entity.gpsDevice?.agentRetailerDistributor.length > 0
+                ? entity.gpsDevice?.agentRetailerDistributor[
+                    entity.gpsDevice.agentRetailerDistributor.length - 1
+                  ]
+                : undefined;
+            return ard?.retailer?.email;
+          })(),
+          emailDistributor: (() => {
+            const ard =
+              entity.gpsDevice?.agentRetailerDistributor &&
+              entity.gpsDevice?.agentRetailerDistributor.length > 0
+                ? entity.gpsDevice?.agentRetailerDistributor[
+                    entity.gpsDevice.agentRetailerDistributor.length - 1
+                  ]
+                : undefined;
+            return ard?.distributor?.email;
+          })(),
         };
       });
       return { result: licences, total };

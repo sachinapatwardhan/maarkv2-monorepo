@@ -1,0 +1,22 @@
+@import '../shared/assignment-tab-shell';
+
+.entity-button {
+  text-align: left;
+  width: 100%;
+  border: 1px solid #d7e0e8;
+  border-radius: 16px;
+  padding: 14px;
+  background: #ffffff;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+}
+
+.entity-button.is-selected {
+  border-color: rgba(13, 93, 104, 0.5);
+  background: linear-gradient(180deg, #ffffff 0%, #eef9fb 100%);
+}
+
+.entity-button span {
+  color: #5f7282;
+}

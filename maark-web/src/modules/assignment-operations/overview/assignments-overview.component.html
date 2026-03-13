@@ -1,0 +1,59 @@
+<section class="tab-shell">
+  <header class="tab-header">
+    <div>
+      <p class="section-kicker">Overview</p>
+      <h2>Assignment lifecycle command center</h2>
+      <p class="summary">
+        The business flow from the source documents is preserved here:
+        allocate device stock to agents, link approved retailers, activate to
+        the retailer, optionally allocate a distributor channel, then assign and
+        renew licences.
+      </p>
+    </div>
+  </header>
+
+  <section class="panel-card">
+    <h3>Business flow</h3>
+    <div class="process-flow">
+      <a routerLink="../agent-devices">1. Device to agent</a>
+      <span></span>
+      <a routerLink="../agent-network">2. Retailer to agent</a>
+      <span></span>
+      <a routerLink="../retailer-activation">3. Device to retailer</a>
+      <span></span>
+      <a routerLink="../distributor">4. Distributor channel</a>
+      <span></span>
+      <a routerLink="../licences">5. Licence assignment and renewal</a>
+    </div>
+  </section>
+
+  <section class="workspace-grid two-col">
+    <article class="panel-card">
+      <h3>Priority queues</h3>
+      <div class="list-stack">
+        <article *ngFor="let item of queues" class="entity-row">
+          <div>
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.helper }}</p>
+          </div>
+          <div class="inline-actions">
+            <a mat-stroked-button [routerLink]="item.route">{{ item.actionLabel }}</a>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Recent activity</h3>
+      <div class="activity-list">
+        <article *ngFor="let item of store.getActivities() | slice:0:5" class="activity-row">
+          <header>
+            <strong>{{ item.title }}</strong>
+            <small class="muted-text">{{ item.timestamp | date:'MMM d, y, h:mm a' }}</small>
+          </header>
+          <p>{{ item.helper }}</p>
+        </article>
+      </div>
+    </article>
+  </section>
+</section>

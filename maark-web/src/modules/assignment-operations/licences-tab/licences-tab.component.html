@@ -1,0 +1,148 @@
+<section class="tab-shell">
+  <header class="tab-header">
+    <div>
+      <p class="section-kicker">Commercial Control</p>
+      <h2>Manage licence inventory, assignment, renewal, and transfer</h2>
+      <p class="summary">
+        The admin document defines eight business capabilities here: inventory,
+        search, assignment, edit, renewal, transfer, generation, and
+        delete/retire. This tab covers the assignment lifecycle in one surface.
+      </p>
+    </div>
+  </header>
+
+  <div *ngIf="notice" class="notice" [ngClass]="noticeTone">{{ notice }}</div>
+
+  <section class="workspace-grid">
+    <article class="panel-card">
+      <h3>Assign and generate</h3>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Unassigned licence</mat-label>
+        <mat-select [(ngModel)]="selectedLicenceId">
+          <mat-option *ngFor="let licence of unassignedLicences" [value]="licence.id">
+            {{ licence.licenceNumber }} · {{ licence.licenceType }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Device</mat-label>
+        <mat-select [(ngModel)]="selectedDeviceId">
+          <mat-option *ngFor="let device of deviceOptions" [value]="device.id">
+            {{ device.id }} · {{ device.model }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="action-row">
+        <button mat-flat-button color="primary" (click)="assignSelected()">
+          Assign Licence
+        </button>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <h4>Generate new stock</h4>
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>App</mat-label>
+          <mat-select [(ngModel)]="generateAppId">
+            <mat-option *ngFor="let app of store.apps" [value]="app.id">
+              {{ app.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Count</mat-label>
+          <input matInput type="number" min="1" [(ngModel)]="generateCount" />
+        </mat-form-field>
+      </div>
+
+      <button mat-stroked-button (click)="generate()">Generate Stock</button>
+    </article>
+
+    <article class="panel-card">
+      <h3>Inventory</h3>
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Search</mat-label>
+          <input matInput [(ngModel)]="search" placeholder="Licence no, device id, type" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select [(ngModel)]="statusFilter">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="unassigned">Unassigned</mat-option>
+            <mat-option value="assigned">Assigned</mat-option>
+            <mat-option value="expiring">Expiring</mat-option>
+            <mat-option value="expired">Expired</mat-option>
+            <mat-option value="retired">Retired</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="device-list">
+        <article *ngFor="let licence of licences" class="device-row">
+          <header>
+            <div>
+              <strong>{{ licence.licenceNumber }}</strong>
+              <p>{{ licence.licenceType }} · {{ licence.renewalType }} · Expires {{ licence.expiryDate }}</p>
+            </div>
+            <span class="status-pill" [ngClass]="licence.status">{{ licence.status }}</span>
+          </header>
+
+          <div class="meta-row">
+            <span class="meta-chip">Device: {{ licence.assignedDeviceId || 'Unassigned' }}</span>
+            <span class="meta-chip">App: {{ licence.appId }}</span>
+          </div>
+
+          <mat-form-field appearance="outline" *ngIf="licence.assignedDeviceId && licence.status !== 'retired'">
+            <mat-label>Transfer to replacement device</mat-label>
+            <mat-select [(ngModel)]="transferDeviceId">
+              <mat-option *ngFor="let device of deviceOptions" [value]="device.id">
+                {{ device.id }} · {{ device.model }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="inline-actions">
+            <button mat-button type="button" *ngIf="licence.assignedDeviceId && licence.status !== 'retired'" (click)="renew(licence.id)">
+              Renew
+            </button>
+            <button mat-button type="button" *ngIf="licence.assignedDeviceId && licence.status !== 'retired'" (click)="transfer(licence.id)">
+              Transfer Device
+            </button>
+            <button mat-button type="button" *ngIf="licence.status !== 'retired'" (click)="retire(licence.id)">
+              Retire
+            </button>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Rules from the business document</h3>
+      <div class="dense-list">
+        <div class="dense-list-item">
+          <strong>App boundary</strong>
+          <span>A licence must stay inside the same app or tenant as the device.</span>
+        </div>
+        <div class="dense-list-item">
+          <strong>One active licence</strong>
+          <span>A device must not have more than one active licence assignment.</span>
+        </div>
+        <div class="dense-list-item">
+          <strong>Renewal rule</strong>
+          <span>Valid licences extend from the current expiry date, expired ones renew from today.</span>
+        </div>
+        <div class="dense-list-item">
+          <strong>Replacement rule</strong>
+          <span>Transfers move entitlement to new hardware when business rules allow it.</span>
+        </div>
+      </div>
+    </article>
+  </section>
+</section>

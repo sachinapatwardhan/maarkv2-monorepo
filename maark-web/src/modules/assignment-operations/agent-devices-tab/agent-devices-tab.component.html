@@ -1,0 +1,134 @@
+<section class="tab-shell">
+  <header class="tab-header">
+    <div>
+      <p class="section-kicker">Agent Stock</p>
+      <h2>Assign devices to sales agents</h2>
+      <p class="summary">
+        The admin document describes this as an allocation screen: choose an
+        agent, review app-scoped device stock, and assign or remove devices one
+        by one before retailer activation.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button mat-flat-button color="primary" (click)="assignSelected()">
+        Assign Selected
+      </button>
+      <button mat-stroked-button type="button">Download Template</button>
+      <button mat-stroked-button type="button">Bulk Upload</button>
+    </div>
+  </header>
+
+  <div *ngIf="notice" class="notice" [ngClass]="noticeTone">{{ notice }}</div>
+
+  <section class="panel-card">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Agent</mat-label>
+        <mat-select [(ngModel)]="selectedAgentId">
+          <mat-option *ngFor="let agent of agents" [value]="agent.id">
+            {{ agent.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Device Search</mat-label>
+        <input matInput [(ngModel)]="search" placeholder="Device ID, IMEI, SIM" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Sort / Scope</mat-label>
+        <mat-select [(ngModel)]="statusFilter">
+          <mat-option value="assigned-first">Assigned first</mat-option>
+          <mat-option value="unassigned-only">Unassigned only</mat-option>
+          <mat-option value="all">All visible stock</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="workspace-grid">
+    <article class="panel-card">
+      <h3>Agents in scope</h3>
+      <div class="list-stack">
+        <button
+          type="button"
+          *ngFor="let agent of agents"
+          class="entity-button"
+          [class.is-selected]="agent.id === selectedAgentId"
+          (click)="selectedAgentId = agent.id"
+        >
+          <strong>{{ agent.name }}</strong>
+          <span>{{ agent.region }} · {{ agent.email }}</span>
+          <small>{{ agent.channelLoad }} devices in current load</small>
+        </button>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Device stock</h3>
+      <div class="device-list">
+        <article
+          *ngFor="let device of devices"
+          class="device-row"
+          [class.is-selected]="isSelected(device.id)"
+        >
+          <header>
+            <div>
+              <strong>{{ device.id }}</strong>
+              <p>{{ device.model }} · {{ device.imei }}</p>
+            </div>
+            <mat-checkbox
+              [checked]="isSelected(device.id)"
+              (change)="toggleDevice(device.id, $event.checked)"
+            ></mat-checkbox>
+          </header>
+
+          <div class="meta-row">
+            <span class="meta-chip">{{ device.simNumber }}</span>
+            <span class="meta-chip">{{ device.telco }}</span>
+            <span class="status-pill" [ngClass]="device.status">{{ device.status }}</span>
+            <span *ngIf="device.assignedAgentId" class="meta-chip">
+              {{ store.getAgentById(device.assignedAgentId)?.name }}
+            </span>
+          </div>
+
+          <div class="inline-actions" *ngIf="device.assignedAgentId">
+            <button mat-button type="button" (click)="unassign(device.id)">
+              Return to stock
+            </button>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Assignment summary</h3>
+      <div class="metric-row">
+        <article class="metric-card">
+          <span>Selected agent</span>
+          <strong>{{ selectedAgent?.name || 'None' }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Selected devices</span>
+          <strong>{{ selectedDeviceIds.length }}</strong>
+        </article>
+      </div>
+
+      <div class="dense-list">
+        <div class="dense-list-item">
+          <strong>Business rule</strong>
+          <span>An agent must be selected before assignment.</span>
+        </div>
+        <div class="dense-list-item">
+          <strong>Operational note</strong>
+          <span>Devices already activated for retailers cannot be rolled back here.</span>
+        </div>
+        <div class="dense-list-item">
+          <strong>Bulk path</strong>
+          <span>Template and upload actions are reserved for the Excel flow.</span>
+        </div>
+      </div>
+    </article>
+  </section>
+</section>

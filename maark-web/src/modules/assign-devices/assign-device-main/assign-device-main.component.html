@@ -1,0 +1,297 @@
+<div *ngIf="isLoading" class="overlay">
+  <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+</div>
+
+<div *ngIf="showContent === false" class="unauthorized">
+  <mat-card>
+    <mat-card-content>
+      <mat-card-title>Unauthorized access</mat-card-title>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<div *ngIf="showContent === true" class="content">
+  <mat-card class="container-parent">
+    <app-custom-header>
+      <div title>Assign Devices</div>
+      <div headeractions *ngIf="!isSmallScreen">
+        <button
+          mat-icon-button
+          matTooltip="Download template"
+          (click)="downloadTemplate()"
+        >
+          <mat-icon>fact_check</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Import assignments"
+          (click)="openImportDialog()"
+        >
+          <mat-icon>file_upload</mat-icon>
+        </button>
+        <button mat-icon-button [matMenuTriggerFor]="menuDisplayMode">
+          <mat-icon>display_settings</mat-icon>
+        </button>
+        <mat-menu #menuDisplayMode="matMenu">
+          <button
+            mat-menu-item
+            (click)="setDisplayMode(DISPLAY_MODE.LIST_VIEW)"
+          >
+            <mat-icon>view_list</mat-icon>
+            <span>List View</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="setDisplayMode(DISPLAY_MODE.CARD_VIEW)"
+          >
+            <mat-icon>grid_view</mat-icon>
+            <span>Card View</span>
+          </button>
+        </mat-menu>
+      </div>
+      <div menuactions *ngIf="isSmallScreen">
+        <button mat-menu-item (click)="downloadTemplate()">
+          <mat-icon>fact_check</mat-icon>
+          Download template
+        </button>
+        <button mat-menu-item (click)="openImportDialog()">
+          <mat-icon>file_upload</mat-icon>
+          Import
+        </button>
+      </div>
+    </app-custom-header>
+
+    <mat-card-content class="container-child">
+      <mat-accordion>
+        <mat-expansion-panel #panelSearch>
+          <mat-expansion-panel-header>
+            <mat-panel-title class="filter-header">
+              <div class="chip-row">
+                <mat-icon color="primary">filter_alt</mat-icon>
+                <mat-chip-set>
+                  <mat-chip
+                    *ngFor="let chip of filterDescription"
+                    (removed)="removeFilter(chip)"
+                  >
+                    {{ chip }}
+                    <button matChipRemove>
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                  </mat-chip>
+                </mat-chip-set>
+              </div>
+              <span
+                ><b>{{ dataSourceFilteredLength }}</b> devices</span
+              >
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <app-search-assign-devices
+            [filter]="filter"
+            (onFilterChange)="onFilterChangeTriggered($event)"
+          ></app-search-assign-devices>
+        </mat-expansion-panel>
+      </mat-accordion>
+
+      <div class="context-banner" *ngIf="filter.agentLabel">
+        Assignment context: <b>{{ filter.agentLabel }}</b>
+      </div>
+
+      <div class="results-shell">
+        <div class="results-scroll">
+          <mat-card-content
+            *ngIf="displayMode === DISPLAY_MODE.LIST_VIEW"
+            class="results-content"
+          >
+            <mat-table [dataSource]="entities" class="mat-elevation-z1">
+              <ng-container matColumnDef="id">
+                <mat-header-cell *matHeaderCellDef>#</mat-header-cell>
+                <mat-cell *matCellDef="let element; let i = index">
+                  {{ (pageNo - 1) * +pageSize + i + 1 }}
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="device">
+                <mat-header-cell *matHeaderCellDef>Device</mat-header-cell>
+                <mat-cell *matCellDef="let element" data-label="Device">
+                  <div class="cell-stack">
+                    <span>{{ element?.deviceId }}</span>
+                    <span class="muted">{{ element?.imei }}</span>
+                    <span class="muted"
+                      >{{ element?.type }} {{ element?.version }}</span
+                    >
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="sim">
+                <mat-header-cell *matHeaderCellDef>SIM</mat-header-cell>
+                <mat-cell *matCellDef="let element" data-label="SIM">
+                  <div class="cell-stack">
+                    <span>{{ element?.simSerial || 'No SIM' }}</span>
+                    <span class="muted">{{ element?.phoneNumber }}</span>
+                    <span class="muted">{{ element?.telcoName }}</span>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="app">
+                <mat-header-cell *matHeaderCellDef>App</mat-header-cell>
+                <mat-cell *matCellDef="let element" data-label="App">
+                  <div class="cell-stack">
+                    <span>{{ element?.appName }}</span>
+                    <span class="muted">{{ element?.country }}</span>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="assignedAgent">
+                <mat-header-cell *matHeaderCellDef
+                  >Assigned Agent</mat-header-cell
+                >
+                <mat-cell *matCellDef="let element" data-label="Assigned Agent">
+                  <div
+                    class="cell-stack"
+                    *ngIf="element?.assignedAgent; else noAgent"
+                  >
+                    <span>{{
+                      element?.assignedAgent?.username ||
+                        element?.assignedAgent?.email
+                    }}</span>
+                    <span class="muted">{{
+                      element?.assignedAgent?.profileName
+                    }}</span>
+                  </div>
+                  <ng-template #noAgent>
+                    <span class="muted">Not assigned</span>
+                  </ng-template>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+                <mat-cell *matCellDef="let element" data-label="Status">
+                  <span
+                    class="status-pill"
+                    [ngClass]="getStatusClass(element?.assignmentStatus)"
+                  >
+                    {{ getStatusLabel(element?.assignmentStatus) }}
+                  </span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="created">
+                <mat-header-cell *matHeaderCellDef>Created</mat-header-cell>
+                <mat-cell *matCellDef="let element" data-label="Created">
+                  <div class="cell-stack">
+                    <span>{{ element?.createdBy }}</span>
+                    <span class="muted">{{
+                      element?.createdAt | date : 'dd-MM-yyyy hh:mm a'
+                    }}</span>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="action">
+                <mat-header-cell *matHeaderCellDef>Action</mat-header-cell>
+                <mat-cell *matCellDef="let element" data-label="Action">
+                  <div class="action-row">
+                    <button
+                      mat-stroked-button
+                      color="primary"
+                      *ngIf="canAssign(element)"
+                      (click)="assignDevice(element)"
+                    >
+                      Assign
+                    </button>
+                    <button
+                      mat-stroked-button
+                      color="warn"
+                      *ngIf="canUnassign(element)"
+                      (click)="unassignDevice(element)"
+                    >
+                      Unassign
+                    </button>
+                    <span
+                      class="muted"
+                      *ngIf="!canAssign(element) && !canUnassign(element)"
+                    >
+                      No action
+                    </span>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row
+                *matHeaderRowDef="displayedColumns"
+              ></mat-header-row>
+              <mat-row
+                *matRowDef="let row; columns: displayedColumns"
+              ></mat-row>
+            </mat-table>
+          </mat-card-content>
+
+          <mat-card-content
+            *ngIf="displayMode === DISPLAY_MODE.CARD_VIEW"
+            class="results-content"
+          >
+            <div class="card-grid">
+              <mat-card *ngFor="let element of entities" class="device-card">
+                <mat-card-header>
+                  <mat-card-title>{{ element?.deviceId }}</mat-card-title>
+                  <mat-card-subtitle>{{ element?.imei }}</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content class="cell-stack">
+                  <span>{{ element?.type }} {{ element?.version }}</span>
+                  <span
+                    >{{ element?.simSerial }} {{ element?.phoneNumber }}</span
+                  >
+                  <span>{{ element?.telcoName }}</span>
+                  <span>{{ element?.appName }}</span>
+                  <span *ngIf="element?.assignedAgent">
+                    {{
+                      element?.assignedAgent?.username ||
+                        element?.assignedAgent?.email
+                    }}
+                  </span>
+                  <span
+                    class="status-pill"
+                    [ngClass]="getStatusClass(element?.assignmentStatus)"
+                  >
+                    {{ getStatusLabel(element?.assignmentStatus) }}
+                  </span>
+                </mat-card-content>
+                <mat-card-actions>
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    *ngIf="canAssign(element)"
+                    (click)="assignDevice(element)"
+                  >
+                    Assign
+                  </button>
+                  <button
+                    mat-stroked-button
+                    color="warn"
+                    *ngIf="canUnassign(element)"
+                    (click)="unassignDevice(element)"
+                  >
+                    Unassign
+                  </button>
+                </mat-card-actions>
+              </mat-card>
+            </div>
+          </mat-card-content>
+        </div>
+
+        <mat-paginator
+          class="results-paginator"
+          [length]="dataSourceFilteredLength"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="pageSizeOptions"
+          (page)="gridChange($event)"
+          aria-label="Select page"
+        ></mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

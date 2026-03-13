@@ -1,0 +1,101 @@
+<section class="tab-shell">
+  <header class="tab-header">
+    <div>
+      <p class="section-kicker">Operational Handoff</p>
+      <h2>Activate agent stock for approved retailers</h2>
+      <p class="summary">
+        This is the committed stage after agent assignment and retailer linking.
+        Only agent-held stock for that retailer network can be activated here.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button mat-flat-button color="primary" (click)="activateSelected()">
+        Activate Selected
+      </button>
+      <button mat-stroked-button type="button">Import Activation File</button>
+    </div>
+  </header>
+
+  <div *ngIf="notice" class="notice" [ngClass]="noticeTone">{{ notice }}</div>
+
+  <section class="panel-card">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Agent</mat-label>
+        <mat-select [(ngModel)]="selectedAgentId">
+          <mat-option *ngFor="let agent of agents" [value]="agent.id">
+            {{ agent.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Retailer</mat-label>
+        <mat-select [(ngModel)]="selectedRetailerId">
+          <mat-option [value]="null">Select retailer</mat-option>
+          <mat-option *ngFor="let retailer of retailers" [value]="retailer.id">
+            {{ retailer.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Device Search</mat-label>
+        <input matInput [(ngModel)]="search" placeholder="Device ID, IMEI, model" />
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="workspace-grid two-col">
+    <article class="panel-card">
+      <h3>Ready for activation</h3>
+      <div class="device-list">
+        <article
+          *ngFor="let device of readyDevices"
+          class="device-row"
+          [class.is-selected]="isSelected(device.id)"
+        >
+          <header>
+            <div>
+              <strong>{{ device.id }}</strong>
+              <p>{{ device.model }} · {{ device.imei }}</p>
+            </div>
+            <mat-checkbox
+              [checked]="isSelected(device.id)"
+              (change)="toggleDevice(device.id, $event.checked)"
+            ></mat-checkbox>
+          </header>
+          <div class="meta-row">
+            <span class="meta-chip">{{ store.getAgentById(device.assignedAgentId)?.name }}</span>
+            <span class="meta-chip">{{ device.simNumber }}</span>
+            <span class="status-pill agent-stock">agent-stock</span>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Active retailer mappings</h3>
+      <div class="device-list">
+        <article *ngFor="let device of activeMappings" class="device-row">
+          <header>
+            <div>
+              <strong>{{ device.id }}</strong>
+              <p>{{ device.model }} · {{ store.getRetailerById(device.retailerId)?.name }}</p>
+            </div>
+            <span class="status-pill activated">activated</span>
+          </header>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Change retailer</mat-label>
+            <mat-select [ngModel]="device.retailerId" (ngModelChange)="changeRetailer(device.id, $event)">
+              <mat-option *ngFor="let retailer of retailers" [value]="retailer.id">
+                {{ retailer.name }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </article>
+      </div>
+    </article>
+  </section>
+</section>

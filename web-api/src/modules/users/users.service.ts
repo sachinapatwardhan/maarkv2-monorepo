@@ -231,7 +231,13 @@ export class UsersService extends GenericQueryService<Tbluserinformation> {
       this.logger.error('getAll=>', error);
     }
   }
-  async getAllSalesAgents(): Promise<{ result: any[]; total: number }> {
+  /**
+   * @param idApps optional list of app IDs; if provided only sales agents
+   * belonging to these apps will be returned.
+   */
+  async getAllSalesAgents(
+    idApps?: number[]
+  ): Promise<{ result: any[]; total: number }> {
     try {
       const queryBuilder = this.userRepository
         .createQueryBuilder(this.alias)
@@ -240,6 +246,12 @@ export class UsersService extends GenericQueryService<Tbluserinformation> {
         .leftJoinAndSelect('userRoles.role', 'role')
         .leftJoinAndSelect(`${this.alias}.app`, 'app')
         .orderBy(`${this.alias}.email`, 'ASC');
+
+      if (idApps && idApps.length > 0) {
+        queryBuilder.andWhere(`${this.alias}.idApp IN (:...idApps)`, {
+          idApps,
+        });
+      }
 
       const total = await queryBuilder.getCount();
       const result = await queryBuilder.getMany();

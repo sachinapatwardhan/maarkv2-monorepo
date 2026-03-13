@@ -16,6 +16,7 @@ export * from './lib/app-info-api.service';
 export * from './lib/permissions-api.service';
 export * from './lib/gps-data-api.service';
 export * from './lib/assign-device-api.service';
+export * from './lib/device-assignments-api.service';
 export * from './lib/email-templates-api.service';
 export * from './lib/vehicle-group-api.service';
 export * from './lib/order-service-api.service';

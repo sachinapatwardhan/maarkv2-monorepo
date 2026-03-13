@@ -1,0 +1,105 @@
+<section class="tab-shell">
+  <header class="tab-header">
+    <div>
+      <p class="section-kicker">Partner Hierarchy</p>
+      <h2>Link approved retailers to agents</h2>
+      <p class="summary">
+        This stage creates the relationship required before a device can move
+        from agent stock into retailer activation.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button mat-flat-button color="primary" (click)="attachSelected()">
+        Link Selected Retailers
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="notice" class="notice" [ngClass]="noticeTone">{{ notice }}</div>
+
+  <section class="panel-card">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Agent</mat-label>
+        <mat-select [(ngModel)]="selectedAgentId">
+          <mat-option *ngFor="let agent of agents" [value]="agent.id">
+            {{ agent.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Retailer Search</mat-label>
+        <input matInput [(ngModel)]="search" placeholder="Retailer, city, region" />
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="workspace-grid">
+    <article class="panel-card">
+      <h3>Agents</h3>
+      <div class="list-stack">
+        <button
+          type="button"
+          *ngFor="let agent of agents"
+          class="entity-button"
+          [class.is-selected]="agent.id === selectedAgentId"
+          (click)="selectedAgentId = agent.id"
+        >
+          <strong>{{ agent.name }}</strong>
+          <span>{{ agent.region }} · {{ agent.email }}</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Retailers already linked</h3>
+      <div class="list-stack">
+        <article *ngFor="let retailer of assignedRetailers" class="entity-row">
+          <header>
+            <div>
+              <strong>{{ retailer.name }}</strong>
+              <p>{{ retailer.city }} · {{ retailer.region }}</p>
+            </div>
+            <span class="status-pill assigned">assigned</span>
+          </header>
+          <div class="meta-row">
+            <span class="meta-chip">{{ retailer.email }}</span>
+            <span class="meta-chip">{{ retailer.approvalStatus }}</span>
+          </div>
+          <div class="inline-actions">
+            <button mat-button type="button" (click)="detachRetailer(retailer.id)">
+              Remove Link
+            </button>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Approved retailers ready to link</h3>
+      <div class="list-stack">
+        <article
+          *ngFor="let retailer of availableRetailers"
+          class="entity-row"
+          [class.is-selected]="isSelected(retailer.id)"
+        >
+          <header>
+            <div>
+              <strong>{{ retailer.name }}</strong>
+              <p>{{ retailer.city }} · {{ retailer.region }}</p>
+            </div>
+            <mat-checkbox
+              [checked]="isSelected(retailer.id)"
+              (change)="toggleRetailer(retailer.id, $event.checked)"
+            ></mat-checkbox>
+          </header>
+          <div class="meta-row">
+            <span class="meta-chip">{{ retailer.email }}</span>
+            <span class="status-pill unassigned">available</span>
+          </div>
+        </article>
+      </div>
+    </article>
+  </section>
+</section>

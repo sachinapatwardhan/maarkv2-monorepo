@@ -1,0 +1,88 @@
+<section class="tab-shell">
+  <header class="tab-header">
+    <div>
+      <p class="section-kicker">Alternate Channel</p>
+      <h2>Allocate devices to distributors</h2>
+      <p class="summary">
+        Distributor allocation stays separate from the agent-retailer flow. Only
+        free stock can be pushed into this channel.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button mat-flat-button color="primary" (click)="assignSelected()">
+        Assign Selected
+      </button>
+      <button mat-stroked-button type="button">Export Channel Sheet</button>
+    </div>
+  </header>
+
+  <div *ngIf="notice" class="notice" [ngClass]="noticeTone">{{ notice }}</div>
+
+  <section class="panel-card">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Distributor</mat-label>
+        <mat-select [(ngModel)]="selectedDistributorId">
+          <mat-option *ngFor="let distributor of distributors" [value]="distributor.id">
+            {{ distributor.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Inventory Search</mat-label>
+        <input matInput [(ngModel)]="search" placeholder="Device ID, IMEI, model" />
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="workspace-grid two-col">
+    <article class="panel-card">
+      <h3>Available inventory</h3>
+      <div class="device-list">
+        <article
+          *ngFor="let device of inventory"
+          class="device-row"
+          [class.is-selected]="isSelected(device.id)"
+        >
+          <header>
+            <div>
+              <strong>{{ device.id }}</strong>
+              <p>{{ device.model }} · {{ device.imei }}</p>
+            </div>
+            <mat-checkbox
+              [checked]="isSelected(device.id)"
+              (change)="toggleDevice(device.id, $event.checked)"
+            ></mat-checkbox>
+          </header>
+
+          <div class="meta-row">
+            <span class="meta-chip">{{ device.simNumber }}</span>
+            <span class="meta-chip">{{ device.telco }}</span>
+            <span class="status-pill" [ngClass]="device.status">{{ device.status }}</span>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <h3>Current distributor allocations</h3>
+      <div class="device-list">
+        <article *ngFor="let device of distributorAssignments" class="device-row">
+          <header>
+            <div>
+              <strong>{{ device.id }}</strong>
+              <p>{{ device.model }} · {{ store.getDistributorById(device.distributorId)?.name }}</p>
+            </div>
+            <span class="status-pill distributor">distributor</span>
+          </header>
+          <div class="inline-actions">
+            <button mat-button type="button" (click)="release(device.id)">
+              Release to stock
+            </button>
+          </div>
+        </article>
+      </div>
+    </article>
+  </section>
+</section>

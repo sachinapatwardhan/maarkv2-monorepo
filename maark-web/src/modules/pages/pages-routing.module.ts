@@ -101,6 +101,14 @@ const routes: Routes = [
         canActivate: [AuthGuard],
       },
       {
+        path: 'assignments',
+        loadChildren: () =>
+          import('../assignment-operations/assignment-operations.module').then(
+            (m) => m.AssignmentOperationsModule
+          ),
+        canActivate: [AuthGuard],
+      },
+      {
         path: 'gps',
         loadChildren: () =>
           import('../gpsData/gpsData.module').then((m) => m.GpsDataModule),
@@ -109,7 +117,7 @@ const routes: Routes = [
       {
         path: 'assign-device',
         loadChildren: () =>
-          import('../assign-device/assign-device.module').then(
+          import('../assign-devices/assign-device.module').then(
             (m) => m.AssignDeviceModule
           ),
         canActivate: [AuthGuard],

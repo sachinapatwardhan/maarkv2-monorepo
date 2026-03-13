@@ -82,9 +82,16 @@ export class UsersController {
 
   @UseGuards(JwtAuthGuard)
   @Get('get-sales-agents')
-  async getAllSalesAgents(): Promise<MultiResponseDto<any>> {
+  async getAllSalesAgents(
+    @Query('idApps') idApps?: string
+  ): Promise<MultiResponseDto<any>> {
     try {
-      const {result,total} = await this.usersService.getAllSalesAgents();
+      // parse comma-separated list into number array
+      let apps: number[] | undefined;
+      if (idApps) {
+        apps = idApps.split(',').map((s) => Number(s.trim())).filter((n) => !isNaN(n));
+      }
+      const {result,total} = await this.usersService.getAllSalesAgents(apps);
       return {
         success: true,
         message: 'Sales Agent(s) found.',

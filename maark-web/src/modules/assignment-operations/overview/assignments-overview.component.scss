@@ -1,0 +1,26 @@
+@import '../shared/assignment-tab-shell';
+
+.process-flow {
+  display: grid;
+  grid-template-columns: repeat(9, auto);
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.process-flow a {
+  white-space: nowrap;
+  text-decoration: none;
+  color: #163045;
+  background: #ffffff;
+  border: 1px solid #d7e0e8;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.process-flow span {
+  width: 22px;
+  height: 2px;
+  background: rgba(13, 93, 104, 0.3);
+}

@@ -1,0 +1,71 @@
+<h2 mat-dialog-title [style.background-color]="backColor" [style.color]="foreColor">
+  {{ title }}
+</h2>
+
+<div mat-dialog-content class="dialog-content">
+  <div *ngIf="isLoading" class="loading-spinner">
+    <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+  </div>
+
+  <mat-form-field
+    appearance="fill"
+    class="w-100"
+    *ngIf="accountService.getRoleName() === 'Super Admin'"
+  >
+    <mat-label>Application</mat-label>
+    <mat-select [(ngModel)]="selectedAppId" (ngModelChange)="onAppChange()">
+      <mat-option *ngFor="let app of apps" [value]="app.id">
+        {{ app.name }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="file-upload-section">
+    <input type="file" (change)="onFileSelected($event)" accept=".xlsx, .xls" />
+    <p *ngIf="selectedFileName">Selected file: {{ selectedFileName }}</p>
+    <p *ngIf="fileError" class="error">{{ fileError }}</p>
+    <p class="hint">Required headers: <b>IMEI</b>, <b>Assign To Username</b></p>
+  </div>
+
+  <div *ngIf="result" class="result-summary">
+    <mat-card>
+      <mat-card-content>
+        <div class="summary-row">
+          <span>Total rows: {{ result.totalRows }}</span>
+          <span>Success: {{ result.successCount }}</span>
+          <span>Failed: {{ result.failureCount }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="result-list" *ngIf="result.results?.length">
+      <div class="result-item" *ngFor="let item of result.results">
+        <span>#{{ item.rowNumber }}</span>
+        <span>{{ item.imei }}</span>
+        <span>{{ item.agentUsername }}</span>
+        <span [class.error]="item.status === 'FAILED'">{{ item.status }}</span>
+        <span>{{ item.message }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="closeDialog(false)">Close</button>
+  <button
+    mat-raised-button
+    color="primary"
+    [disabled]="!isValid() || isLoading"
+    (click)="uploadData()"
+  >
+    Upload
+  </button>
+  <button
+    mat-stroked-button
+    color="accent"
+    *ngIf="result"
+    (click)="closeDialog(true)"
+  >
+    Done
+  </button>
+</div>

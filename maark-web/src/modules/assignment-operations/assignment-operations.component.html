@@ -1,0 +1,75 @@
+<div *ngIf="showContent" class="assignment-shell">
+  <section class="hero-card">
+    <div class="hero-copy">
+      <p class="eyebrow">Assignment Operations</p>
+      <h1>One workspace for agents, retailers, distributors, and licences</h1>
+      <p class="hero-helper">
+        Built from the assignment SPA proposal and the admin business document:
+        choose the business app, keep search context shared, and move through
+        each assignment stage without leaving this route.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <mat-form-field appearance="outline">
+        <mat-label>App Context</mat-label>
+        <mat-select [(ngModel)]="appId" (ngModelChange)="setAppContext($event)">
+          <mat-option value="all">All Apps</mat-option>
+          <mat-option *ngFor="let app of store.apps" [value]="app.id">
+            {{ app.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Global Search</mat-label>
+        <input
+          matInput
+          [(ngModel)]="search"
+          (ngModelChange)="setGlobalSearch($event)"
+          placeholder="Device ID, IMEI, licence, agent, retailer"
+        />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="header-buttons">
+        <button mat-flat-button color="primary" routerLink="agent-devices">
+          Assign Agent Stock
+        </button>
+        <button mat-stroked-button routerLink="licences">
+          Manage Licence Stock
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpi-strip">
+    <article
+      class="kpi-card"
+      *ngFor="let item of kpis"
+      [attr.data-tone]="item.tone"
+    >
+      <span class="kpi-label">{{ item.label }}</span>
+      <strong class="kpi-value">{{ item.value }}</strong>
+    </article>
+  </section>
+
+  <nav class="tab-nav">
+    <a
+      *ngFor="let tab of tabLinks"
+      class="tab-link"
+      [routerLink]="tab.route"
+      routerLinkActive="is-active"
+    >
+      <mat-icon>{{ tab.icon }}</mat-icon>
+      <span>
+        <strong>{{ tab.label }}</strong>
+        <small>{{ tab.helper }}</small>
+      </span>
+    </a>
+  </nav>
+
+  <section class="workspace-surface">
+    <router-outlet></router-outlet>
+  </section>
+</div>

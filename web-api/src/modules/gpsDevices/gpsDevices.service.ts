@@ -69,6 +69,12 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
           `${this.alias}.agentRetailerDistributor`,
           'agentRetailerDistributor'
         )
+        .leftJoinAndSelect('agentRetailerDistributor.agent', 'agent')
+        .leftJoinAndSelect('agentRetailerDistributor.retailer', 'retailer')
+        .leftJoinAndSelect(
+          'agentRetailerDistributor.distributor',
+          'distributor'
+        )
         .leftJoinAndSelect(`${this.alias}.simDetail`, 'simDetail')
         .leftJoinAndSelect(`simDetail.telCo`, 'telCo')
         .leftJoinAndSelect(`${this.alias}.licences`, 'licences')
@@ -100,6 +106,12 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
           `${this.alias}.agentRetailerDistributor`,
           'agentRetailerDistributor'
         )
+        .leftJoinAndSelect('agentRetailerDistributor.agent', 'agent')
+        .leftJoinAndSelect('agentRetailerDistributor.retailer', 'retailer')
+        .leftJoinAndSelect(
+          'agentRetailerDistributor.distributor',
+          'distributor'
+        )
         .leftJoinAndSelect(`${this.alias}.simDetail`, 'simDetail')
         .leftJoinAndSelect(`simDetail.telCo`, 'telCo')
         .orderBy(`licences.createdDate`, 'DESC');
@@ -120,6 +132,13 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
       this.applyJoins(queryBuilder, joins);
       const result = await queryBuilder.getMany();
       const devices: DeviceInfoDto[] = await result.map((entity) => {
+        const ard =
+          entity.agentRetailerDistributor &&
+          entity.agentRetailerDistributor.length > 0
+            ? entity.agentRetailerDistributor[
+                entity.agentRetailerDistributor.length - 1
+              ]
+            : undefined;
         return {
           id: entity.id,
           deviceId: entity.deviceId,
@@ -142,14 +161,14 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
             tag: entity.salesAgent?.profileName,
           },
           distributor: {
-            id: entity.agentRetailerDistributor?.idDistributor,
-            name: entity.agentRetailerDistributor?.distributor?.email,
-            tag: entity.agentRetailerDistributor?.distributor?.profileName,
+            id: ard?.idDistributor,
+            name: ard?.distributor?.email,
+            tag: ard?.distributor?.profileName,
           },
           retailer: {
-            id: entity.agentRetailerDistributor?.retailerId,
-            name: entity.agentRetailerDistributor?.retailer?.email,
-            tag: entity.agentRetailerDistributor?.retailer?.profileName,
+            id: ard?.retailerId,
+            name: ard?.retailer?.email,
+            tag: ard?.retailer?.profileName,
           },
           simDetails: {
             id: entity.simDetail?.id,
@@ -274,6 +293,7 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
       this.logger.error('getAll=>', error);
     }
   }
+
   async getAllWithSalesAgentRetailerDistributors(
     filtersJson?: string,
     paginationJson?: string,
@@ -283,20 +303,16 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
       const queryBuilder = await this.deviceRepository
         .createQueryBuilder(this.alias)
         .leftJoinAndSelect(`${this.alias}.app`, 'app')
-        .leftJoinAndSelect(`${this.alias}.salesAgent`, 'salesAgent')
-        .leftJoinAndSelect(
-          `${this.alias}.agentRetailerDistributor`,
-          'agentRetailerDistributor'
-        )
-        .leftJoinAndSelect(`agentRetailerDistributor.agent`, 'agent')
-        .leftJoinAndSelect(`agentRetailerDistributor.retailer`, 'retailer')
-        .leftJoinAndSelect(
-          `agentRetailerDistributor.distributor`,
-          'distributor'
-        )
-        .leftJoinAndSelect(`${this.alias}.country`, 'country')
         .leftJoinAndSelect(`${this.alias}.simDetail`, 'simDetail')
         .leftJoinAndSelect(`simDetail.telCo`, 'telCo')
+        // join the OneToMany relation and its nested user relations
+        .leftJoinAndSelect(`${this.alias}.agentRetailerDistributor`, 'ard')
+        .leftJoinAndSelect('ard.agent', 'agent')
+        .leftJoinAndSelect('ard.retailer', 'retailer')
+        .leftJoinAndSelect('ard.distributor', 'distributor')
+        // .leftJoinAndSelect(`${this.alias}.salesAgent`, 'salesAgent')
+        // .leftJoinAndSelect(`${this.alias}.country`, 'country')
+
         .orderBy(`${this.alias}.createdDate`, 'DESC');
 
       const filters: FilterCriteria[] = filtersJson
@@ -314,6 +330,8 @@ export class GpsDevicesService extends GenericQueryService<Tblgpsdevice> {
       const joins: JoinCriteria[] = joinsJson ? JSON.parse(joinsJson) : [];
       this.applyJoins(queryBuilder, joins);
       const result = await queryBuilder.getMany();
+      const sql = await queryBuilder.getQueryAndParameters();
+      this.logger.log('sql Query: ', sql);
       return { result, total };
     } catch (error) {
       this.logger.error('getAll=>', error);
